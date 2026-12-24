@@ -182,18 +182,37 @@ class BackupEngine extends ChangeNotifier {
       item.error = null;
       notifyListeners();
 
+      // The size the phone's index reports can differ from the file on disk,
+      // so the transfer is always measured on the file itself.
+      final fileLength = await file.length();
+      if (fileLength == 0) {
+        throw const DavException(null, 'el archivo está vacío');
+      }
+      final total = (fileLength + chunkSize - 1) ~/ chunkSize;
+
       final sha = await _hashFile(file);
       item.state = BackupItemState.uploading;
       notifyListeners();
 
-      final total = item.chunksTotal;
       for (var i = 0; i < total; i++) {
         final key = _chunkKey(sha, i);
-        final expected = _chunkLength(item.size, i);
-        final existing = await dav.sizeOf(key);
-        if (existing != expected) {
+        final expected = _chunkLength(fileLength, i);
+        var stored = await dav.sizeOf(key);
+        if (stored != expected) {
           final bytes = await _readChunk(file, i, expected);
           await dav.putBytes(key, bytes);
+          stored = await dav.sizeOf(key);
+          if (stored != expected) {
+            final bytes2 = await _readChunk(file, i, expected);
+            await dav.putBytes(key, bytes2);
+            stored = await dav.sizeOf(key);
+          }
+        }
+        if (stored != expected) {
+          throw DavException(
+            null,
+            'trozo ${i + 1} de $total: esperaba $expected bytes y en la nube hay ${stored ?? 0}',
+          );
         }
         item.chunksDone = i + 1;
         notifyListeners();
@@ -204,19 +223,23 @@ class BackupEngine extends ChangeNotifier {
       var sum = 0;
       for (var i = 0; i < total; i++) {
         final size = await dav.sizeOf(_chunkKey(sha, i));
-        if (size != _chunkLength(item.size, i)) {
-          throw const DavException(null, 'trozo incompleto en la nube');
+        final expected = _chunkLength(fileLength, i);
+        if (size != expected) {
+          throw DavException(
+            null,
+            'trozo ${i + 1} de $total al verificar: esperaba $expected y hay ${size ?? 0}',
+          );
         }
         sum += size ?? 0;
       }
-      if (sum != item.size) {
-        throw const DavException(null, 'el tamaño en la nube no coincide');
+      if (sum != fileLength) {
+        throw DavException(null, 'el tamaño en la nube no coincide: $sum de $fileLength');
       }
 
       final manifest = jsonEncode({
         'sha256': sha,
         'name': item.name,
-        'size': item.size,
+        'size': fileLength,
         'mtime': item.mtimeMillis,
         'album': item.album,
         'chunks': total,

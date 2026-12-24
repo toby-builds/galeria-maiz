@@ -139,7 +139,17 @@ class _BackupPageState extends State<BackupPage> {
               key: Key('backup-album-${album.hashCode}'),
               title: Text(label),
               subtitle: Text(album, maxLines: 1, overflow: TextOverflow.ellipsis),
-              trailing: Text(selected ? 'Incluida ✔' : 'Incluir'),
+              trailing: Checkbox(
+                value: selected,
+                onChanged: (v) async {
+                  if (v == true) {
+                    config.albums.add(album);
+                  } else {
+                    config.albums.remove(album);
+                  }
+                  await _engine.saveConfig();
+                },
+              ),
               onTap: () async {
                 if (selected) {
                   config.albums.remove(album);
@@ -184,7 +194,7 @@ class _BackupPageState extends State<BackupPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ElevatedButton(
+              OutlinedButton(
                 key: const Key('backup-run'),
                 onPressed: _busy ? null : _runBackup,
                 child: Text(_engine.running ? 'Copiando…' : 'Copiar ahora a R2'),
