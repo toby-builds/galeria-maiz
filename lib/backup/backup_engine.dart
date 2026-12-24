@@ -8,7 +8,6 @@ import 'package:aves/backup/dav_client.dart';
 import 'package:collection/collection.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A file the gallery offers to the backup, decoupled from the app's entry
@@ -43,6 +42,7 @@ class BackupEngine extends ChangeNotifier {
 
   static const chunkSize = 4 * 1024 * 1024;
   static const _configKey = 'galeria_maiz_backup_config';
+  static const _queueKey = 'galeria_maiz_backup_queue';
 
   BackupConfig config = BackupConfig();
   final List<BackupItem> items = [];
@@ -67,18 +67,19 @@ class BackupEngine extends ChangeNotifier {
         debugPrint('backup: failed to read config: $e');
       }
     }
-    final file = await _queueFile();
-    if (await file.exists()) {
-      try {
-        final decoded = jsonDecode(await file.readAsString());
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final rawQueue = prefs.getString(_queueKey);
+      if (rawQueue != null && rawQueue.isNotEmpty) {
+        final decoded = jsonDecode(rawQueue);
         if (decoded is List) {
           items
             ..clear()
             ..addAll(decoded.map(BackupItem.fromJson).nonNulls);
         }
-      } catch (e) {
-        debugPrint('backup: failed to read queue: $e');
       }
+    } catch (e) {
+      debugPrint('backup: failed to read queue: $e');
     }
     notifyListeners();
   }
@@ -89,15 +90,13 @@ class BackupEngine extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<File> _queueFile() async {
-    final dir = await getApplicationSupportDirectory();
-    return File('${dir.path}/galeria_maiz_queue.json');
-  }
-
   Future<void> saveQueue() async {
-    final file = await _queueFile();
-    await file.parent.create(recursive: true);
-    await file.writeAsString(jsonEncode(items.map((v) => v.toJson()).toList()));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_queueKey, jsonEncode(items.map((v) => v.toJson()).toList()));
+    } catch (e) {
+      debugPrint('backup: failed to save queue: $e');
+    }
   }
 
   bool isKnown(String path, int mtimeMillis) =>
@@ -268,8 +267,7 @@ class BackupEngine extends ChangeNotifier {
       throw StateError('El archivo bajado no coincide con su huella.');
     }
 
-    final dir = await getExternalStorageDirectory() ?? await getApplicationSupportDirectory();
-    final outDir = Directory('${dir.path}/Galeria Maiz');
+    final outDir = Directory('${Directory.systemTemp.path}/Galeria Maiz');
     await outDir.create(recursive: true);
     final out = File('${outDir.path}/$name');
     await out.writeAsBytes(data, flush: true);

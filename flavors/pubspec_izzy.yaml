@@ -128,7 +128,6 @@ dependencies:
       url: https://github.com/deckerst/overlay_support.git
       ref: aves
   package_info_plus:
-  path_provider:
   panorama:
     git:
       url: https://github.com/deckerst/aves_panorama.git
