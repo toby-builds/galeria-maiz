@@ -11,7 +11,9 @@ class BottomBarCommon {
   static const barHeight = kBottomNavigationBarHeight;
 
   static EdgeInsets getMargin(double safeBottomPadding) {
-    return EdgeInsets.only(left: 8, top: 8, right: 8, bottom: max(8, safeBottomPadding + 4));
+    // Extra air above the phone's navigation bar, so the bar never sits on
+    // top of the system buttons.
+    return EdgeInsets.only(left: 8, top: 8, right: 8, bottom: max(12, safeBottomPadding + 12));
   }
 
   static double getBottomPadding<T>(BuildContext context) {

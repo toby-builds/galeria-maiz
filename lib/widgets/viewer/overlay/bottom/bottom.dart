@@ -67,8 +67,10 @@ class const ViewerBottomOverlay({
     return Selector<MediaQueryData, double>(
       selector: (context, mq) => mq.safeBottomPadding,
       builder: (context, safeBottomPadding, child) {
+        // Toby: the action bar must sit clearly above the phone's navigation
+        // bar, with some air, never on top of the system buttons.
         return Padding(
-          padding: EdgeInsets.only(bottom: safeBottomPadding),
+          padding: EdgeInsets.only(bottom: safeBottomPadding + 12),
           child: child,
         );
       },

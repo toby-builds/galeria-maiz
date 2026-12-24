@@ -1,0 +1,26 @@
+appId: com.maiz.galeria
+name: Visor y barra de seleccion sobre la barra del telefono
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd:
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "I agree to the terms and conditions"
+    commands:
+      - tapOn: "I agree to the terms and conditions"
+      - tapOn: "CONTINUE"
+      - waitForAnimationToEnd
+      - waitForAnimationToEnd
+- takeScreenshot: 10-galeria
+- tapOn:
+    point: "50%, 40%"
+- waitForAnimationToEnd
+- takeScreenshot: 11-visor
+- back
+- waitForAnimationToEnd
+- longPressOn:
+    point: "30%, 35%"
+- waitForAnimationToEnd
+- takeScreenshot: 12-seleccion
