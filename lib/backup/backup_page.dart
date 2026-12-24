@@ -276,7 +276,7 @@ class _BackupPageState extends State<BackupPage> {
       final path = entry.path;
       if (path == null) continue;
       final album = entry.directory;
-      if (!engine.config.albums.contains(album)) continue;
+      if (album == null || !engine.config.albums.contains(album)) continue;
       if (entry.isVideo && !engine.config.videos) continue;
       if (!entry.isImage && !entry.isVideo) continue;
       candidates.add(
