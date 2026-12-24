@@ -10,6 +10,16 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Error meant to be shown to the user as it is, without exception noise.
+class BackupFailure implements Exception {
+  final String message;
+
+  const BackupFailure(this.message);
+
+  @override
+  String toString() => message;
+}
+
 /// A file the gallery offers to the backup, decoupled from the app's entry
 /// model so the engine stays testable on its own.
 class BackupCandidate {
@@ -200,6 +210,7 @@ class BackupEngine extends ChangeNotifier {
       final total = (fileLength + chunkSize - 1) ~/ chunkSize;
 
       final sha = await _hashFile(file);
+      item.sha256 = sha;
       item.state = BackupItemState.uploading;
       notifyListeners();
 
@@ -268,38 +279,47 @@ class BackupEngine extends ChangeNotifier {
       item.chunksDone = total;
     } catch (e) {
       item.state = BackupItemState.failed;
-      item.error = e.toString();
+      item.error = e is BackupFailure ? e.message : _plainError(e);
     } finally {
       await saveQueue();
       notifyListeners();
     }
   }
 
-  /// Downloads the first backed up file, verifies its content hash and writes
-  /// it under the app's external folder. Returns the written path.
-  Future<String> restoreFirst() async {
+  /// Downloads one backed up file, verifies its content hash and writes it
+  /// under the app's own folder. Returns the written path.
+  Future<String> restoreItem(BackupItem item) async {
     final dav = client;
-    if (dav == null) throw StateError('Falta configurar el servidor.');
-    final item = items.where((v) => v.isDone).firstOrNull;
-    if (item == null) throw StateError('Todavía no hay ninguna copia hecha.');
+    if (dav == null) throw const BackupFailure('Falta configurar el servidor.');
+    if (item.sha256.isEmpty) {
+      throw BackupFailure('${item.name}: todavía no tiene huella guardada, no se puede verificar.');
+    }
 
     final manifestBytes = await dav.getBytes(_manifestKey(item.sha256));
-    if (manifestBytes == null) throw StateError('No encuentro el manifiesto en la nube.');
+    if (manifestBytes == null) {
+      throw BackupFailure('${item.name} no está en la nube: no se encontró su manifiesto.');
+    }
     final manifest = jsonDecode(utf8.decode(manifestBytes)) as Map<String, Object?>;
-    final sha = manifest['sha256'] as String;
-    final chunks = manifest['chunks'] as int;
+    final sha = manifest['sha256'] as String? ?? item.sha256;
+    final chunks = manifest['chunks'] as int? ?? 1;
     final name = manifest['name'] as String? ?? item.name;
+    final expectedSize = manifest['size'] as int? ?? item.size;
 
     final builder = BytesBuilder(copy: false);
     for (var i = 0; i < chunks; i++) {
       final bytes = await dav.getBytes(_chunkKey(sha, i));
-      if (bytes == null) throw StateError('Falta el trozo $i en la nube.');
+      if (bytes == null) {
+        throw BackupFailure('$name: falta el trozo ${i + 1} de $chunks en la nube.');
+      }
       builder.add(bytes);
     }
     final data = builder.takeBytes();
+    if (data.length != expectedSize) {
+      throw BackupFailure('$name: bajaron ${data.length} bytes y la nube dice $expectedSize.');
+    }
     final digest = sha256.convert(data).toString();
     if (digest != sha) {
-      throw StateError('El archivo bajado no coincide con su huella.');
+      throw BackupFailure('$name: la huella de lo bajado no coincide con la guardada.');
     }
 
     final outDir = Directory('${Directory.systemTemp.path}/Galeria Maiz');
@@ -309,6 +329,13 @@ class BackupEngine extends ChangeNotifier {
     lastMessage = 'Bajada y verificada: ${out.path}';
     notifyListeners();
     return out.path;
+  }
+
+  /// Removes exception class noise from a message meant for the screen.
+  static String _plainError(Object e) {
+    final text = e.toString();
+    final marker = text.indexOf('): ');
+    return marker >= 0 ? text.substring(marker + 3) : text;
   }
 
   String _chunkKey(String sha, int index) =>

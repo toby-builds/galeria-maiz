@@ -3,7 +3,7 @@ import 'dart:convert';
 enum BackupItemState { pending, hashing, uploading, verifying, done, failed, missing }
 
 class BackupItem {
-  final String sha256;
+  String sha256;
   final String path;
   final String name;
   final String album;
