@@ -207,7 +207,15 @@ class _AppDrawerState extends State<AppDrawer> with WidgetsBindingObserver {
                   spacing: 16,
                   crossAxisAlignment: .center,
                   children: [
-                    const AvesLogo(size: 48),
+                    ClipOval(
+                      child: Image.asset(
+                        'assets/galeria_maiz_logo.png',
+                        width: 48,
+                        height: 48,
+                        fit: BoxFit.cover,
+                        filterQuality: FilterQuality.medium,
+                      ),
+                    ),
                     OutlinedText(
                       textSpans: [
                         TextSpan(
