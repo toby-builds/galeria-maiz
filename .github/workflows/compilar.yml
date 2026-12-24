@@ -1,0 +1,106 @@
+name: Compilar Galeria Maiz (sin firmar)
+
+# Solo compila. No publica nada y no firma con la llave de Toby: el APK sale
+# sin firma y se firma fuera de GitHub con la llave que no vive aqui.
+#
+# Deja el APK sin firmar en la rama "apk" (un solo commit, se sobrescribe en
+# cada compilacion) y como artefacto.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v5
+
+      - name: JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Flutter 3.50.3
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+
+      - name: SDK de Android (plataforma, build-tools y NDK)
+        run: |
+          set -e
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" "platforms;android-37" "build-tools;37.0.0" "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null 2>&1 \
+            || "$SDKM" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null
+          echo "Plataformas instaladas:"; ls "$ANDROID_SDK_ROOT/platforms" || true
+
+      - name: Dependencias
+        run: |
+          set -e
+          flutter --version
+          flutter pub get
+
+      - name: Analizar solo el codigo nuevo
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/backup
+
+      - name: Localizaciones
+        run: flutter gen-l10n
+
+      - name: Preparar la variante izzy
+        run: |
+          set -e
+          cp flavors/pubspec_izzy.yaml pubspec.yaml
+          flutter pub get
+
+      - name: Compilar APK sin firmar
+        env:
+          ANDROID_NDK: ${{ env.ANDROID_SDK_ROOT }}/ndk/28.2.13676358
+          ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/28.2.13676358
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}/ndk/28.2.13676358
+        run: |
+          set -e
+          flutter build apk --release --flavor izzy -t lib/main_izzy.dart
+          ls -l build/app/outputs/apk/izzy/release/ || true
+          find build/app/outputs -name '*.apk' -maxdepth 5 | head
+
+      - name: Guardar el APK sin firmar
+        run: |
+          set -e
+          mkdir -p outputs
+          APK=$(find build/app/outputs -name '*.apk' | head -1)
+          echo "APK: $APK"
+          stat -c '%s bytes' "$APK"
+          sha256sum "$APK"
+          cp "$APK" outputs/galeria-maiz-sin-firmar.apk
+
+      - name: Dejar el APK en la rama apk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          rm -rf "$RUNNER_TEMP/rama"
+          mkdir -p "$RUNNER_TEMP/rama"
+          cp outputs/galeria-maiz-sin-firmar.apk "$RUNNER_TEMP/rama/"
+          cd "$RUNNER_TEMP/rama"
+          git init -q -b apk
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Galeria Maiz sin firmar"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk
+          echo "Rama apk actualizada"
+
+      - name: Subir APK sin firmar
+        uses: actions/upload-artifact@v4
+        with:
+          name: galeria-maiz-sin-firmar
+          path: outputs/galeria-maiz-sin-firmar.apk
+          retention-days: 7
+          if-no-files-found: error

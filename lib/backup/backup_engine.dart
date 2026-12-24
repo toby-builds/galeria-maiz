@@ -1,0 +1,318 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:aves/backup/backup_models.dart';
+import 'package:aves/backup/dav_client.dart';
+import 'package:collection/collection.dart';
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// A file the gallery offers to the backup, decoupled from the app's entry
+/// model so the engine stays testable on its own.
+class BackupCandidate {
+  final String path;
+  final String name;
+  final String album;
+  final int size;
+  final int mtimeMillis;
+
+  const BackupCandidate({
+    required this.path,
+    required this.name,
+    required this.album,
+    required this.size,
+    required this.mtimeMillis,
+  });
+}
+
+/// Photo backup engine.
+///
+/// Identity is the SHA-256 of the file content, never its name or date.
+/// Each file is stored as a set of chunk objects under its hash, so an
+/// interrupted upload resumes chunk by chunk, and a manifest object in the
+/// cloud is the record of what has been backed up (the bucket is never listed
+/// to decide what exists).
+class BackupEngine extends ChangeNotifier {
+  static final BackupEngine instance = BackupEngine._();
+
+  BackupEngine._();
+
+  static const chunkSize = 4 * 1024 * 1024;
+  static const _configKey = 'galeria_maiz_backup_config';
+
+  BackupConfig config = BackupConfig();
+  final List<BackupItem> items = [];
+  bool running = false;
+  String? lastMessage;
+  int? _lastRunMillis;
+
+  int? get lastRunMillis => _lastRunMillis;
+
+  DavClient? get client {
+    if (!config.isServerConfigured) return null;
+    return DavClient(baseUrl: config.serverUrl, user: config.serverUser, pass: config.serverPass);
+  }
+
+  Future<void> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_configKey);
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        config = BackupConfig.fromJson(jsonDecode(raw));
+      } catch (e) {
+        debugPrint('backup: failed to read config: $e');
+      }
+    }
+    final file = await _queueFile();
+    if (await file.exists()) {
+      try {
+        final decoded = jsonDecode(await file.readAsString());
+        if (decoded is List) {
+          items
+            ..clear()
+            ..addAll(decoded.map(BackupItem.fromJson).nonNulls);
+        }
+      } catch (e) {
+        debugPrint('backup: failed to read queue: $e');
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<void> saveConfig() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_configKey, config.encode());
+    notifyListeners();
+  }
+
+  Future<File> _queueFile() async {
+    final dir = await getApplicationSupportDirectory();
+    return File('${dir.path}/galeria_maiz_queue.json');
+  }
+
+  Future<void> saveQueue() async {
+    final file = await _queueFile();
+    await file.parent.create(recursive: true);
+    await file.writeAsString(jsonEncode(items.map((v) => v.toJson()).toList()));
+  }
+
+  bool isKnown(String path, int mtimeMillis) =>
+      items.any((v) => v.path == path && v.mtimeMillis == mtimeMillis);
+
+  int get doneCount => items.where((v) => v.isDone).length;
+
+  /// Adds candidates to the queue. Files already queued (same path and
+  /// modification time) are skipped, as are files older than the last run
+  /// when the "only new photos" switch is on.
+  Future<int> enqueue(List<BackupCandidate> candidates) async {
+    final cutoff = _lastRunMillis;
+    var added = 0;
+    for (final c in candidates) {
+      if (isKnown(c.path, c.mtimeMillis)) continue;
+      if (config.newOnly && cutoff != null && c.mtimeMillis <= cutoff) continue;
+      items.add(
+        BackupItem(
+          sha256: '',
+          path: c.path,
+          name: c.name,
+          album: c.album,
+          size: c.size,
+          mtimeMillis: c.mtimeMillis,
+          chunksTotal: c.size == 0 ? 0 : ((c.size + chunkSize - 1) ~/ chunkSize),
+        ),
+      );
+      added++;
+    }
+    if (added > 0) {
+      await saveQueue();
+      notifyListeners();
+    }
+    return added;
+  }
+
+  Future<void> clearFinished() async {
+    items.removeWhere((v) => v.isDone);
+    await saveQueue();
+    notifyListeners();
+  }
+
+  /// Uploads every pending item, verifying each one after the upload.
+  Future<void> run() async {
+    if (running) return;
+    final dav = client;
+    if (dav == null) {
+      lastMessage = 'Falta configurar el servidor.';
+      notifyListeners();
+      return;
+    }
+    running = true;
+    lastMessage = null;
+    notifyListeners();
+    try {
+      if (!config.mobileData && !await _onWifi()) {
+        lastMessage = 'Sin wifi: la copia espera (los datos móviles están apagados).';
+        return;
+      }
+      for (final item in items.where((v) => !v.isDone)) {
+        await _uploadItem(dav, item);
+      }
+      _lastRunMillis = DateTime.now().millisecondsSinceEpoch;
+      lastMessage = 'Copia terminada: ${items.where((v) => v.isDone).length} archivo(s) en la nube.';
+    } catch (e) {
+      lastMessage = 'Error: $e';
+    } finally {
+      running = false;
+      await saveQueue();
+      notifyListeners();
+    }
+  }
+
+  Future<void> _uploadItem(DavClient dav, BackupItem item) async {
+    try {
+      final file = File(item.path);
+      if (!await file.exists()) {
+        item.state = BackupItemState.failed;
+        item.error = 'El archivo ya no está en el teléfono';
+        return;
+      }
+      item.state = BackupItemState.hashing;
+      item.error = null;
+      notifyListeners();
+
+      final sha = await _hashFile(file);
+      item.state = BackupItemState.uploading;
+      notifyListeners();
+
+      final total = item.chunksTotal;
+      for (var i = 0; i < total; i++) {
+        final key = _chunkKey(sha, i);
+        final expected = _chunkLength(item.size, i);
+        final existing = await dav.sizeOf(key);
+        if (existing != expected) {
+          final bytes = await _readChunk(file, i, expected);
+          await dav.putBytes(key, bytes);
+        }
+        item.chunksDone = i + 1;
+        notifyListeners();
+      }
+
+      item.state = BackupItemState.verifying;
+      notifyListeners();
+      var sum = 0;
+      for (var i = 0; i < total; i++) {
+        final size = await dav.sizeOf(_chunkKey(sha, i));
+        if (size != _chunkLength(item.size, i)) {
+          throw const DavException(null, 'trozo incompleto en la nube');
+        }
+        sum += size ?? 0;
+      }
+      if (sum != item.size) {
+        throw const DavException(null, 'el tamaño en la nube no coincide');
+      }
+
+      final manifest = jsonEncode({
+        'sha256': sha,
+        'name': item.name,
+        'size': item.size,
+        'mtime': item.mtimeMillis,
+        'album': item.album,
+        'chunks': total,
+        'chunkSize': chunkSize,
+        'savedAt': DateTime.now().toUtc().toIso8601String(),
+      });
+      await dav.putBytes(
+        _manifestKey(sha),
+        utf8.encode(manifest),
+        contentType: 'application/json',
+      );
+
+      item.state = BackupItemState.done;
+      item.chunksDone = total;
+    } catch (e) {
+      item.state = BackupItemState.failed;
+      item.error = e.toString();
+    } finally {
+      await saveQueue();
+      notifyListeners();
+    }
+  }
+
+  /// Downloads the first backed up file, verifies its content hash and writes
+  /// it under the app's external folder. Returns the written path.
+  Future<String> restoreFirst() async {
+    final dav = client;
+    if (dav == null) throw StateError('Falta configurar el servidor.');
+    final item = items.where((v) => v.isDone).firstOrNull;
+    if (item == null) throw StateError('Todavía no hay ninguna copia hecha.');
+
+    final manifestBytes = await dav.getBytes(_manifestKey(item.sha256));
+    if (manifestBytes == null) throw StateError('No encuentro el manifiesto en la nube.');
+    final manifest = jsonDecode(utf8.decode(manifestBytes)) as Map<String, Object?>;
+    final sha = manifest['sha256'] as String;
+    final chunks = manifest['chunks'] as int;
+    final name = manifest['name'] as String? ?? item.name;
+
+    final builder = BytesBuilder(copy: false);
+    for (var i = 0; i < chunks; i++) {
+      final bytes = await dav.getBytes(_chunkKey(sha, i));
+      if (bytes == null) throw StateError('Falta el trozo $i en la nube.');
+      builder.add(bytes);
+    }
+    final data = builder.takeBytes();
+    final digest = sha256.convert(data).toString();
+    if (digest != sha) {
+      throw StateError('El archivo bajado no coincide con su huella.');
+    }
+
+    final dir = await getExternalStorageDirectory() ?? await getApplicationSupportDirectory();
+    final outDir = Directory('${dir.path}/Galeria Maiz');
+    await outDir.create(recursive: true);
+    final out = File('${outDir.path}/$name');
+    await out.writeAsBytes(data, flush: true);
+    lastMessage = 'Bajada y verificada: ${out.path}';
+    notifyListeners();
+    return out.path;
+  }
+
+  String _chunkKey(String sha, int index) =>
+      '${BackupConfig.namespace}/blobs/$sha/${index.toString().padLeft(5, '0')}';
+
+  String _manifestKey(String sha) => '${BackupConfig.namespace}/manifiestos/$sha.json';
+
+  int _chunkLength(int total, int index) {
+    final start = index * chunkSize;
+    final remaining = total - start;
+    return remaining < chunkSize ? remaining : chunkSize;
+  }
+
+  Future<String> _hashFile(File file) async {
+    final digest = await sha256.bind(file.openRead()).first;
+    return digest.toString();
+  }
+
+  Future<List<int>> _readChunk(File file, int index, int length) async {
+    final raf = await file.open();
+    try {
+      await raf.setPosition(index * chunkSize);
+      return await raf.read(length);
+    } finally {
+      await raf.close();
+    }
+  }
+
+  Future<bool> _onWifi() async {
+    try {
+      final interfaces = await NetworkInterface.list(
+        includeLoopback: false,
+        type: InternetAddressType.IPv4,
+      );
+      return interfaces.any((v) => v.name.startsWith('wlan'));
+    } catch (_) {
+      return true;
+    }
+  }
+}

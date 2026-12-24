@@ -1,0 +1,22 @@
+appId: com.maiz.galeria
+name: Copia de seguridad - pantalla y ajustes
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd:
+    timeout: 20000
+- takeScreenshot: 01-inicio
+- swipe:
+    start: 0%, 50%
+    end: 85%, 50%
+- waitForAnimationToEnd
+- takeScreenshot: 02-indice
+- tapOn: "Copia de seguridad"
+- waitForAnimationToEnd
+- assertVisible: "Carpetas con copia de seguridad"
+- assertVisible: "Copia de seguridad usando datos móviles"
+- assertVisible: "Copia de seguridad de vídeos"
+- assertVisible: "Copia de seguridad de solo fotos nuevas"
+- takeScreenshot: 03-copia-arriba
+- scroll
+- takeScreenshot: 04-copia-ajustes

@@ -1,0 +1,7 @@
+<level-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:maxLevel="20" android:drawable="@drawable/ic_notification_0" />
+    <item android:maxLevel="40" android:drawable="@drawable/ic_notification_1" />
+    <item android:maxLevel="60" android:drawable="@drawable/ic_notification_2" />
+    <item android:maxLevel="80" android:drawable="@drawable/ic_notification_3" />
+    <item android:maxLevel="100" android:drawable="@drawable/ic_notification_4" />
+</level-list>

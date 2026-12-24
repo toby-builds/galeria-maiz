@@ -1,0 +1,116 @@
+name: Capturas en emulador
+
+# Instala el APK en un emulador, corre los flujos y deja las capturas en la
+# rama "capturas". No compila y no publica nada fuera del repositorio.
+#
+# El APK viene sin firma (rama "apk"); aqui se firma con una llave de usar y
+# tirar que solo vive en el runner: no es la llave de Toby y no se guarda.
+
+on:
+  workflow_run:
+    workflows: ["Compilar Galeria Maiz (sin firmar)"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      flujos:
+        description: "Flujos a correr, separados por espacios"
+        required: false
+        default: "flujos/copia.yaml"
+
+jobs:
+  capturas:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v5
+
+      - name: Traer el APK de la rama apk
+        run: |
+          set -e
+          mkdir -p apk
+          git fetch --depth 1 origin apk
+          git show "FETCH_HEAD:galeria-maiz-sin-firmar.apk" > apk/galeria-maiz-sin-firmar.apk
+          ls -l apk
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Firmar para la prueba con una llave de usar y tirar
+        run: |
+          set -e
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" "build-tools;36.0.0" > /dev/null
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          APK=$(ls apk/*.apk | head -1)
+          keytool -genkeypair -keystore "$RUNNER_TEMP/prueba.jks" \
+            -storepass pruebadepaso -keypass pruebadepaso \
+            -alias prueba -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=Prueba Galeria, O=Prueba, C=ES"
+          "$BT/zipalign" -p -f 4 "$APK" apk/alineado.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/prueba.jks" \
+            --ks-pass pass:pruebadepaso --key-pass pass:pruebadepaso \
+            --out apk/prueba.apk apk/alineado.apk
+          rm -f "$APK" apk/alineado.apk
+          mv apk/prueba.apk apk/galeria-prueba.apk
+          "$BT/apksigner" verify apk/galeria-prueba.apk
+          echo "Firmado con llave de prueba (no es la de Toby, no se guarda)."
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if test -c /dev/kvm; then sudo chmod 666 /dev/kvm; fi
+          ls -l /dev/kvm
+
+      - name: Instalar Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Emulador y capturas
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash ci/emulador.sh ${{ inputs.flujos || 'flujos/copia.yaml' }}
+
+      - name: Dejar las capturas en la rama capturas
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          rm -rf "$RUNNER_TEMP/rama"
+          mkdir -p "$RUNNER_TEMP/rama"
+          if [ -d evidencia ]; then
+            cp evidencia/*.png "$RUNNER_TEMP/rama/" 2>/dev/null || true
+            cp evidencia/*.txt "$RUNNER_TEMP/rama/" 2>/dev/null || true
+          fi
+          cd "$RUNNER_TEMP/rama"
+          ls -l
+          git init -q -b capturas
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Capturas de la entrega" || echo "nada nuevo"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" capturas
+
+      - name: Guardar capturas como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: evidencia/
+          retention-days: 7
+          if-no-files-found: warn
