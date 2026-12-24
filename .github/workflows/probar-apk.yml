@@ -1,17 +1,19 @@
-name: Capturas en emulador
+name: Probar el APK firmado
 
-# Instala el APK en un emulador, corre los flujos y deja las capturas en la
-# rama "capturas". No compila y no publica nada fuera del repositorio.
-#
-# El APK viene sin firma (rama "apk"); aqui se firma con una llave de usar y
-# tirar que solo vive en el runner: no es la llave de Toby y no se guarda.
+# Instala en el emulador EXACTAMENTE el APK firmado que se va a entregar (rama
+# "apk-firmada"), corre los flujos y deja las capturas en la rama "capturas".
+# No firma nada: el APK que se prueba es el mismo archivo que se entrega.
 
 on:
-  workflow_run:
-    workflows: ["Compilar Galeria Maiz (sin firmar)"]
-    types: [completed]
   workflow_dispatch:
     inputs:
+      url_apk:
+        description: "URL del APK firmado que se va a entregar"
+        required: true
+      archivo_apk:
+        description: "Nombre con el que se guarda el APK"
+        required: false
+        default: "galeria-maiz-0.1.0.apk"
       flujos:
         description: "Flujos a correr, separados por espacios"
         required: false
@@ -19,7 +21,6 @@ on:
 
 jobs:
   capturas:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -28,13 +29,16 @@ jobs:
       - name: Traer el codigo
         uses: actions/checkout@v5
 
-      - name: Traer el APK de la rama apk
+      - name: Traer el APK firmado que se entrega
+        env:
+          URL_APK: ${{ inputs.url_apk }}
+          ARCHIVO: ${{ inputs.archivo_apk }}
         run: |
           set -e
           mkdir -p apk
-          git fetch --depth 1 origin apk
-          git show "FETCH_HEAD:galeria-maiz-sin-firmar.apk" > apk/galeria-maiz-sin-firmar.apk
+          curl -sSL "$URL_APK" -o "apk/$ARCHIVO"
           ls -l apk
+          sha256sum "apk/$ARCHIVO"
 
       - name: JDK 17
         uses: actions/setup-java@v5
@@ -42,26 +46,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Firmar para la prueba con una llave de usar y tirar
+      - name: Comprobar la firma del APK que se va a probar
         run: |
           set -e
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --licenses > /dev/null 2>&1 || true
           "$SDKM" "build-tools;36.0.0" > /dev/null
-          BT="$ANDROID_HOME/build-tools/36.0.0"
-          APK=$(ls apk/*.apk | head -1)
-          keytool -genkeypair -keystore "$RUNNER_TEMP/prueba.jks" \
-            -storepass pruebadepaso -keypass pruebadepaso \
-            -alias prueba -keyalg RSA -keysize 2048 -validity 1 \
-            -dname "CN=Prueba Galeria, O=Prueba, C=ES"
-          "$BT/zipalign" -p -f 4 "$APK" apk/alineado.apk
-          "$BT/apksigner" sign --ks "$RUNNER_TEMP/prueba.jks" \
-            --ks-pass pass:pruebadepaso --key-pass pass:pruebadepaso \
-            --out apk/prueba.apk apk/alineado.apk
-          rm -f "$APK" apk/alineado.apk
-          mv apk/prueba.apk apk/galeria-prueba.apk
-          "$BT/apksigner" verify apk/galeria-prueba.apk
-          echo "Firmado con llave de prueba (no es la de Toby, no se guarda)."
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs apk/*.apk
 
       - name: Enable KVM
         run: |
@@ -77,6 +68,9 @@ jobs:
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: Emulador y capturas
+        env:
+          DAV_USER: ${{ secrets.DAV_USER }}
+          DAV_PASS: ${{ secrets.DAV_PASS }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -98,6 +92,7 @@ jobs:
           if [ -d evidencia ]; then
             cp evidencia/*.png "$RUNNER_TEMP/rama/" 2>/dev/null || true
             cp evidencia/*.txt "$RUNNER_TEMP/rama/" 2>/dev/null || true
+            cp evidencia/*.xml "$RUNNER_TEMP/rama/" 2>/dev/null || true
           fi
           cd "$RUNNER_TEMP/rama"
           ls -l

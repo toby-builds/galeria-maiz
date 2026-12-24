@@ -14,7 +14,7 @@ adb shell getprop sys.boot_completed | tr -d '\r'
 until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep 3; done
 
 echo "== Instalando =="
-adb install -r -g apk/galeria-prueba.apk
+adb install -r -g apk/*.apk
 
 echo "== Permisos =="
 adb shell pm grant "$APP_ID" android.permission.READ_MEDIA_IMAGES || true

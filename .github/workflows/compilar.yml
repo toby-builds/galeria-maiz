@@ -84,27 +84,12 @@ jobs:
           echo "APK: $APK"
           stat -c '%s bytes' "$APK"
           sha256sum "$APK"
-          cp "$APK" outputs/galeria-maiz-sin-firmar.apk
-
-      - name: Dejar el APK en la rama apk
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -e
-          rm -rf "$RUNNER_TEMP/rama"
-          mkdir -p "$RUNNER_TEMP/rama"
-          cp outputs/galeria-maiz-sin-firmar.apk "$RUNNER_TEMP/rama/"
-          cd "$RUNNER_TEMP/rama"
-          git init -q -b apk
-          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
-          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Galeria Maiz sin firmar"
-          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk
-          echo "Rama apk actualizada"
+          cp "$APK" outputs/galeria-maiz-0.1.0-sin-firmar.apk
 
       - name: Subir APK sin firmar
         uses: actions/upload-artifact@v4
         with:
-          name: galeria-maiz-sin-firmar
-          path: outputs/galeria-maiz-sin-firmar.apk
+          name: galeria-maiz-0.1.0-sin-firmar
+          path: outputs/galeria-maiz-0.1.0-sin-firmar.apk
           retention-days: 7
           if-no-files-found: error
