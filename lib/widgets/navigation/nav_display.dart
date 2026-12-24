@@ -1,4 +1,5 @@
 import 'package:aves/backup/backup_page.dart';
+import 'package:aves/backup/download_page.dart';
 import 'package:aves/model/filters/favourite.dart';
 import 'package:aves/model/filters/filters.dart';
 import 'package:aves/model/filters/mime.dart';
@@ -52,6 +53,8 @@ class NavigationDisplay {
         return 'Debug';
       case BackupPage.routeName:
         return 'Copia de seguridad';
+      case DownloadPage.routeName:
+        return 'Bajar del servidor';
       case ExplorerPage.routeName:
         return l10n.explorerPageTitle;
       case SearchPage.routeName:
@@ -81,6 +84,8 @@ class NavigationDisplay {
         return AIcons.debug;
       case BackupPage.routeName:
         return AIcons.restore;
+      case DownloadPage.routeName:
+        return AIcons.downloadAlbum;
       case ExplorerPage.routeName:
         return AIcons.explorer;
       case SearchPage.routeName:

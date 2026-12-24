@@ -202,12 +202,6 @@ class _BackupPageState extends State<BackupPage> {
                 onPressed: _busy ? null : _runBackup,
                 child: Text(_engine.running ? 'Copiando…' : 'Copiar ahora a R2'),
               ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                key: const Key('backup-restore'),
-                onPressed: _busy ? null : _restoreOne,
-                child: Text(_restoreLabel()),
-              ),
               if (_result != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
@@ -424,73 +418,4 @@ class _BackupPageState extends State<BackupPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  List<BackupItem> get _restorable => _engine.items.where((v) => v.isDone).toList();
-
-  String _restoreLabel() {
-    final candidates = _restorable;
-    if (candidates.isEmpty) return 'Bajar y verificar una foto';
-    if (candidates.length == 1) {
-      return 'Bajar y verificar: ${candidates.first.name}';
-    }
-    return 'Bajar y verificar una foto (${candidates.length} para elegir)';
-  }
-
-  Future<void> _restoreOne() async {
-    if (_busy) return;
-    final candidates = _restorable;
-    if (candidates.isEmpty) {
-      setState(() => _result = 'No hay ninguna copia hecha todavía para bajar.');
-      return;
-    }
-
-    BackupItem? chosen;
-    if (candidates.length == 1) {
-      chosen = candidates.first;
-    } else {
-      chosen = await showDialog<BackupItem>(
-        context: context,
-        builder: (dialogContext) => AvesDialog(
-          title: '¿Cuál bajo?',
-          scrollableContent: candidates
-              .map(
-                (item) => ListTile(
-                  title: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text(item.album, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  onTap: () => Navigator.maybeOf(dialogContext)?.pop(item),
-                ),
-              )
-              .toList(),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.maybeOf(dialogContext)?.pop(),
-              child: const Text('Cancelar'),
-            ),
-          ],
-        ),
-      );
-    }
-    if (chosen == null) return;
-
-    final item = chosen;
-    setState(() {
-      _busy = true;
-      _result = 'Bajando ${item.name}…';
-    });
-    try {
-      final path = await _engine.restoreItem(item);
-      if (!mounted) return;
-      setState(() => _result = 'Bajada y verificada: ${item.name}\nGuardada en $path');
-    } on BackupFailure catch (e) {
-      if (!mounted) return;
-      setState(() => _result = e.message);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _result = 'No se pudo bajar ${item.name}.');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-}
+  }}

@@ -289,46 +289,105 @@ class BackupEngine extends ChangeNotifier {
   /// Downloads one backed up file, verifies its content hash and writes it
   /// under the app's own folder. Returns the written path.
   Future<String> restoreItem(BackupItem item) async {
-    final dav = client;
-    if (dav == null) throw const BackupFailure('Falta configurar el servidor.');
     if (item.sha256.isEmpty) {
       throw BackupFailure('${item.name}: todavía no tiene huella guardada, no se puede verificar.');
     }
+    return restoreSha(sha: item.sha256, name: item.name, expectedSize: item.size, chunks: 0);
+  }
 
-    final manifestBytes = await dav.getBytes(_manifestKey(item.sha256));
-    if (manifestBytes == null) {
-      throw BackupFailure('${item.name} no está en la nube: no se encontró su manifiesto.');
+  /// Reads every manifest in the cloud: what can be downloaded.
+  Future<List<CloudItem>> listCloud() async {
+    final dav = client;
+    if (dav == null) throw const BackupFailure('Falta configurar el servidor.');
+    final names = await dav.listFiles('${BackupConfig.namespace}/manifiestos/');
+    final result = <CloudItem>[];
+    for (final name in names.where((v) => v.endsWith('.json'))) {
+      final sha = name.substring(0, name.length - 5);
+      final bytes = await dav.getBytes('${BackupConfig.namespace}/manifiestos/$name');
+      if (bytes == null) continue;
+      try {
+        final item = CloudItem.fromManifest(sha, jsonDecode(utf8.decode(bytes)));
+        if (item != null) result.add(item);
+      } catch (e) {
+        debugPrint('backup: bad manifest $name: $e');
+      }
     }
-    final manifest = jsonDecode(utf8.decode(manifestBytes)) as Map<String, Object?>;
-    final sha = manifest['sha256'] as String? ?? item.sha256;
-    final chunks = manifest['chunks'] as int? ?? 1;
-    final name = manifest['name'] as String? ?? item.name;
-    final expectedSize = manifest['size'] as int? ?? item.size;
+    result.sort((a, b) {
+      final byAlbum = a.album.compareTo(b.album);
+      if (byAlbum != 0) return byAlbum;
+      final ad = a.savedAt, bd = b.savedAt;
+      if (ad != null && bd != null) return bd.compareTo(ad);
+      return a.name.compareTo(b.name);
+    });
+    return result;
+  }
+
+  Future<String> restoreSha({
+    required String sha,
+    required String name,
+    required int expectedSize,
+    required int chunks,
+  }) async {
+    final dav = client;
+    if (dav == null) throw const BackupFailure('Falta configurar el servidor.');
+
+    var total = chunks;
+    var size = expectedSize;
+    var fileName = name;
+    if (total <= 0 || size <= 0) {
+      final manifestBytes = await dav.getBytes(_manifestKey(sha));
+      if (manifestBytes == null) {
+        throw BackupFailure('$name no está en la nube: no se encontró su manifiesto.');
+      }
+      final manifest = jsonDecode(utf8.decode(manifestBytes)) as Map<String, Object?>;
+      total = manifest['chunks'] as int? ?? 1;
+      size = manifest['size'] as int? ?? 0;
+      fileName = manifest['name'] as String? ?? name;
+    }
 
     final builder = BytesBuilder(copy: false);
-    for (var i = 0; i < chunks; i++) {
+    for (var i = 0; i < total; i++) {
       final bytes = await dav.getBytes(_chunkKey(sha, i));
       if (bytes == null) {
-        throw BackupFailure('$name: falta el trozo ${i + 1} de $chunks en la nube.');
+        throw BackupFailure('$fileName: falta el trozo ${i + 1} de $total en la nube.');
       }
       builder.add(bytes);
     }
     final data = builder.takeBytes();
-    if (data.length != expectedSize) {
-      throw BackupFailure('$name: bajaron ${data.length} bytes y la nube dice $expectedSize.');
+    if (size > 0 && data.length != size) {
+      throw BackupFailure('$fileName: bajaron ${data.length} bytes y la nube dice $size.');
     }
     final digest = sha256.convert(data).toString();
     if (digest != sha) {
-      throw BackupFailure('$name: la huella de lo bajado no coincide con la guardada.');
+      throw BackupFailure('$fileName: la huella de lo bajado no coincide con la guardada.');
     }
 
-    final outDir = Directory('${Directory.systemTemp.path}/Galeria Maiz');
-    await outDir.create(recursive: true);
-    final out = File('${outDir.path}/$name');
-    await out.writeAsBytes(data, flush: true);
+    final out = await _writeRestored(fileName, data);
     lastMessage = 'Bajada y verificada: ${out.path}';
     notifyListeners();
     return out.path;
+  }
+
+  /// Writes the restored bytes next to the phone's pictures when possible,
+  /// otherwise in the app folder, and returns where it landed.
+  Future<File> _writeRestored(String fileName, List<int> data) async {
+    final candidates = <Directory>[
+      Directory('/storage/emulated/0/DCIM/Galeria Maiz'),
+      Directory('/storage/emulated/0/Download'),
+      Directory('${Directory.systemTemp.path}/Galeria Maiz'),
+    ];
+    Object? lastError;
+    for (final dir in candidates) {
+      try {
+        await dir.create(recursive: true);
+        final file = File('${dir.path}/$fileName');
+        await file.writeAsBytes(data, flush: true);
+        return file;
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    throw BackupFailure('$fileName: se bajó y verificó, pero no se pudo guardar ($lastError).');
   }
 
   /// Removes exception class noise from a message meant for the screen.

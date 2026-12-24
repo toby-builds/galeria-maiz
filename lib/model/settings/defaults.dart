@@ -9,6 +9,7 @@ import 'package:aves/services/media/enums.dart';
 import 'package:aves/widgets/collection/collection_page.dart';
 import 'package:aves/widgets/explorer/page.dart';
 import 'package:aves/backup/backup_page.dart';
+import 'package:aves/backup/download_page.dart';
 import 'package:aves/widgets/filter_grids/albums_page.dart';
 import 'package:aves/widgets/filter_grids/countries_page.dart';
 import 'package:aves/widgets/filter_grids/tags_page.dart';
@@ -50,6 +51,7 @@ class SettingsDefaults {
     TagListPage.routeName,
     ExplorerPage.routeName,
     BackupPage.routeName,
+    DownloadPage.routeName,
   ];
   static final bottomNavigationActions = [
     const AvesNavItem(routeName: CollectionPage.routeName),

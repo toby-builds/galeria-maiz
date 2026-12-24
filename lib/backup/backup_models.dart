@@ -73,6 +73,39 @@ class BackupItem {
   }
 }
 
+/// One file that exists in the cloud, as its manifest describes it.
+class CloudItem {
+  final String sha256;
+  final String name;
+  final String album;
+  final int size;
+  final int chunks;
+  final DateTime? savedAt;
+
+  const CloudItem({
+    required this.sha256,
+    required this.name,
+    required this.album,
+    required this.size,
+    required this.chunks,
+    this.savedAt,
+  });
+
+  static CloudItem? fromManifest(String sha, Object? raw) {
+    if (raw is! Map) return null;
+    final name = raw['name'];
+    if (name is! String) return null;
+    return CloudItem(
+      sha256: raw['sha256'] is String ? raw['sha256'] as String : sha,
+      name: name,
+      album: raw['album'] is String ? raw['album'] as String : '',
+      size: raw['size'] is int ? raw['size'] as int : 0,
+      chunks: raw['chunks'] is int ? raw['chunks'] as int : 1,
+      savedAt: raw['savedAt'] is String ? DateTime.tryParse(raw['savedAt'] as String) : null,
+    );
+  }
+}
+
 class BackupConfig {
   static const defaultServerUrl = 'https://galeria-webdav.cesarronier.workers.dev/dav';
   static const namespace = 'galeria-maiz';

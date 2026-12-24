@@ -111,6 +111,26 @@ class DavClient {
     return res.bodyBytes;
   }
 
+  /// Lists the file names inside a collection (PROPFIND Depth 1).
+  Future<List<String>> listFiles(String path) async {
+    final request = http.Request('PROPFIND', _uri(path));
+    request.headers.addAll({..._headers, 'Depth': '1'});
+    final streamed = await request.send().timeout(timeout);
+    final res = await http.Response.fromStream(streamed);
+    if (res.statusCode == 404) return const [];
+    if (res.statusCode != 207 && res.statusCode != 200) {
+      throw DavException(res.statusCode, 'PROPFIND $path');
+    }
+    final hrefs = RegExp(r'<d:href>([^<]+)</d:href>').allMatches(res.body).map((m) => m.group(1)!).toList();
+    final names = <String>[];
+    for (final href in hrefs) {
+      final decoded = Uri.decodeFull(href);
+      if (decoded.endsWith('/')) continue;
+      names.add(decoded.split('/').last);
+    }
+    return names;
+  }
+
   Future<void> delete(String path) async {
     final res = await http.delete(_uri(path), headers: _headers).timeout(timeout);
     if (res.statusCode != 204 && res.statusCode != 404) {
