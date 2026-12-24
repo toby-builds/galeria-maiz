@@ -15,7 +15,7 @@ name: Visor y barra de seleccion sobre la barra del telefono
       - waitForAnimationToEnd
 - takeScreenshot: 10-galeria
 - tapOn:
-    point: "50%, 25%"
+    point: "35%, 25%"
 - waitForAnimationToEnd
 - takeScreenshot: 11-visor
 - back
