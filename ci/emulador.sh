@@ -24,16 +24,9 @@ adb shell pm grant "$APP_ID" android.permission.ACCESS_MEDIA_LOCATION || true
 
 echo "== Fotos de muestra =="
 rm -rf muestra && mkdir -p muestra
-python3 - <<'PY'
-from PIL import Image, ImageDraw
-for i, color in enumerate([(200, 60, 60), (60, 140, 200), (80, 180, 90), (230, 180, 40)], start=1):
-    im = Image.new('RGB', (1200, 900), color)
-    d = ImageDraw.Draw(im)
-    d.rectangle([80, 80, 1120, 820], outline=(255, 255, 255), width=12)
-    d.text((120, 420), f"Muestra {i}", fill=(255, 255, 255))
-    im.save(f"muestra/foto{i}.jpg", quality=90)
-print("muestras listas")
-PY
+cp muestras/*.jpg muestra/
+ls -l muestra
+
 adb shell mkdir -p /sdcard/Pictures/Prueba || true
 adb push muestra/. /sdcard/Pictures/Prueba/
 for f in $(ls muestra); do

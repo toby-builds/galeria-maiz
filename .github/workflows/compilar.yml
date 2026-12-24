@@ -12,6 +12,7 @@ on:
     paths-ignore:
       - "flujos/**"
       - "ci/**"
+      - "muestras/**"
       - "**.md"
   workflow_dispatch:
 
