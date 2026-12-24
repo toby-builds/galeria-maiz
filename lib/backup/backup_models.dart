@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-enum BackupItemState { pending, hashing, uploading, verifying, done, failed }
+enum BackupItemState { pending, hashing, uploading, verifying, done, failed, missing }
 
 class BackupItem {
   final String sha256;
@@ -14,6 +14,10 @@ class BackupItem {
   BackupItemState state;
   int chunksDone;
   String? error;
+
+  /// Copy session this item belongs to. Not persisted: the status list only
+  /// shows what this visit to the screen did.
+  int session = 0;
 
   BackupItem({
     required this.sha256,
@@ -29,6 +33,8 @@ class BackupItem {
   });
 
   bool get isDone => state == BackupItemState.done;
+
+  bool get isMissing => state == BackupItemState.missing;
 
   Map<String, Object?> toJson() => {
     'sha256': sha256,

@@ -42,6 +42,7 @@ class _BackupPageState extends State<BackupPage> {
     String? error;
     try {
       await _engine.load();
+      _engine.startSession();
     } catch (e) {
       error = e.toString();
     }
@@ -82,7 +83,9 @@ class _BackupPageState extends State<BackupPage> {
     final config = _engine.config;
     final source = context.read<CollectionSource>();
     final albums = source.rawAlbums.toList()..sort(source.compareAlbumsByName);
-    final items = _engine.items;
+    // Only what this visit to the screen did: the queue underneath keeps the
+    // unfinished uploads, but the status list starts clean.
+    final items = _engine.items.where((v) => v.session == _engine.session).toList();
 
     return ListView(
       key: const Key('backup-scroll'),
@@ -263,6 +266,9 @@ class _BackupPageState extends State<BackupPage> {
 
   String _itemSubtitle(BackupItem item) {
     final mb = (item.size / (1024 * 1024)).toStringAsFixed(1);
+    if (item.isMissing) {
+      return '${item.album} · $mb MB · borrado del teléfono, no se copia';
+    }
     if (item.state == BackupItemState.failed && item.error != null) {
       return '${item.album} · $mb MB · ${item.error}';
     }
@@ -283,6 +289,8 @@ class _BackupPageState extends State<BackupPage> {
         return 'Copia hecha ✔';
       case BackupItemState.failed:
         return 'Error';
+      case BackupItemState.missing:
+        return 'Ya no está en el teléfono';
     }
   }
 
@@ -400,11 +408,14 @@ class _BackupPageState extends State<BackupPage> {
       final added = await _engine.enqueue(candidates);
       await _engine.run();
       if (!mounted) return;
-      final done = _engine.items.where((v) => v.isDone).length;
-      final failed = _engine.items.where((v) => v.state == BackupItemState.failed).length;
+      final sessionItems = _engine.items.where((v) => v.session == _engine.session).toList();
+      final done = sessionItems.where((v) => v.isDone).length;
+      final failed = sessionItems.where((v) => v.state == BackupItemState.failed).length;
+      final missing = sessionItems.where((v) => v.isMissing).length;
       setState(() {
-        _result = 'Resultado: $done copiadas y verificadas, $failed con error, '
-            '${_engine.items.length} en total.${added == 0 ? ' No había archivos nuevos.' : ''} '
+        _result = 'Resultado: $done copiadas y verificadas, $failed con error'
+            '${missing > 0 ? ', $missing ya no están en el teléfono' : ''}, '
+            '${sessionItems.length} en total.${added == 0 ? ' No había archivos nuevos.' : ''} '
             '${_engine.lastMessage ?? ''}';
       });
     } catch (e) {

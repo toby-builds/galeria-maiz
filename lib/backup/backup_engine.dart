@@ -47,6 +47,7 @@ class BackupEngine extends ChangeNotifier {
   BackupConfig config = BackupConfig();
   final List<BackupItem> items = [];
   bool running = false;
+  int session = 0;
   String? lastMessage;
   int? _lastRunMillis;
 
@@ -55,6 +56,13 @@ class BackupEngine extends ChangeNotifier {
   DavClient? get client {
     if (!config.isServerConfigured) return null;
     return DavClient(baseUrl: config.serverUrl, user: config.serverUser, pass: config.serverPass);
+  }
+
+  /// Starts a fresh copy session: the status list shows only what happens
+  /// from now on, while unfinished uploads stay in the queue underneath.
+  void startSession() {
+    session++;
+    notifyListeners();
   }
 
   Future<void> load() async {
@@ -113,8 +121,7 @@ class BackupEngine extends ChangeNotifier {
     for (final c in candidates) {
       if (isKnown(c.path, c.mtimeMillis)) continue;
       if (config.newOnly && cutoff != null && c.mtimeMillis <= cutoff) continue;
-      items.add(
-        BackupItem(
+      final item = BackupItem(
           sha256: '',
           path: c.path,
           name: c.name,
@@ -122,8 +129,9 @@ class BackupEngine extends ChangeNotifier {
           size: c.size,
           mtimeMillis: c.mtimeMillis,
           chunksTotal: c.size == 0 ? 0 : ((c.size + chunkSize - 1) ~/ chunkSize),
-        ),
-      );
+        )
+        ..session = session;
+      items.add(item);
       added++;
     }
     if (added > 0) {
@@ -156,7 +164,7 @@ class BackupEngine extends ChangeNotifier {
         lastMessage = 'Sin wifi: la copia espera (los datos móviles están apagados).';
         return;
       }
-      for (final item in items.where((v) => !v.isDone)) {
+      for (final item in items.where((v) => !v.isDone && !v.isMissing)) {
         await _uploadItem(dav, item);
       }
       _lastRunMillis = DateTime.now().millisecondsSinceEpoch;
@@ -174,7 +182,8 @@ class BackupEngine extends ChangeNotifier {
     try {
       final file = File(item.path);
       if (!await file.exists()) {
-        item.state = BackupItemState.failed;
+        // Gone from the phone: not a failure, just nothing to copy.
+        item.state = BackupItemState.missing;
         item.error = 'El archivo ya no está en el teléfono';
         return;
       }
