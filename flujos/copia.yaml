@@ -5,6 +5,14 @@ name: Copia de seguridad - pantalla y ajustes
     clearState: true
 - waitForAnimationToEnd:
     timeout: 20000
+- runFlow:
+    when:
+      visible: "I agree to the terms and conditions"
+    commands:
+      - tapOn: "I agree to the terms and conditions"
+      - tapOn: "CONTINUE"
+      - waitForAnimationToEnd
+      - waitForAnimationToEnd
 - takeScreenshot: 01-inicio
 - swipe:
     start: 0%, 50%
