@@ -197,22 +197,24 @@ class BackupEngine extends ChangeNotifier {
       for (var i = 0; i < total; i++) {
         final key = _chunkKey(sha, i);
         final expected = _chunkLength(fileLength, i);
-        var stored = await dav.sizeOf(key);
+        var stored = await dav.propfindSize(key);
         if (stored != expected) {
           final bytes = await _readChunk(file, i, expected);
-          await dav.putBytes(key, bytes);
-          stored = await dav.sizeOf(key);
+          final status = await dav.putBytes(key, bytes);
+          stored = await dav.propfindSize(key);
           if (stored != expected) {
-            final bytes2 = await _readChunk(file, i, expected);
-            await dav.putBytes(key, bytes2);
-            stored = await dav.sizeOf(key);
+            // Second attempt, through a different HTTP path.
+            final status2 = await dav.putStream(key, bytes);
+            stored = await dav.propfindSize(key);
+            if (stored != expected) {
+              throw DavException(
+                null,
+                'trozo ${i + 1} de $total: envié ${bytes.length} bytes, el servidor respondió '
+                '$status y $status2, y en la nube ${stored == null ? 'no hay nada' : 'hay $stored'} '
+                'de $expected esperados ($key)',
+              );
+            }
           }
-        }
-        if (stored != expected) {
-          throw DavException(
-            null,
-            'trozo ${i + 1} de $total: esperaba $expected bytes y en la nube hay ${stored ?? 0}',
-          );
         }
         item.chunksDone = i + 1;
         notifyListeners();
@@ -222,12 +224,13 @@ class BackupEngine extends ChangeNotifier {
       notifyListeners();
       var sum = 0;
       for (var i = 0; i < total; i++) {
-        final size = await dav.sizeOf(_chunkKey(sha, i));
+        final size = await dav.propfindSize(_chunkKey(sha, i));
         final expected = _chunkLength(fileLength, i);
         if (size != expected) {
           throw DavException(
             null,
-            'trozo ${i + 1} de $total al verificar: esperaba $expected y hay ${size ?? 0}',
+            'trozo ${i + 1} de $total al verificar: esperaba $expected y '
+            '${size == null ? 'no existe' : 'hay $size'}',
           );
         }
         sum += size ?? 0;

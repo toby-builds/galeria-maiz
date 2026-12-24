@@ -42,16 +42,39 @@ class DavClient {
   };
 
   /// Size of the stored object, or null when it does not exist.
+  ///
+  /// Some proxies drop the `Content-Length` header of a HEAD response, so when
+  /// it comes back empty or zero the size is read from a PROPFIND answer
+  /// instead, which carries the same number in the body.
   Future<int?> sizeOf(String path) async {
     final res = await http.head(_uri(path), headers: _headers).timeout(timeout);
     if (res.statusCode == 404) return null;
     if (res.statusCode != 200) {
       throw DavException(res.statusCode, 'HEAD $path');
     }
-    return res.contentLength;
+    final length = res.contentLength;
+    if (length != null && length > 0) return length;
+    final propSize = await propfindSize(path);
+    return propSize ?? length;
   }
 
-  Future<void> putBytes(String path, List<int> bytes, {String contentType = 'application/octet-stream'}) async {
+  /// Size reported by a PROPFIND (Depth 0) answer, or null when the object is
+  /// not there. Used when a HEAD answer carries no usable length.
+  Future<int?> propfindSize(String path) async {
+    final request = http.Request('PROPFIND', _uri(path));
+    request.headers.addAll({..._headers, 'Depth': '0'});
+    final streamed = await request.send().timeout(timeout);
+    final res = await http.Response.fromStream(streamed);
+    if (res.statusCode == 404) return null;
+    if (res.statusCode != 207 && res.statusCode != 200) {
+      throw DavException(res.statusCode, 'PROPFIND $path');
+    }
+    final match = RegExp(r'<d:getcontentlength>(\d+)</d:getcontentlength>').firstMatch(res.body) ??
+        RegExp(r'<getcontentlength>(\d+)</getcontentlength>').firstMatch(res.body);
+    return match != null ? int.tryParse(match.group(1)!) : null;
+  }
+
+  Future<int> putBytes(String path, List<int> bytes, {String contentType = 'application/octet-stream'}) async {
     final res = await http
         .put(
           _uri(path),
@@ -62,6 +85,21 @@ class DavClient {
     if (res.statusCode != 201 && res.statusCode != 204 && res.statusCode != 200) {
       throw DavException(res.statusCode, 'PUT $path');
     }
+    return res.statusCode;
+  }
+
+  /// Same upload, sent as a stream instead of a single buffer. Used as a
+  /// second path when the first one does not leave the object in the store.
+  Future<int> putStream(String path, List<int> bytes, {String contentType = 'application/octet-stream'}) async {
+    final request = http.Request('PUT', _uri(path));
+    request.headers.addAll({..._headers, 'Content-Type': contentType});
+    request.bodyBytes = Uint8List.fromList(bytes);
+    final streamed = await request.send().timeout(timeout);
+    final res = await http.Response.fromStream(streamed);
+    if (res.statusCode != 201 && res.statusCode != 204 && res.statusCode != 200) {
+      throw DavException(res.statusCode, 'PUT(stream) $path');
+    }
+    return res.statusCode;
   }
 
   Future<Uint8List?> getBytes(String path) async {
