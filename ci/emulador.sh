@@ -30,6 +30,11 @@ for f in $(ls muestra); do
   adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Pictures/Prueba/$f" > /dev/null || true
 done
 
+echo "== Navegacion de tres botones (como el telefono de Toby) =="
+adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
+adb shell settings put secure navigation_mode 0 || true
+sleep 3
+
 echo "== Arrancando la app y mirando la pantalla =="
 adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1 || true
 sleep 12
