@@ -316,6 +316,9 @@ class _ViewerButtonRowContentState extends State<ViewerButtonRowContent> {
                     ),
                   ),
                 ),
+              // Toby wants the action buttons centred, with the same margin
+              // on both sides, instead of pushed to the right.
+              const Spacer(),
             ],
           ),
         );
