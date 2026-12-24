@@ -9,6 +9,10 @@ name: Compilar Galeria Maiz (sin firmar)
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "flujos/**"
+      - "ci/**"
+      - "**.md"
   workflow_dispatch:
 
 jobs:

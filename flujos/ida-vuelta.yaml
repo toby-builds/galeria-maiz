@@ -1,0 +1,44 @@
+appId: com.maiz.galeria
+name: Copia de ida y vuelta contra R2
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd:
+    timeout: 20000
+- swipe:
+    start: 0%, 50%
+    end: 85%, 50%
+- waitForAnimationToEnd
+- tapOn: "Copia de seguridad"
+- waitForAnimationToEnd
+- tapOn: "Usuario"
+- inputText: ${DAV_USER}
+- tapOn: "Contraseña"
+- inputText: ${DAV_PASS}
+- hideKeyboard
+- tapOn: "Guardar servidor"
+- waitForAnimationToEnd
+- takeScreenshot: 05-servidor-guardado
+- scrollUntilVisible:
+    element:
+      text: "Prueba"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Prueba"
+- waitForAnimationToEnd
+- takeScreenshot: 06-carpeta-elegida
+- scrollUntilVisible:
+    element:
+      text: "Hacer copia ahora"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Hacer copia ahora"
+- extendedWaitUntil:
+    visible: "Copia hecha ✔"
+    timeout: 180000
+- takeScreenshot: 07-copia-hecha
+- tapOn: "Bajar y verificar una foto"
+- extendedWaitUntil:
+    visible: "Bajada y verificada.*"
+    timeout: 180000
+- takeScreenshot: 08-bajada-verificada
