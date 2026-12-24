@@ -2,15 +2,18 @@ import 'package:aves/backup/backup_engine.dart';
 import 'package:aves/backup/backup_models.dart';
 import 'package:aves/model/entry/extensions/props.dart';
 import 'package:aves/model/source/collection_source.dart';
-import 'package:flutter/material.dart';
+import 'package:aves/theme/icons.dart';
+import 'package:aves/widgets/dialogs/aves_dialog.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Pantalla de copia de seguridad de Galería Maíz.
 ///
-/// Reglas que sigue esta pantalla:
+/// Reglas que sigue:
 /// - abre al instante: nunca se queda en un indicador de carga;
 /// - si algo falla, lo escribe en pantalla en vez de quedarse en blanco;
-/// - siempre muestra una línea de diagnóstico con lo que ve.
+/// - siempre muestra una línea de diagnóstico con lo que ve;
+/// - usa solo controles que Aves ya usa en sus propias pantallas.
 class BackupPage extends StatefulWidget {
   static const routeName = '/backup';
 
@@ -21,10 +24,6 @@ class BackupPage extends StatefulWidget {
 }
 
 class _BackupPageState extends State<BackupPage> {
-  final _urlController = TextEditingController();
-  final _userController = TextEditingController();
-  final _passController = TextEditingController();
-
   bool _loaded = false;
   bool _busy = false;
   String? _initError;
@@ -43,10 +42,6 @@ class _BackupPageState extends State<BackupPage> {
     String? error;
     try {
       await _engine.load();
-      final config = _engine.config;
-      _urlController.text = config.serverUrl;
-      _userController.text = config.serverUser;
-      _passController.text = config.serverPass;
     } catch (e) {
       error = e.toString();
     }
@@ -55,14 +50,6 @@ class _BackupPageState extends State<BackupPage> {
       _initError = error;
       _loaded = true;
     });
-  }
-
-  @override
-  void dispose() {
-    _urlController.dispose();
-    _userController.dispose();
-    _passController.dispose();
-    super.dispose();
   }
 
   @override
@@ -80,14 +67,12 @@ class _BackupPageState extends State<BackupPage> {
     try {
       return _buildBody(context);
     } catch (e, st) {
-      return Padding(
+      return SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Text(
-            'La pantalla falló al dibujarse:\n$e\n\n$st',
-            key: const Key('backup-build-error'),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
+        child: Text(
+          'La pantalla falló al dibujarse:\n$e\n\n$st',
+          key: const Key('backup-build-error'),
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
         ),
       );
     }
@@ -124,54 +109,14 @@ class _BackupPageState extends State<BackupPage> {
             ),
           ),
         _sectionHeader(context, 'Servidor'),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            children: [
-              TextField(
-                key: const Key('backup-server-url'),
-                controller: _urlController,
-                decoration: const InputDecoration(labelText: 'Dirección'),
-                onChanged: (v) => config.serverUrl = v.trim(),
-              ),
-              TextField(
-                key: const Key('backup-server-user'),
-                controller: _userController,
-                decoration: const InputDecoration(labelText: 'Usuario'),
-                onChanged: (v) => config.serverUser = v.trim(),
-              ),
-              TextField(
-                key: const Key('backup-server-pass'),
-                controller: _passController,
-                decoration: const InputDecoration(labelText: 'Contraseña'),
-                obscureText: true,
-                onChanged: (v) => config.serverPass = v.trim(),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const Key('backup-save-server'),
-                      onPressed: () async {
-                        await _engine.saveConfig();
-                        if (!mounted) return;
-                        setState(() => _result = 'Servidor guardado en este teléfono.');
-                      },
-                      child: const Text('Guardar servidor'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const Key('backup-test-server'),
-                      onPressed: _testServer,
-                      child: const Text('Probar el servidor'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+        ListTile(
+          key: const Key('backup-server-tile'),
+          title: Text(config.isServerConfigured ? 'Servidor configurado' : 'Servidor sin configurar'),
+          subtitle: Text(config.serverUrl, maxLines: 1, overflow: TextOverflow.ellipsis),
+          trailing: TextButton(
+            key: const Key('backup-server-configure'),
+            onPressed: _configureServer,
+            child: const Text('Configurar'),
           ),
         ),
         _sectionHeader(context, 'Carpetas con copia de seguridad'),
@@ -182,7 +127,7 @@ class _BackupPageState extends State<BackupPage> {
             subtitle: const Text('Espera a que termine de leer el teléfono y vuelve a intentarlo'),
             trailing: IconButton(
               key: const Key('backup-retry-albums'),
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(AIcons.refresh),
               onPressed: () => setState(() {}),
             ),
           )
@@ -194,7 +139,7 @@ class _BackupPageState extends State<BackupPage> {
               key: Key('backup-album-${album.hashCode}'),
               title: Text(label),
               subtitle: Text(album, maxLines: 1, overflow: TextOverflow.ellipsis),
-              trailing: Icon(selected ? Icons.check_circle : Icons.add_circle_outline),
+              trailing: Text(selected ? 'Incluida ✔' : 'Incluir'),
               onTap: () async {
                 if (selected) {
                   config.albums.remove(album);
@@ -206,27 +151,27 @@ class _BackupPageState extends State<BackupPage> {
             );
           }),
         _sectionHeader(context, 'Ajustes de copia de seguridad'),
-        SwitchListTile(
+        _switchTile(
           key: const Key('backup-switch-mobile-data'),
-          title: const Text('Copia de seguridad usando datos móviles'),
+          title: 'Copia de seguridad usando datos móviles',
           value: config.mobileData,
           onChanged: (v) async {
             config.mobileData = v;
             await _engine.saveConfig();
           },
         ),
-        SwitchListTile(
+        _switchTile(
           key: const Key('backup-switch-videos'),
-          title: const Text('Copia de seguridad de vídeos'),
+          title: 'Copia de seguridad de vídeos',
           value: config.videos,
           onChanged: (v) async {
             config.videos = v;
             await _engine.saveConfig();
           },
         ),
-        SwitchListTile(
+        _switchTile(
           key: const Key('backup-switch-new-only'),
-          title: const Text('Copia de seguridad de solo fotos nuevas'),
+          title: 'Copia de seguridad de solo fotos nuevas',
           value: config.newOnly,
           onChanged: (v) async {
             config.newOnly = v;
@@ -239,18 +184,16 @@ class _BackupPageState extends State<BackupPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              FilledButton.icon(
+              ElevatedButton(
                 key: const Key('backup-run'),
                 onPressed: _busy ? null : _runBackup,
-                icon: const Icon(Icons.cloud_upload_outlined),
-                label: Text(_engine.running ? 'Copiando…' : 'Copiar ahora a R2'),
+                child: Text(_engine.running ? 'Copiando…' : 'Copiar ahora a R2'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
+              OutlinedButton(
                 key: const Key('backup-restore'),
                 onPressed: _busy ? null : _restoreOne,
-                icon: const Icon(Icons.download_outlined),
-                label: const Text('Bajar y verificar una foto'),
+                child: const Text('Bajar y verificar una foto'),
               ),
               if (_result != null)
                 Padding(
@@ -258,7 +201,6 @@ class _BackupPageState extends State<BackupPage> {
                   child: Text(
                     _result!,
                     key: const Key('backup-result'),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
             ],
@@ -282,6 +224,20 @@ class _BackupPageState extends State<BackupPage> {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _switchTile({
+    required Key key,
+    required String title,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return ListTile(
+      key: key,
+      title: Text(title),
+      trailing: Switch(value: value, onChanged: onChanged),
+      onTap: () => onChanged(!value),
     );
   }
 
@@ -320,20 +276,79 @@ class _BackupPageState extends State<BackupPage> {
     }
   }
 
-  Future<void> _testServer() async {
-    await _engine.saveConfig();
-    final client = _engine.client;
-    if (client == null) {
-      setState(() => _serverStatus = 'faltan datos');
-      return;
-    }
-    setState(() => _serverStatus = 'probando…');
-    final ok = await client.ping();
-    if (!mounted) return;
-    setState(() {
-      _serverStatus = ok ? 'responde' : 'no responde';
-      _result = ok ? 'El servidor respondió correctamente.' : 'El servidor no respondió. Revisa dirección, usuario y contraseña.';
-    });
+  Future<void> _configureServer() async {
+    final config = _engine.config;
+    final urlController = TextEditingController(text: config.serverUrl);
+    final userController = TextEditingController(text: config.serverUser);
+    final passController = TextEditingController(text: config.serverPass);
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AvesDialog(
+        title: 'Servidor',
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              key: const Key('backup-server-url'),
+              controller: urlController,
+              decoration: const InputDecoration(labelText: 'Dirección'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const Key('backup-server-user'),
+              controller: userController,
+              decoration: const InputDecoration(labelText: 'Usuario'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const Key('backup-server-pass'),
+              controller: passController,
+              decoration: const InputDecoration(labelText: 'Contraseña'),
+              obscureText: true,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            key: const Key('backup-server-test'),
+            onPressed: () async {
+              config.serverUrl = urlController.text.trim();
+              config.serverUser = userController.text.trim();
+              config.serverPass = passController.text.trim();
+              await _engine.saveConfig();
+              final client = _engine.client;
+              final ok = client == null ? false : await client.ping();
+              if (!mounted) return;
+              setState(() {
+                _serverStatus = ok ? 'responde' : 'no responde';
+                _result = ok
+                    ? 'El servidor respondió correctamente.'
+                    : 'El servidor no respondió. Revisa dirección, usuario y contraseña.';
+              });
+            },
+            child: const Text('Probar'),
+          ),
+          TextButton(
+            key: const Key('backup-server-save'),
+            onPressed: () async {
+              config.serverUrl = urlController.text.trim();
+              config.serverUser = userController.text.trim();
+              config.serverPass = passController.text.trim();
+              await _engine.saveConfig();
+              if (!mounted) return;
+              setState(() => _result = 'Servidor guardado en este teléfono.');
+              Navigator.maybeOf(dialogContext)?.pop();
+            },
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+
+    urlController.dispose();
+    userController.dispose();
+    passController.dispose();
   }
 
   Future<void> _runBackup() async {
@@ -343,7 +358,6 @@ class _BackupPageState extends State<BackupPage> {
       _result = 'Copiando…';
     });
     try {
-      await _engine.saveConfig();
       final source = context.read<CollectionSource>();
       final candidates = <BackupCandidate>[];
       for (final entry in source.visibleEntries) {
@@ -368,15 +382,20 @@ class _BackupPageState extends State<BackupPage> {
         setState(() => _result = 'No hay archivos en las carpetas elegidas. Toca una carpeta de la lista para incluirla.');
         return;
       }
+      if (!_engine.config.isServerConfigured) {
+        if (!mounted) return;
+        setState(() => _result = 'Falta configurar el servidor. Toca "Configurar" arriba.');
+        return;
+      }
       final added = await _engine.enqueue(candidates);
       await _engine.run();
       if (!mounted) return;
       final done = _engine.items.where((v) => v.isDone).length;
       final failed = _engine.items.where((v) => v.state == BackupItemState.failed).length;
       setState(() {
-        _result = 'Resultado: $done copiadas y verificadas, $failed con error, ${_engine.items.length} en total. '
-            '${_engine.lastMessage ?? ''}'
-            '${added == 0 ? ' (no había archivos nuevos)' : ''}';
+        _result = 'Resultado: $done copiadas y verificadas, $failed con error, '
+            '${_engine.items.length} en total.${added == 0 ? ' No había archivos nuevos.' : ''} '
+            '${_engine.lastMessage ?? ''}';
       });
     } catch (e) {
       if (!mounted) return;
