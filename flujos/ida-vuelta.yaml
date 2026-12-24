@@ -8,6 +8,7 @@ name: Copia de ida y vuelta contra R2
 - swipe:
     start: 0%, 50%
     end: 85%, 50%
+    duration: 400
 - waitForAnimationToEnd
 - tapOn: "Copia de seguridad"
 - waitForAnimationToEnd

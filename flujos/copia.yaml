@@ -9,6 +9,7 @@ name: Copia de seguridad - pantalla y ajustes
 - swipe:
     start: 0%, 50%
     end: 85%, 50%
+    duration: 400
 - waitForAnimationToEnd
 - takeScreenshot: 02-indice
 - tapOn: "Copia de seguridad"
