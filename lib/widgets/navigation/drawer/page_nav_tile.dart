@@ -19,26 +19,17 @@ class const PageNavTile({
     return SafeArea(
       top: false,
       bottom: false,
-      child: ListTile(
+      child: DrawerCenteredTile(
         // key is expected by test driver
         key: Key('$routeName-tile'),
         leading: leading ?? DrawerPageIcon(route: routeName),
         title: title ?? DrawerPageTitle(route: routeName),
-        trailing: trailing != null
-            ? Builder(
-                builder: (context) => DefaultTextStyle.merge(
-                  style: TextStyle(
-                    color: IconTheme.of(context).color!.withValues(alpha: .6),
-                  ),
-                  child: trailing!,
-                ),
-              )
-            : null,
+        trailing: trailing,
+        selected: context.currentRouteName == routeName && (isSelected?.call() ?? true),
         onTap: () {
           Navigator.maybeOf(context)?.pop();
           navItem.goTo(context);
         },
-        selected: context.currentRouteName == routeName && (isSelected?.call() ?? true),
       ),
     );
   }

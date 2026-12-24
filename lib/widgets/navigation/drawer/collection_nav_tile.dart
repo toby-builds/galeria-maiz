@@ -26,25 +26,12 @@ class const CollectionNavTile({
     return SafeArea(
       top: false,
       bottom: false,
-      child: ListTile(
+      child: DrawerCenteredTile(
         leading: leading,
         title: title,
-        trailing: trailing != null
-            ? Builder(
-                builder: (context) {
-                  final trailingColor = IconTheme.of(context).color!.withValues(alpha: .6);
-                  return IconTheme.merge(
-                    data: IconThemeData(color: trailingColor),
-                    child: DefaultTextStyle.merge(
-                      style: TextStyle(color: trailingColor),
-                      child: trailing!,
-                    ),
-                  );
-                },
-              )
-            : null,
-        onTap: () => _goToCollection(context),
+        trailing: trailing,
         selected: context.currentRouteName == CollectionPage.routeName && isSelected(),
+        onTap: () => _goToCollection(context),
       ),
     );
   }

@@ -58,3 +58,59 @@ class const DrawerPageTitle({
   @override
   Widget build(BuildContext context) => Text(NavigationDisplay.getPageTitle(context, route));
 }
+
+/// Drawer item with its icon and label centered, as Toby asked for the index
+/// ("el índice o barra lateral, centrado, como en Ente").
+class DrawerCenteredTile extends StatelessWidget {
+  final Widget? leading;
+  final Widget? title;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool selected;
+
+  const DrawerCenteredTile({
+    super.key,
+    this.leading,
+    this.title,
+    this.trailing,
+    this.onTap,
+    this.selected = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final fg = selected ? colorScheme.primary : null;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (leading != null) IconTheme.merge(data: IconThemeData(color: fg), child: leading!),
+            if (leading != null) const SizedBox(width: 12),
+            Flexible(
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  color: fg,
+                  fontSize: 15,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                ),
+                textAlign: TextAlign.center,
+                child: title ?? const SizedBox(),
+              ),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              DefaultTextStyle.merge(
+                style: TextStyle(color: IconTheme.of(context).color!.withValues(alpha: .6), fontSize: 12),
+                child: trailing!,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
