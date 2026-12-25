@@ -31,11 +31,11 @@ jobs:
           set -e
           mkdir -p assets/modelos
           base=https://raw.githubusercontent.com/toby-builds/galeria/main/app/ml-models-pack/src/main
-          curl -fsSL -o assets/modelos/model_q4.onnx "$base/assets/model_q4.onnx"
-          curl -fsSL -o assets/modelos/tokenizer.json "$base/assets/tokenizer.json"
-          curl -fsSL -o assets/modelos/face_recognition_sface_2021dec_int8.onnx "$base/assets/face_recognition_sface_2021dec_int8.onnx"
-          curl -fsSL -o /tmp/parte0 "$base/model-parts/model_q4.onnx_data.part000"
-          curl -fsSL -o /tmp/parte1 "$base/model-parts/model_q4.onnx_data.part001"
+          curl -fsSL --retry 6 --retry-delay 4 --retry-all-errors -o assets/modelos/model_q4.onnx "$base/assets/model_q4.onnx"
+          curl -fsSL --retry 6 --retry-delay 4 --retry-all-errors -o assets/modelos/tokenizer.json "$base/assets/tokenizer.json"
+          curl -fsSL --retry 6 --retry-delay 4 --retry-all-errors -o assets/modelos/face_recognition_sface_2021dec_int8.onnx "$base/assets/face_recognition_sface_2021dec_int8.onnx"
+          curl -fsSL --retry 6 --retry-delay 4 --retry-all-errors -o /tmp/parte0 "$base/model-parts/model_q4.onnx_data.part000"
+          curl -fsSL --retry 6 --retry-delay 4 --retry-all-errors -o /tmp/parte1 "$base/model-parts/model_q4.onnx_data.part001"
           cat /tmp/parte0 /tmp/parte1 > assets/modelos/model_q4.onnx_data
           ls -l assets/modelos
           test "$(stat -c%s assets/modelos/model_q4.onnx_data)" = "174028800"
