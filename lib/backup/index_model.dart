@@ -7,6 +7,7 @@ import 'package:aves/services/common/services.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dart_sentencepiece_tokenizer/dart_sentencepiece_tokenizer.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
@@ -99,7 +100,50 @@ class LocalModel extends ChangeNotifier {
 
   static String _mb(int bytes) => '${(bytes / (1024 * 1024)).toStringAsFixed(0)} MB';
 
-  /// Descarga los tres archivos, une los dos trozos y comprueba la huella.
+  static const _assets = [
+    'assets/modelos/model_q4.onnx',
+    'assets/modelos/model_q4.onnx_data',
+    'assets/modelos/tokenizer.json',
+    'assets/modelos/face_recognition_sface_2021dec_int8.onnx',
+  ];
+
+  /// Copia el modelo que ya viene DENTRO de la app al almacenamiento del
+  /// teléfono. No usa internet: son 200 MB que se copian una vez.
+  Future<void> instalar() async {
+    if (downloading) return;
+    downloading = true;
+    error = null;
+    progress = 0;
+    status = 'Preparando el modelo en el teléfono…';
+    notifyListeners();
+    try {
+      final dirPath = await _dir();
+      await Directory(dirPath).create(recursive: true);
+      var hechos = 0;
+      for (final asset in _assets) {
+        final nombre = asset.split('/').last;
+        final datos = await rootBundle.load(asset);
+        final bytes = datos.buffer.asUint8List(datos.offsetInBytes, datos.lengthInBytes);
+        await File('$dirPath/$nombre').writeAsBytes(bytes, flush: true);
+        hechos += bytes.length;
+        progress = (hechos / totalBytes).clamp(0.0, 1.0);
+        status = 'Preparando el modelo… ${_mb(hechos)} de ${_mb(totalBytes)}';
+        notifyListeners();
+      }
+      _installed = true;
+      progress = 1;
+      status = 'Modelo dentro de la app (${_mb(totalBytes)}).';
+    } catch (e) {
+      error = 'No se pudo preparar el modelo dentro del teléfono.';
+      status = error;
+      debugPrint('model: instalar: $e');
+    } finally {
+      downloading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Descarga los archivos, une los dos trozos y comprueba la huella.
   Future<void> download() async {
     if (downloading) return;
     downloading = true;

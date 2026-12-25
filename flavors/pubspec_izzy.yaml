@@ -118,6 +118,7 @@ dependencies:
   intl4x:
   latlong2:
   flutter_onnxruntime: ^1.10.0
+  image: ^4.3.0
   leak_tracker:
   local_auth:
   material_color_utilities:
@@ -186,6 +187,7 @@ flutter:
     - assets/
     - assets/flags/
     - assets/map_samples/
+    - assets/modelos/
   generate: true
   uses-material-design: true
 

@@ -188,6 +188,7 @@ flutter:
     - assets/
     - assets/flags/
     - assets/map_samples/
+    - assets/modelos/
   generate: true
   uses-material-design: true
 

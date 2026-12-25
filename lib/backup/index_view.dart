@@ -320,12 +320,12 @@ class _IndexViewState extends State<IndexView> {
                       OutlinedButton(
                         key: const Key('model-download'),
                         onPressed: modelo.downloading ? null : () async {
-                          setState(() => _result = 'Descargando el modelo…');
-                          await modelo.download();
+                          setState(() => _result = 'Preparando el modelo…');
+                          await modelo.instalar();
                           if (!mounted) return;
                           setState(() => _result = modelo.status);
                         },
-                        child: Text(modelo.isInstalled ? 'Volver a descargar' : 'Descargar el modelo'),
+                        child: Text(modelo.isInstalled ? 'Volver a preparar' : 'Preparar el modelo'),
                       ),
                       const SizedBox(width: 12),
                       if (modelo.isInstalled)
