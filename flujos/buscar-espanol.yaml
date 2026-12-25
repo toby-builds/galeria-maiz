@@ -1,0 +1,59 @@
+appId: com.maiz.galeria
+name: Buscar en espanol (con el servidor de pruebas)
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd:
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "I agree to the terms and conditions"
+    commands:
+      - tapOn: "I agree to the terms and conditions"
+      - tapOn: "CONTINUE"
+      - waitForAnimationToEnd
+      - waitForAnimationToEnd
+- swipe:
+    start: 0%, 50%
+    end: 85%, 50%
+    duration: 400
+- waitForAnimationToEnd
+- tapOn: "Copia de seguridad"
+- waitForAnimationToEnd
+- tapOn: point: 83%, 14%
+- waitForAnimationToEnd
+- tapOn: "Cambiar"
+- waitForAnimationToEnd
+- tapOn: "Dirección"
+- inputText: "https://galeria-indice.avisos-prueba-zs2gdg.workers.dev"
+- tapOn: "Secreto"
+- inputText: ${INDEX_SECRET}
+- hideKeyboard
+- tapOn: "Guardar"
+- waitForAnimationToEnd
+- tapOn: "Comprobar ahora"
+- waitForAnimationToEnd
+- takeScreenshot: 40-servidor
+- tapOn: "Revisar ahora"
+- waitForAnimationToEnd
+- takeScreenshot: 41-indexando
+- extendedWaitUntil:
+    visible: "Hoy van"
+    timeout: 60000
+- takeScreenshot: 42-indexado
+- back
+- waitForAnimationToEnd
+- tapOn:
+    id: ".*search.*"
+- waitForAnimationToEnd
+- inputText: "comida"
+- waitForAnimationToEnd
+- takeScreenshot: 43-buscar-comida
+- eraseText
+- inputText: "el perro de mi vecino"
+- waitForAnimationToEnd
+- takeScreenshot: 44-buscar-frase
+- eraseText
+- inputText: "playa"
+- waitForAnimationToEnd
+- takeScreenshot: 45-buscar-playa
