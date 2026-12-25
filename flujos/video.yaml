@@ -19,19 +19,10 @@ name: Editor de video nuevo
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: 71-videos
-- tapOn: "0:06|00:06"
+- tapOn:
+    point: "12%, 33%"
 - waitForAnimationToEnd:
     timeout: 8000
-- runFlow:
-    when:
-      visible: "1 ITEM"
-    commands:
-      - tapOn:
-          point: "8%,10%"
-      - waitForAnimationToEnd
-      - tapOn: "0:06|00:06"
-      - waitForAnimationToEnd:
-          timeout: 8000
 - takeScreenshot: 72-video-abierto
 # menu de la foto (abajo a la derecha) y Editar
 - tapOn:
