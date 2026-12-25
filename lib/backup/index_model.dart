@@ -50,7 +50,9 @@ class LocalModel extends ChangeNotifier {
   static const _dataSha = 'c3975f2d1ab7a1878ae31a7d7a9b7804a827aff3800b60dfceafce21cac3df49';
   static const _dataSize = 174028800;
   static const _dataName = 'model_q4.onnx_data';
-  static const totalBytes = 490742 + 32170510 + 174028800 + 9896933;
+  /// Buscador (197 MB) + traductor de respaldo (146 MB).
+  static const totalBytes = 490742 + 32170510 + 174028800 + 9896933 +
+      52721399 + 92841153 + 825924 + 801636 + 1305460;
 
   static final LocalModel instance = LocalModel._();
 

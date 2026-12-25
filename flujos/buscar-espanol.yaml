@@ -26,8 +26,10 @@ name: Buscar en espanol de verdad
 - tapOn: "Cambiar"
 - waitForAnimationToEnd
 - tapOn: "Dirección"
+- eraseText
 - inputText: "https://galeria-indice.avisos-prueba-zs2gdg.workers.dev"
 - tapOn: "Secreto"
+- eraseText
 - inputText: ${INDEX_SECRET}
 - hideKeyboard
 - tapOn: "Guardar"
@@ -37,8 +39,8 @@ name: Buscar en espanol de verdad
 - takeScreenshot: 40-servidor
 - tapOn: "Preparar el buscador"
 - extendedWaitUntil:
-    visible: "Modelo listo"
-    timeout: 180000
+    visible: "Modelo descargado"
+    timeout: 240000
 - takeScreenshot: 41-modelo
 - tapOn: "Revisar ahora"
 - extendedWaitUntil:
