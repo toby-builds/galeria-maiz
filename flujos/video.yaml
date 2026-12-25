@@ -25,49 +25,43 @@ name: Editor de video nuevo
     timeout: 8000
 - takeScreenshot: 72-video-abierto
 # menu de la foto (abajo a la derecha) y Editar
-- tapOn:
-    point: "50%, 50%"
-- waitForAnimationToEnd
 - takeScreenshot: 73-menu
-- tapOn:
-    point: "8%, 87%"
-- waitForAnimationToEnd:
-    timeout: 12000
+- repeat:
+    times: 2
+    commands:
+      - tapOn:
+          point: "8%, 87%"
+      - waitForAnimationToEnd:
+          timeout: 15000
 - takeScreenshot: 74-editor-video
 # duracion
-- tapOn:
-    id: "video-duracion"
+- tapOn: "Ajustar.*"
 - waitForAnimationToEnd
 - takeScreenshot: 75-duracion
 - tapOn: "Listo|Done"
 - waitForAnimationToEnd
 # encuadre
-- tapOn:
-    id: "video-encuadre"
+- tapOn: "Ajustar.*"
 - waitForAnimationToEnd
 - takeScreenshot: 76-encuadre
 - tapOn: "Listo|Done"
 - waitForAnimationToEnd
 # musica
-- tapOn:
-    id: "video-musica"
+- tapOn: "Música|Music"
 - waitForAnimationToEnd:
     timeout: 12000
 - takeScreenshot: 77-musica
 - tapOn: "Cancelar|Cancel"
 - waitForAnimationToEnd
 # calidad
-- tapOn:
-    id: "video-calidad"
+- tapOn: "Calidad|Quality"
 - waitForAnimationToEnd
 - takeScreenshot: 78-calidad
 - tapOn: "Listo|Done"
 - waitForAnimationToEnd
 # velocidad y girar
-- tapOn:
-    id: "video-velocidad"
+- tapOn: "Velocidad.*"
 - waitForAnimationToEnd
-- tapOn:
-    id: "video-girar"
+- tapOn: "Girar.*"
 - waitForAnimationToEnd
 - takeScreenshot: 79-editor-completo
