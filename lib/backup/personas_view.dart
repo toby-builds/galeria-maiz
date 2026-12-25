@@ -13,6 +13,8 @@ import 'package:material_ui/material_ui.dart';
 /// falta internet. Se puede poner el nombre una vez, corregirlo, unir dos
 /// personas que sean la misma y sacar de una persona la foto que no es.
 class PersonasView extends StatefulWidget {
+  static const routeName = '/personas';
+
   const PersonasView({super.key});
 
   @override

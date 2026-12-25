@@ -1,3 +1,4 @@
+import 'package:aves/backup/personas_view.dart';
 import 'package:aves/model/filters/container/album_group.dart';
 import 'package:aves/model/filters/covered/stored_album.dart';
 import 'package:aves/model/filters/trash.dart';
@@ -122,6 +123,7 @@ class _AppDrawerState extends State<AppDrawer> with WidgetsBindingObserver {
       ..._buildTypeLinks(),
       _buildAlbumLinks(context),
       ..._buildPageLinks(context),
+      personasTile(context),
       if (settings.enableBin) ...[
         const Divider(),
         binTile(context),
@@ -408,6 +410,29 @@ class _AppDrawerState extends State<AppDrawer> with WidgetsBindingObserver {
         );
       }),
     ];
+  }
+
+  /// Personas: las caras agrupadas, con su nombre, como el "Descubrir" de Ente.
+  /// Va aqui, en el menu de al lado de Albumes, no dentro de Inteligencia.
+  Widget personasTile(BuildContext context) {
+    return SafeArea(
+      top: false,
+      bottom: false,
+      child: DrawerCenteredTile(
+        key: const Key('drawer-personas'),
+        leading: const Icon(AIcons.authorPerson),
+        title: const Text('Personas'),
+        onTap: () {
+          Navigator.maybeOf(context)?.pop();
+          Navigator.maybeOf(context)?.push(
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: PersonasView.routeName),
+              builder: (_) => const PersonasView(),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Widget binTile(BuildContext context) {
