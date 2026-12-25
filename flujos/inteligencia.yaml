@@ -1,0 +1,40 @@
+appId: com.maiz.galeria
+name: Inteligencia arranca sola y el boton del pie se ve
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd:
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "I agree to the terms and conditions"
+    commands:
+      - tapOn: "I agree to the terms and conditions"
+      - tapOn: "CONTINUE"
+      - waitForAnimationToEnd
+- takeScreenshot: 30-galeria
+- tapOn:
+    point: "7%, 10%"
+- waitForAnimationToEnd
+- takeScreenshot: 31-menu
+- scrollUntilVisible:
+    element:
+      text: "Copia de seguridad"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Copia de seguridad"
+- waitForAnimationToEnd
+- takeScreenshot: 32-copia
+- tapOn: "Inteligencia"
+- waitForAnimationToEnd
+- takeScreenshot: 33-inteligencia
+- waitForAnimationToEnd:
+    timeout: 20000
+- takeScreenshot: 34-estado
+- scrollUntilVisible:
+    element:
+      text: "Revisar ahora"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- takeScreenshot: 35-boton
