@@ -1,25 +1,27 @@
 import 'package:aves/backup/backup_engine.dart';
 import 'package:aves/backup/backup_models.dart';
+import 'package:aves/services/common/services.dart';
 import 'package:aves/theme/icons.dart';
 import 'package:aves/widgets/dialogs/aves_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Pantalla para bajar del servidor: lee los manifiestos de la nube y deja
+/// Pestaña para bajar del servidor: lee los manifiestos de la nube y deja
 /// elegir qué archivo, o un álbum entero, para bajar y verificar.
-class DownloadPage extends StatefulWidget {
-  static const routeName = '/download';
-
-  const DownloadPage({super.key});
+///
+/// Vive dentro de la pantalla de Copia de seguridad, no tiene pantalla propia.
+class DownloadView extends StatefulWidget {
+  const DownloadView({super.key});
 
   @override
-  State<DownloadPage> createState() => _DownloadPageState();
+  State<DownloadView> createState() => _DownloadViewState();
 }
 
-class _DownloadPageState extends State<DownloadPage> {
+class _DownloadViewState extends State<DownloadView> {
   bool _loading = true;
   bool _busy = false;
   String? _error;
   String? _result;
+  String? _lastPath;
   List<CloudItem> _items = const [];
 
   BackupEngine get _engine => BackupEngine.instance;
@@ -59,22 +61,6 @@ class _DownloadPageState extends State<DownloadPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Bajar del servidor'),
-        actions: [
-          IconButton(
-            key: const Key('download-refresh'),
-            icon: const Icon(AIcons.refresh),
-            onPressed: _busy ? null : _load,
-          ),
-        ],
-      ),
-      body: _buildBody(context),
-    );
-  }
-
-  Widget _buildBody(BuildContext context) {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -93,12 +79,45 @@ class _DownloadPageState extends State<DownloadPage> {
       );
     }
 
-    final children = <Widget>[];
+    final children = <Widget>[
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                _items.isEmpty ? 'Nada en la nube todavía' : '${_items.length} archivo(s) en la nube',
+                key: const Key('download-count'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+            TextButton(
+              key: const Key('download-refresh'),
+              onPressed: _busy ? null : _load,
+              child: const Text('Actualizar'),
+            ),
+          ],
+        ),
+      ),
+    ];
     if (_result != null) {
       children.add(
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: Text(_result!, key: const Key('download-result')),
+        ),
+      );
+    }
+    if (_lastPath != null) {
+      children.add(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+          child: OutlinedButton.icon(
+            key: const Key('download-view'),
+            onPressed: _busy ? null : _openLast,
+            icon: const Icon(AIcons.image),
+            label: const Text('Ver la foto'),
+          ),
         ),
       );
     }
@@ -156,8 +175,12 @@ class _DownloadPageState extends State<DownloadPage> {
 
   String _albumLabel(String album) {
     if (album.isEmpty) return 'Sin álbum';
-    final parts = album.split('/');
-    return parts.length >= 2 ? parts.sublist(parts.length - 2).join('/') : album;
+    var path = album;
+    const root = BackupEngine.storageRoot;
+    if (path.startsWith('$root/')) path = path.substring(root.length + 1);
+    final parts = path.split('/').where((v) => v.isNotEmpty).toList();
+    if (parts.isEmpty) return album;
+    return parts.length >= 2 ? parts.sublist(parts.length - 2).join('/') : parts.last;
   }
 
   String _dateLabel(DateTime? date) {
@@ -173,6 +196,7 @@ class _DownloadPageState extends State<DownloadPage> {
     if (_busy) return;
     setState(() {
       _busy = true;
+      _lastPath = null;
       _result = 'Bajando ${item.name}…';
     });
     try {
@@ -181,9 +205,13 @@ class _DownloadPageState extends State<DownloadPage> {
         name: item.name,
         expectedSize: item.size,
         chunks: item.chunks,
+        album: item.album,
       );
       if (!mounted) return;
-      setState(() => _result = '${item.name}: bajada y verificada.\nGuardada en $path');
+      setState(() {
+        _lastPath = path;
+        _result = '${item.name}: bajada y verificada.\n${_whereLabel(path)}: $path';
+      });
     } on BackupFailure catch (e) {
       if (!mounted) return;
       setState(() => _result = e.message);
@@ -222,6 +250,7 @@ class _DownloadPageState extends State<DownloadPage> {
 
     setState(() {
       _busy = true;
+      _lastPath = null;
       _result = 'Bajando ${items.length} archivo(s)…';
     });
     var done = 0;
@@ -236,6 +265,7 @@ class _DownloadPageState extends State<DownloadPage> {
           name: item.name,
           expectedSize: item.size,
           chunks: item.chunks,
+          album: item.album,
         );
         done++;
       } catch (_) {
@@ -245,8 +275,67 @@ class _DownloadPageState extends State<DownloadPage> {
     if (!mounted) return;
     setState(() {
       _busy = false;
+      _lastPath = failed == 0 ? lastPath : null;
+      final folder = lastPath != null ? lastPath.substring(0, lastPath.lastIndexOf('/')) : null;
       _result = 'Resultado: $done bajadas y verificadas, $failed con error, de ${items.length}.'
-          '${lastPath != null ? '\nGuardadas en ${lastPath.substring(0, lastPath.lastIndexOf('/'))}' : ''}';
+          '${folder != null ? '\n${_whereLabel(lastPath!)}\n$folder' : ''}';
     });
+  }
+
+  /// Names the folder a restored file really landed in, from its real path.
+  String _whereLabel(String path) {
+    const root = BackupEngine.storageRoot;
+    if (path.startsWith('${BackupEngine.downloadsPath}/')) return 'Guardada en Descargas';
+    if (path.startsWith('$root/')) {
+      final folder = path.substring(root.length + 1, path.lastIndexOf('/'));
+      return 'Guardada en el álbum $folder';
+    }
+    return 'Guardada en la carpeta temporal de la app';
+  }
+
+  static const _mimeByExtension = <String, String>{
+    'jpg': 'image/jpeg',
+    'jpeg': 'image/jpeg',
+    'png': 'image/png',
+    'gif': 'image/gif',
+    'webp': 'image/webp',
+    'heic': 'image/heic',
+    'heif': 'image/heif',
+    'avif': 'image/avif',
+    'bmp': 'image/bmp',
+    'mp4': 'video/mp4',
+    'mov': 'video/quicktime',
+    'mkv': 'video/x-matroska',
+    'webm': 'video/webm',
+  };
+
+  String _mimeTypeOf(String name) {
+    final dot = name.lastIndexOf('.');
+    if (dot < 0) return 'image/*';
+    return _mimeByExtension[name.substring(dot + 1).toLowerCase()] ?? 'image/*';
+  }
+
+  /// Opens the file we just saved in our own viewer, so it needs no searching.
+  Future<void> _openLast() async {
+    final path = _lastPath;
+    if (path == null) return;
+    final name = path.split('/').last;
+    final mimeType = _mimeTypeOf(name);
+    try {
+      final uri = await mediaStoreService.scanFile(path, mimeType);
+      if (!mounted) return;
+      if (uri == null) {
+        setState(() => _result = '$name se guardó en $path, pero la galería no lo pudo abrir.');
+        return;
+      }
+      final opened = await appService.openInSelf(uri.toString(), mimeType);
+      if (!mounted) return;
+      if (!opened) {
+        setState(() => _result = '$name se guardó en $path, pero no se pudo abrir el visor.');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _result = '$name se guardó en $path, pero no se pudo abrir el visor.');
+    }
   }
 }

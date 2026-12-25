@@ -65,6 +65,7 @@ class AppAdapterHandler(private val context: Context) : MethodCallHandler {
             "getAppIcon" -> ioScope.launch { safeSuspend(call, result, ::getAppIcon) }
             "copyToClipboard" -> ioScope.launch { safe(call, result, ::copyToClipboard) }
             "open" -> safe(call, result, ::open)
+            "openInSelf" -> safe(call, result, ::openInSelf)
             "openMap" -> safe(call, result, ::openMap)
             "setAs" -> safe(call, result, ::setAs)
             "share" -> safe(call, result, ::share)
@@ -265,6 +266,21 @@ class AppAdapterHandler(private val context: Context) : MethodCallHandler {
         val started = if (forceChooser) safeStartActivityChooser(null, intent) else safeStartActivity(intent)
 
         result.success(started)
+    }
+
+    // Opens the media URI in this very app (our own viewer), without a chooser.
+    private fun openInSelf(call: MethodCall, result: MethodChannel.Result) {
+        val mimeType = call.argument<String>("mimeType")
+        val uri = call.argument<String>("uri")?.toUri()
+        if (uri == null) {
+            result.error("openInSelf-args", "missing arguments", null)
+            return
+        }
+        val intent = Intent(Intent.ACTION_VIEW)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            .setDataAndType(uri, mimeType)
+            .setPackage(context.packageName)
+        result.success(safeStartActivity(intent))
     }
 
     private fun openMap(call: MethodCall, result: MethodChannel.Result) {

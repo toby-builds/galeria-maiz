@@ -51,6 +51,8 @@ name: Varios albumes - listar por album y bajar uno entero
     end: 85%, 50%
     duration: 400
 - waitForAnimationToEnd
+- tapOn: "Copia de seguridad"
+- waitForAnimationToEnd
 - tapOn: "Bajar del servidor"
 - waitForAnimationToEnd
 - extendedWaitUntil:

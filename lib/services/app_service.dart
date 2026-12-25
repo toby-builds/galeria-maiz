@@ -30,6 +30,9 @@ abstract class AppService {
 
   Future<bool> open(String uri, String mimeType, {required bool forceChooser});
 
+  /// Opens the media URI with this same app, so it lands in our own viewer.
+  Future<bool> openInSelf(String uri, String mimeType);
+
   Future<bool> openMap(LatLng latLng);
 
   Future<bool> setAs(String uri, String mimeType);
@@ -145,6 +148,20 @@ class PlatformAppService implements AppService {
         'mimeType': mimeType,
         'uri': uri,
         'forceChooser': forceChooser,
+      });
+      if (result != null) return result as bool;
+    } on PlatformException catch (e, stack) {
+      await reportService.recordError(e, stack);
+    }
+    return false;
+  }
+
+  @override
+  Future<bool> openInSelf(String uri, String mimeType) async {
+    try {
+      final result = await _platform.invokeMethod('openInSelf', <String, Object?>{
+        'mimeType': mimeType,
+        'uri': uri,
       });
       if (result != null) return result as bool;
     } on PlatformException catch (e, stack) {

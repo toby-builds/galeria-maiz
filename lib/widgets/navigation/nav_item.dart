@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:aves/backup/backup_page.dart';
-import 'package:aves/backup/download_page.dart';
 import 'package:aves/model/filters/filters.dart';
 import 'package:aves/model/settings/settings.dart';
 import 'package:aves/model/source/collection_lens.dart';
@@ -38,7 +37,6 @@ class const AvesNavItem({
       case AboutPage.routeName:
       case AppDebugPage.routeName:
       case BackupPage.routeName:
-      case DownloadPage.routeName:
       case SearchPage.routeName:
       case SettingsPage.routeName:
         return false;
@@ -132,8 +130,6 @@ class const AvesNavItem({
         return (_) => const AppDebugPage();
       case BackupPage.routeName:
         return (_) => const BackupPage();
-      case DownloadPage.routeName:
-        return (_) => const DownloadPage();
       case ExplorerPage.routeName:
         return (_) => ExplorerPage(path: path);
       case SettingsPage.routeName:

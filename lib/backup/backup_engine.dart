@@ -292,7 +292,7 @@ class BackupEngine extends ChangeNotifier {
     if (item.sha256.isEmpty) {
       throw BackupFailure('${item.name}: todavía no tiene huella guardada, no se puede verificar.');
     }
-    return restoreSha(sha: item.sha256, name: item.name, expectedSize: item.size, chunks: 0);
+    return restoreSha(sha: item.sha256, name: item.name, expectedSize: item.size, chunks: 0, album: item.album);
   }
 
   /// Reads every manifest in the cloud: what can be downloaded.
@@ -327,6 +327,7 @@ class BackupEngine extends ChangeNotifier {
     required String name,
     required int expectedSize,
     required int chunks,
+    String album = '',
   }) async {
     final dav = client;
     if (dav == null) throw const BackupFailure('Falta configurar el servidor.');
@@ -362,32 +363,49 @@ class BackupEngine extends ChangeNotifier {
       throw BackupFailure('$fileName: la huella de lo bajado no coincide con la guardada.');
     }
 
-    final out = await _writeRestored(fileName, data);
+    final out = await _writeRestored(fileName, data, album);
     lastMessage = 'Bajada y verificada: ${out.path}';
     notifyListeners();
     return out.path;
   }
 
-  /// Writes the restored bytes next to the phone's pictures when possible,
-  /// otherwise in the app folder, and returns where it landed.
-  Future<File> _writeRestored(String fileName, List<int> data) async {
-    final candidates = <Directory>[
-      Directory('/storage/emulated/0/DCIM/Galeria Maiz'),
-      Directory('/storage/emulated/0/Download'),
-      Directory('${Directory.systemTemp.path}/Galeria Maiz'),
-    ];
-    Object? lastError;
+  /// Root of the phone's shared storage.
+  static const storageRoot = '/storage/emulated/0';
+
+  /// Public downloads folder, the fallback destination.
+  static const downloadsPath = '$storageRoot/Download';
+
+  /// Writes the restored bytes where the user expects them and returns the file.
+  ///
+  /// The original album wins only when that folder really exists on the phone;
+  /// otherwise the file goes to the public Download folder. The returned file
+  /// carries the real path, so the screen can name it without guessing.
+  Future<File> _writeRestored(String fileName, List<int> data, String album) async {
+    final candidates = <Directory>[];
+    if (album.isNotEmpty) {
+      // the album comes from the phone as an absolute path, but older
+      // manifests may carry it relative to the storage root
+      candidates.add(Directory(album.startsWith('/') ? album : '$storageRoot/$album'));
+    }
+    candidates.add(Directory(downloadsPath));
+    candidates.add(Directory('${Directory.systemTemp.path}/Galeria Maiz'));
+
+    final failures = <String>[];
     for (final dir in candidates) {
+      // an album is only reused when it is already there: never invent it
+      if (dir.path != downloadsPath && !dir.path.contains('Galeria Maiz')) {
+        if (!await dir.exists()) continue;
+      }
       try {
         await dir.create(recursive: true);
         final file = File('${dir.path}/$fileName');
         await file.writeAsBytes(data, flush: true);
         return file;
       } catch (e) {
-        lastError = e;
+        failures.add('${dir.path}: ${_plainError(e)}');
       }
     }
-    throw BackupFailure('$fileName: se bajó y verificó, pero no se pudo guardar ($lastError).');
+    throw BackupFailure('$fileName: se bajó y verificó, pero no se pudo guardar (${failures.join('; ')}).');
   }
 
   /// Removes exception class noise from a message meant for the screen.
