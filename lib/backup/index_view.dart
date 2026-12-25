@@ -1,4 +1,5 @@
 import 'package:aves/backup/index_engine.dart';
+import 'package:aves/backup/index_model.dart';
 import 'package:aves/model/entry/extensions/props.dart';
 import 'package:aves/model/source/collection_source.dart';
 import 'package:aves/theme/icons.dart';
@@ -28,6 +29,9 @@ class _IndexViewState extends State<IndexView> {
   void initState() {
     super.initState();
     _engine.load().then((_) {
+      if (mounted) setState(() {});
+    });
+    LocalModel.instance.refreshState().then((_) {
       if (mounted) setState(() {});
     });
   }
@@ -240,6 +244,69 @@ class _IndexViewState extends State<IndexView> {
               ),
             ],
           ),
+        ),
+        _sectionHeader(context, 'Modelo en el teléfono'),
+        ListenableBuilder(
+          listenable: LocalModel.instance,
+          builder: (context, _) {
+            final modelo = LocalModel.instance;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ListTile(
+                  key: const Key('model-status'),
+                  title: Text(
+                    modelo.isReady
+                        ? 'Modelo cargado y listo'
+                        : modelo.isInstalled
+                            ? 'Modelo descargado'
+                            : 'Modelo sin descargar',
+                  ),
+                  subtitle: Text(
+                    modelo.status ?? 'Hace falta para buscar sin internet (unos 175 MB).',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Icon(
+                    modelo.isReady ? AIcons.checked : AIcons.downloadAlbum,
+                    color: modelo.isReady ? Theme.of(context).colorScheme.primary : null,
+                  ),
+                ),
+                if (modelo.downloading)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: LinearProgressIndicator(value: modelo.progress == 0 ? null : modelo.progress),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      OutlinedButton(
+                        key: const Key('model-download'),
+                        onPressed: modelo.downloading ? null : () async {
+                          setState(() => _result = 'Descargando el modelo…');
+                          await modelo.download();
+                          if (!mounted) return;
+                          setState(() => _result = modelo.status);
+                        },
+                        child: Text(modelo.isInstalled ? 'Volver a descargar' : 'Descargar el modelo'),
+                      ),
+                      const SizedBox(width: 12),
+                      if (modelo.isInstalled)
+                        OutlinedButton(
+                          key: const Key('model-delete'),
+                          onPressed: modelo.downloading ? null : () async {
+                            await modelo.deleteModel();
+                            if (mounted) setState(() {});
+                          },
+                          child: const Text('Borrar'),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
         _sectionHeader(context, 'Buscar'),
         Padding(

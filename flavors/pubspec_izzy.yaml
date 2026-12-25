@@ -73,6 +73,7 @@ dependencies:
       ref: aves
       path: community_charts_flutter
   connectivity_plus:
+  dart_sentencepiece_tokenizer: ^1.4.1
   crypto:
   country_code:
   csv:
@@ -116,6 +117,7 @@ dependencies:
   intl:
   intl4x:
   latlong2:
+  flutter_onnxruntime: ^1.10.0
   leak_tracker:
   local_auth:
   material_color_utilities:

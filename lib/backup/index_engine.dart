@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:aves/backup/index_model.dart';
 import 'package:aves/services/common/services.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -318,18 +319,21 @@ class IndexEngine extends ChangeNotifier {
     return added;
   }
 
-  /// Busca por texto: el servidor convierte el texto en números y aquí se
-  /// comparan con los de cada foto.
+  /// Busca por texto: la frase se traduce a números EN EL TELÉFONO con el
+  /// modelo local y se compara con los números de cada foto. Sin internet.
   Future<List<IndexedPhoto>> search(String texto, {int limit = 60}) async {
     await load();
     final limpio = texto.trim();
     if (limpio.isEmpty || _photos.isEmpty) return const [];
-    final res = await _post('/api/v1/texto', {'texto': limpio});
-    final vector = res['vector'];
-    if (vector is! List || vector.length != dimension) {
-      throw const IndexFailure('El servidor no devolvió un vector válido para el texto.');
+    final modelo = LocalModel.instance;
+    if (!modelo.isReady) {
+      await modelo.refreshState();
+      if (!modelo.isInstalled) {
+        throw const IndexFailure('Falta el modelo local. Descárgalo abajo y vuelve a buscar.');
+      }
+      await modelo.load();
     }
-    final consulta = Float32List.fromList(vector.map((e) => (e as num).toDouble()).toList());
+    final consulta = await modelo.embed(limpio);
     final puntuados = _photos.values
         .map((p) => MapEntry(p, _cosine(consulta, p.vector)))
         .where((e) => e.value > 0.1)
