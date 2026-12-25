@@ -51,8 +51,13 @@ adb shell uiautomator dump /sdcard/ui0.xml > /dev/null 2>&1 || true
 adb pull /sdcard/ui0.xml evidencia/ui0.xml > /dev/null 2>&1 || true
 
 echo "== Maestro: $FLUJOS =="
+# Maestro no siempre ve el entorno del paso: se lo pasamos explícito.
+EXTRA=""
+if [ -n "${DAV_USER:-}" ]; then EXTRA="$EXTRA -e DAV_USER=$DAV_USER"; fi
+if [ -n "${DAV_PASS:-}" ]; then EXTRA="$EXTRA -e DAV_PASS=$DAV_PASS"; fi
+echo "credenciales del servidor para la prueba: usuario=$([ -n "${DAV_USER:-}" ] && echo presente || echo ausente) contrasena=$([ -n "${DAV_PASS:-}" ] && echo presente || echo ausente)"
 set +e
-maestro test $FLUJOS --test-output-dir evidencia 2>&1 | tee evidencia/maestro.txt
+maestro test $FLUJOS $EXTRA --test-output-dir evidencia 2>&1 | tee evidencia/maestro.txt
 set -e
 cp -r "$HOME/.maestro/tests/." evidencia/ 2>/dev/null || true
 adb shell uiautomator dump /sdcard/ui1.xml > /dev/null 2>&1 || true

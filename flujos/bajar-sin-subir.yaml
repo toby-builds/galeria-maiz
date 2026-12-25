@@ -20,6 +20,9 @@ name: Bajar de la nube que ya existe, sin subir nada
 - waitForAnimationToEnd
 - tapOn: "Copia de seguridad"
 - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Subir al servidor"
+    timeout: 20000
 - assertVisible: "Subir al servidor"
 - takeScreenshot: 31-pestanas
 - tapOn: "Configurar"
