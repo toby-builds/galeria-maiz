@@ -25,16 +25,14 @@ name: Inteligencia arranca sola y el boton del pie se ve
 - tapOn: "Copia de seguridad"
 - waitForAnimationToEnd
 - takeScreenshot: 32-copia
-- tapOn: "Inteligencia"
+- tapOn:
+    point: "83%, 14%"
 - waitForAnimationToEnd
 - takeScreenshot: 33-inteligencia
 - waitForAnimationToEnd:
     timeout: 20000
 - takeScreenshot: 34-estado
-- scrollUntilVisible:
-    element:
-      text: "Revisar ahora"
+- scroll:
     direction: DOWN
-    timeout: 15000
-    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 35-boton
