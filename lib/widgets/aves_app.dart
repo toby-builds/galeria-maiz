@@ -14,6 +14,7 @@ import 'package:aves/model/settings/defaults.dart';
 import 'package:aves/model/settings/enums/display_refresh_rate_mode.dart';
 import 'package:aves/model/settings/enums/screen_on.dart';
 import 'package:aves/model/settings/enums/theme_brightness.dart';
+import 'package:aves/backup/backup_runner.dart';
 import 'package:aves/backup/index_runner.dart';
 import 'package:aves/model/settings/settings.dart';
 import 'package:aves/model/source/collection_lens.dart';
@@ -634,6 +635,7 @@ class _AvesAppState extends State<AvesApp> with WidgetsBindingObserver {
     _mediaStoreSource.updateDerivedFilters();
     // la galería ya está cargada: que el buscador empiece a preparar fotos solo
     IndexRunner.instance.attach(_mediaStoreSource);
+    BackupRunner.instance.attach(_mediaStoreSource);
   }
 
   void _onPlatformMessage(Map fields) {

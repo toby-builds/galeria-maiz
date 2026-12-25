@@ -1,4 +1,5 @@
 import 'package:aves/backup/backup_engine.dart';
+import 'package:aves/backup/backup_runner.dart';
 import 'package:aves/backup/carpetas.dart';
 import 'package:aves/backup/backup_models.dart';
 import 'package:aves/backup/download_page.dart';
@@ -220,6 +221,17 @@ class _BackupPageState extends State<BackupPage> {
             );
           }),
         ],
+        ListenableBuilder(
+          listenable: BackupRunner.instance,
+          builder: (context, _) => Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              BackupRunner.instance.estado,
+              key: const Key('backup-auto-estado'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        ),
         _sectionHeader(context, 'Ajustes de copia de seguridad'),
         _switchTile(
           key: const Key('backup-switch-mobile-data'),
