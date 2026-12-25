@@ -1,0 +1,12 @@
+-- desde el runner --
+http 200
+-- DNS dentro del emulador --
+[init.svc.mdnsd]: [running]
+-- ping del host dentro del emulador --
+--- galeria-indice.avisos-prueba-zs2gdg.workers.dev ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+-- wget del emulador --
+toybox: Unknown command wget (see "toybox --help")
+-- curl del emulador (si existe) --
+/system/bin/sh: curl: inaccessible or not found

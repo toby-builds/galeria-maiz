@@ -1,0 +1,20 @@
+Wait for animation to end within 8000 ms... COMPLETED
+Tap on point (12%, 33%)... COMPLETED
+Wait for animation to end within 8000 ms... COMPLETED
+Take screenshot 80-video... COMPLETED
+Tap on point (50%, 50%)... COMPLETED
+Wait for animation to end... COMPLETED
+Tap on "Edit|Editar"... FAILED
+
+Element not found: Text matching regex: Edit|Editar
+
+Element with Text matching regex: Edit|Editar not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+
+==== Debug output (logs & screenshots) ====
+
+/home/runner/work/galeria-maiz/galeria-maiz/evidencia/2026-12-25_194300
