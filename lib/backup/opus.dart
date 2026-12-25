@@ -21,11 +21,11 @@ class Opus {
 
   static const _baseUrl = 'https://raw.githubusercontent.com/toby-builds/galeria/main/opus-es-en';
 
-  static const encoderFile = 'encoder_int8.onnx';
-  static const decoderFile = 'decoder_int8.onnx';
-  static const sourceFile = 'source.spm';
-  static const targetFile = 'target.spm';
-  static const vocabFile = 'vocab.json';
+  static const encoderFile = 'opus_encoder_int8.onnx';
+  static const decoderFile = 'opus_decoder_int8.onnx';
+  static const sourceFile = 'opus_source.spm';
+  static const targetFile = 'opus_target.spm';
+  static const vocabFile = 'opus_vocab.json';
 
   static const encoderBytes = 52721399;
   static const decoderBytes = 92841153;
@@ -77,7 +77,7 @@ class Opus {
         return true;
       }
       for (final f in faltan) {
-        final bytes = await rootBundle.load('assets/opus/$f');
+        final bytes = await rootBundle.load('assets/modelos/$f');
         await File('$dir/$f').writeAsBytes(bytes.buffer.asUint8List(), flush: true);
       }
       _instalado = true;
