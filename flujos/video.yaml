@@ -1,8 +1,16 @@
 appId: com.maiz.galeria
-name: Abrir la app (las capturas del editor las hace ci/emulador.sh con toques directos)
+name: Abrir la app y aceptar los terminos (las capturas del editor las hace ci/emulador.sh)
 ---
 - launchApp:
     clearState: false
 - waitForAnimationToEnd:
     timeout: 20000
+- runFlow:
+    when:
+      visible: "I agree to the terms and conditions"
+    commands:
+      - tapOn: "I agree to the terms and conditions"
+      - tapOn: "CONTINUE"
+      - waitForAnimationToEnd
+      - waitForAnimationToEnd
 - takeScreenshot: 70-inicio
