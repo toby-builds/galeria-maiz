@@ -15,7 +15,6 @@ import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
-import androidx.media3.common.audio.SpeedProvider
 import deckers.thibault.aves.channel.calls.Coresult.Companion.safeSuspend
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -29,7 +28,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * Editor de video dentro de la app: recorta, gira y cambia la velocidad con los
+ * Editor de video dentro de la app: recorta, gira y ajusta el tamano con los
  * codecs del telefono (Media3 Transformer). No lleva ffmpeg.
  *
  * Nunca toca el archivo original: escribe uno nuevo y devuelve su ruta.
@@ -50,7 +49,7 @@ class EditorVideoHandler(private val context: Context) : MethodChannel.MethodCal
         }
     }
 
-    private suspend fun exportar(call: MethodCall): Map<String, Any?> {
+    private suspend fun exportar(call: MethodCall, result: MethodChannel.Result) {
         val ruta = call.argument<String>("ruta")
             ?: throw IllegalArgumentException("falta la ruta del video")
         val entrada = File(ruta)
@@ -59,7 +58,6 @@ class EditorVideoHandler(private val context: Context) : MethodChannel.MethodCal
         val inicioMs = (call.argument<Number>("inicioMs") ?: 0).toLong()
         val finMs = (call.argument<Number>("finMs") ?: 0).toLong()
         val giro = (call.argument<Number>("giro") ?: 0).toInt()
-        val velocidad = (call.argument<Number>("velocidad") ?: 1.0).toDouble()
         val altoMaximo = (call.argument<Number>("altoMaximo") ?: 0).toInt()
 
         val salida = File(entrada.parentFile, nombreLibre(entrada))
@@ -86,12 +84,11 @@ class EditorVideoHandler(private val context: Context) : MethodChannel.MethodCal
             efectosVideo.add(Presentation.createForHeight(altoMaximo))
         }
 
-        val constructor = EditedMediaItem.Builder(elemento)
+        // la velocidad todavia no la da este motor con esta version: se deja
+        // fuera para que el resto (recorte, giro y tamano) funcione seguro
+        val editado = EditedMediaItem.Builder(elemento)
             .setEffects(Effects(emptyList(), efectosVideo))
-        if (velocidad > 0.05 && velocidad != 1.0) {
-            constructor.setSpeed(VelocidadFija(velocidad.toFloat()))
-        }
-        val editado = constructor.build()
+            .build()
 
         val transformer = Transformer.Builder(context)
             .setVideoMimeType(MimeTypes.VIDEO_H264)
@@ -100,10 +97,12 @@ class EditorVideoHandler(private val context: Context) : MethodChannel.MethodCal
 
         esperarExportacion(transformer, editado, salida)
 
-        return mapOf(
-            "ruta" to salida.absolutePath,
-            "bytes" to salida.length(),
-            "nombre" to salida.name,
+        result.success(
+            mapOf(
+                "ruta" to salida.absolutePath,
+                "bytes" to salida.length(),
+                "nombre" to salida.name,
+            )
         )
     }
 
@@ -131,11 +130,6 @@ class EditorVideoHandler(private val context: Context) : MethodChannel.MethodCal
                 }
             }
         }
-
-    /** Una velocidad fija para todo el video. */
-    private class VelocidadFija(private val factor: Float) : SpeedProvider {
-        override fun getSpeed(timeUs: Long): Float = factor
-    }
 
     /** "video-editado.mp4", "video-editado-2.mp4"… sin pisar nada. */
     private fun nombreLibre(original: File): String {

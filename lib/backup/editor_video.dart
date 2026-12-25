@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
-/// Editor de video dentro de la app: recortar, girar, velocidad y guardar copia.
+/// Editor de video dentro de la app: recortar, girar y guardar copia.
 ///
 /// El trabajo pesado lo hace el telefono con Media3 (canal `editor_video`), sin
 /// ffmpeg y sin servidor. El original no se toca: se guarda un archivo nuevo
@@ -29,7 +29,6 @@ class _EditorVideoPageState extends State<EditorVideoPage> {
   double _inicio = 0;
   double _fin = 1;
   int _giro = 0;
-  double _velocidad = 1;
   bool _guardando = false;
   String? _aviso;
 
@@ -94,7 +93,6 @@ class _EditorVideoPageState extends State<EditorVideoPage> {
         'inicioMs': _inicioMs,
         'finMs': _finMs,
         'giro': _giro,
-        'velocidad': _velocidad,
       });
       final nombre = salida?['nombre'] as String? ?? 'el video';
       if (!mounted) return;
@@ -176,14 +174,6 @@ class _EditorVideoPageState extends State<EditorVideoPage> {
                 onPressed: () => setState(() => _giro = (_giro + 90) % 360),
                 icon: const Icon(AIcons.rotateRight),
                 label: Text('Girar: $_giro°'),
-              ),
-              const SizedBox(width: 12),
-              OutlinedButton(
-                key: const Key('video-velocidad'),
-                onPressed: () => setState(() {
-                  _velocidad = _velocidad >= 2 ? 0.5 : _velocidad * 2;
-                }),
-                child: Text('Velocidad: ${_velocidad}x'),
               ),
             ],
           ),
