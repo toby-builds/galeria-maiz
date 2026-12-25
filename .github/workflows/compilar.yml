@@ -39,6 +39,20 @@ jobs:
           cat /tmp/parte0 /tmp/parte1 > assets/modelos/model_q4.onnx_data
           ls -l assets/modelos
           test "$(stat -c%s assets/modelos/model_q4.onnx_data)" = "174028800"
+          echo "== Traductor de respaldo (OPUS es-en int8) =="
+          mkdir -p assets/opus
+          opus=https://raw.githubusercontent.com/toby-builds/galeria/main/opus-es-en
+          curl -fsSL --retry 6 --retry-delay 4 --retry-all-errors -o assets/opus/encoder_int8.onnx "$opus/encoder_int8.onnx"
+          curl -fsSL --retry 6 --retry-delay 4 --retry-all-errors -o assets/opus/decoder_int8.onnx "$opus/decoder_int8.onnx"
+          curl -fsSL --retry 6 --retry-delay 4 --retry-all-errors -o assets/opus/source.spm "$opus/source.spm"
+          curl -fsSL --retry 6 --retry-delay 4 --retry-all-errors -o assets/opus/target.spm "$opus/target.spm"
+          curl -fsSL --retry 6 --retry-delay 4 --retry-all-errors -o assets/opus/vocab.json "$opus/vocab.json"
+          test "$(stat -c%s assets/opus/encoder_int8.onnx)" = "52721399"
+          test "$(stat -c%s assets/opus/decoder_int8.onnx)" = "92841153"
+          test "$(stat -c%s assets/opus/source.spm)" = "825924"
+          test "$(stat -c%s assets/opus/target.spm)" = "801636"
+          test "$(stat -c%s assets/opus/vocab.json)" = "1305460"
+          ls -l assets/opus
 
       - name: JDK 21
         uses: actions/setup-java@v5

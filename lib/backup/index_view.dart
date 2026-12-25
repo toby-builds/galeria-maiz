@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:aves/backup/index_engine.dart';
 import 'package:aves/backup/index_runner.dart';
 import 'package:aves/backup/index_model.dart';
+import 'package:aves/backup/opus.dart';
 import 'package:aves/model/entry/extensions/props.dart';
 import 'package:aves/model/source/collection_source.dart';
 import 'package:aves/theme/icons.dart';
@@ -298,6 +299,9 @@ class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
                         onPressed: modelo.downloading ? null : () async {
                           setState(() => _result = 'Preparando el modelo…');
                           await modelo.instalar();
+                          // el traductor de respaldo viene dentro de la app:
+                          // se copia aquí para que la primera búsqueda no espere
+                          await Opus.instance.instalar();
                           if (!mounted) return;
                           setState(() => _result = modelo.status);
                         },

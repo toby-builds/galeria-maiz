@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:aves/backup/expansor.dart';
 import 'package:aves/backup/index_model.dart';
+import 'package:aves/backup/opus.dart';
 import 'package:aves/backup/vision.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -420,14 +421,28 @@ class IndexEngine extends ChangeNotifier {
     var vectorConsulta = consulta!;
     // si la frase se parece a una palabra inglesa de fotos, se busca en inglés:
     // medido con 58 fotos, sube el acierto de 6,2 a 8,8 sobre 10 y no gasta nada
+    String? enIngles;
     try {
-      final enIngles = await Expansor.instance.enIngles(vectorConsulta);
-      if (enIngles != null && LocalModel.instance.isReady) {
-        vectorConsulta = await LocalModel.instance.embed(enIngles);
-        debugPrint('buscar: en inglés como "$enIngles"');
-      }
+      enIngles = await Expansor.instance.enIngles(vectorConsulta);
     } catch (e) {
       debugPrint('buscar: la expansión al inglés falló: $e');
+    }
+    // si la frase es larga o no se parece a ninguna palabra conocida, la traduce
+    // el traductor de respaldo; si falla o tarda, se sigue en español
+    if (enIngles == null && limpio.split(' ').length > 1) {
+      try {
+        enIngles = await Opus.instance.enIngles(limpio);
+        if (enIngles != null) debugPrint('buscar: traducido como "$enIngles"');
+      } catch (e) {
+        debugPrint('buscar: el traductor de respaldo falló: $e');
+      }
+    }
+    if (enIngles != null && LocalModel.instance.isReady) {
+      try {
+        vectorConsulta = await LocalModel.instance.embed(enIngles);
+      } catch (e) {
+        debugPrint('buscar: no se pudo pasar la frase inglesa a números: $e');
+      }
     }
     // este modelo pone todo muy junto: se quita la dirección común a todas las
     // fotos y se compara lo que queda. Es lo que separa un perro de un carro.
