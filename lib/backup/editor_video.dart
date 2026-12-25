@@ -298,7 +298,7 @@ class _EditorVideoPageState extends State<EditorVideoPage> {
                           ),
                           _BotonGrande(
                             clave: 'video-encuadre',
-                            icono: AIcons.aspectRatio,
+                            icono: AIcons.transform,
                             texto: 'Ajustar\nencuadre',
                             onTap: _ajustarEncuadre,
                           ),
