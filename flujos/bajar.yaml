@@ -29,10 +29,10 @@ name: Varios albumes - listar por album y bajar uno entero
 - hideKeyboard
 - tapOn: "Guardar"
 - waitForAnimationToEnd
-- tapOn: "/storage/emulated/0/Pictures/Prueba"
-- tapOn: "/storage/emulated/0/DCIM/Camera"
-- tapOn: "/storage/emulated/0/Pictures/Screenshot"
-- tapOn: "/storage/emulated/0/Download"
+- tapOn: ".*Pictures/Prueba.*"
+- tapOn: ".*DCIM/Camera.*"
+- tapOn: ".*Pictures/Screenshot.*"
+- tapOn: ".*emulated/0/Download.*"
 - takeScreenshot: 20-albumes-elegidos
 - scrollUntilVisible:
     element:

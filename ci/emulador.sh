@@ -55,6 +55,8 @@ set +e
 maestro test $FLUJOS --test-output-dir evidencia 2>&1 | tee evidencia/maestro.txt
 set -e
 cp -r "$HOME/.maestro/tests/." evidencia/ 2>/dev/null || true
+adb shell uiautomator dump /sdcard/ui1.xml > /dev/null 2>&1 || true
+adb pull /sdcard/ui1.xml evidencia/ui1.xml > /dev/null 2>&1 || true
 adb logcat -d > evidencia/logcat.txt 2>/dev/null || true
 adb shell dumpsys activity activities > evidencia/actividades.txt 2>/dev/null || true
 find evidencia -name '*.png' | head -30

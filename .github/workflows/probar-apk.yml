@@ -78,7 +78,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -memory 4096
           script: bash ci/emulador.sh ${{ inputs.flujos || 'flujos/copia.yaml' }}
 
       - name: Dejar las capturas en la rama capturas
