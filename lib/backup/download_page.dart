@@ -24,6 +24,7 @@ class _DownloadViewState extends State<DownloadView> {
   String? _result;
   String? _lastPath;
   List<CloudItem> _items = const [];
+  final Set<String> _marcadas = {};
 
   BackupEngine get _engine => BackupEngine.instance;
 
@@ -101,16 +102,78 @@ class _DownloadViewState extends State<DownloadView> {
         ),
       ),
     ];
-    children.add(
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-        child: OutlinedButton(
-          key: const Key('download-carpetas'),
-          onPressed: _busy ? null : _elegirYBajar,
-          child: const Text('Bajar del servidor'),
+    final carpetas = _items.map((v) => v.album).toSet().toList()..sort();
+    if (carpetas.isNotEmpty) {
+      if (_marcadas.isEmpty) _marcadas.addAll(carpetas);
+      children.add(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Text(
+            'Marca las carpetas que quieres bajar del servidor.',
+            key: const Key('download-folders-help'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ),
-      ),
-    );
+      );
+      children.add(
+        Row(
+          children: [
+            TextButton(
+              key: const Key('download-folders-all'),
+              onPressed: () => setState(() {
+                if (_marcadas.length == carpetas.length) {
+                  _marcadas.clear();
+                } else {
+                  _marcadas.addAll(carpetas);
+                }
+              }),
+              child: Text(_marcadas.length == carpetas.length ? 'Ninguna' : 'Todas'),
+            ),
+            const Spacer(),
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: Text('${_marcadas.length} de ${carpetas.length}'),
+            ),
+          ],
+        ),
+      );
+      children.addAll(
+        carpetas.map(
+          (carpeta) => ListTile(
+            key: Key('download-folder-${carpeta.hashCode}'),
+            title: Text(_albumLabel(carpeta), maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text('${_items.where((v) => v.album == carpeta).length} archivos'),
+            trailing: Checkbox(
+              value: _marcadas.contains(carpeta),
+              onChanged: (v) => setState(() {
+                if (v == true) {
+                  _marcadas.add(carpeta);
+                } else {
+                  _marcadas.remove(carpeta);
+                }
+              }),
+            ),
+            onTap: () => setState(() {
+              if (_marcadas.contains(carpeta)) {
+                _marcadas.remove(carpeta);
+              } else {
+                _marcadas.add(carpeta);
+              }
+            }),
+          ),
+        ),
+      );
+      children.add(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: OutlinedButton(
+            key: const Key('download-carpetas'),
+            onPressed: _busy || _marcadas.isEmpty ? null : _bajarMarcadas,
+            child: Text('Bajar lo marcado (${_marcadas.length})'),
+          ),
+        ),
+      );
+    }
     if (_result != null) {
       children.add(
         Padding(
@@ -231,6 +294,12 @@ class _DownloadViewState extends State<DownloadView> {
       setState(() => _result = '${item.name}: no se pudo bajar.');
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _bajarMarcadas() async {
+    for (final carpeta in _marcadas.toList()) {
+      await _downloadAlbum(carpeta);
     }
   }
 
