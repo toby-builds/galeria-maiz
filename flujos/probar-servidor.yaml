@@ -1,0 +1,33 @@
+appId: com.maiz.galeria
+name: El servidor responde desde la app
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd:
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "I agree to the terms and conditions"
+    commands:
+      - tapOn: "I agree to the terms and conditions"
+      - tapOn: "CONTINUE"
+      - waitForAnimationToEnd
+      - waitForAnimationToEnd
+- swipe:
+    start: 0%, 50%
+    end: 85%, 50%
+    duration: 400
+- waitForAnimationToEnd
+- tapOn: "Copia de seguridad"
+- waitForAnimationToEnd
+- tapOn: "Configurar"
+- waitForAnimationToEnd
+- tapOn: "Usuario"
+- inputText: ${DAV_USER}
+- tapOn: "Contraseña"
+- inputText: ${DAV_PASS}
+- hideKeyboard
+- tapOn: "Probar"
+- waitForAnimationToEnd
+- takeScreenshot: 30-probar-servidor
+- assertVisible: "El servidor respondió correctamente."
