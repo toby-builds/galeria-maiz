@@ -26,7 +26,7 @@ name: Editor de video nuevo
 - takeScreenshot: 72-video-abierto
 # menu de la foto (abajo a la derecha) y Editar
 - tapOn:
-    point: "70%,87%"
+    point: "91%, 87%"
 - waitForAnimationToEnd
 - takeScreenshot: 73-menu
 - tapOn: "Editar|Edit"
