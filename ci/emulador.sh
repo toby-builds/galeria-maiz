@@ -76,6 +76,30 @@ adb exec-out screencap -p > evidencia/00-inicio.png || true
 adb shell uiautomator dump /sdcard/ui0.xml > /dev/null 2>&1 || true
 adb pull /sdcard/ui0.xml evidencia/ui0.xml > /dev/null 2>&1 || true
 
+echo "== Capturas del editor de video (toques directos) =="
+pantalla=$(adb shell wm size | tr -d '\r' | sed 's/.*: //')
+ancho=${pantalla%x*}
+alto=${pantalla#*x}
+echo "pantalla ${ancho}x${alto}"
+tapa() { adb exec-out screencap -p > "evidencia/$1.png" || true; }
+punto() { adb shell input tap "$1" "$2" || true; }
+# pestaña de videos, miniatura del video, lapiz de editar
+punto $((ancho*38/100)) $((alto*90/100)); sleep 3
+punto $((ancho*12/100)) $((alto*33/100)); sleep 4
+tapa ed-01-video-abierto
+punto $((ancho*9/100)) $((alto*87/100)); sleep 2
+punto $((ancho*9/100)) $((alto*87/100)); sleep 6
+tapa ed-02-editor
+# ajustar duracion: primer boton grande
+punto $((ancho*18/100)) $((alto*78/100)); sleep 4
+tapa ed-03-duracion
+adb shell input keyevent 4; sleep 2
+# ajustar encuadre: segundo boton grande
+punto $((ancho*50/100)) $((alto*78/100)); sleep 4
+tapa ed-04-encuadre
+adb shell input keyevent 4; sleep 2
+tapa ed-05-editor-final
+
 echo "== Maestro: $FLUJOS =="
 # Maestro no siempre ve el entorno del paso: se lo pasamos explícito.
 EXTRA=""
