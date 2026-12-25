@@ -16,7 +16,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Configuración del servidor de inteligencia.
 class IndexConfig {
   static const defaultServerUrl = 'https://galeria-indice.avisos-prueba-zs2gdg.workers.dev';
-  static const defaultDailyLimit = 200;
+  /// Cupo de fotos por día. Cloudflare regala 10.000 neuronas al día y una
+  /// foto cuesta 0,04: dan 250.000 fotos. Se deja en 25.000 (una décima
+  /// parte) para no acercarse nunca al límite.
+  static const defaultDailyLimit = 25000;
 
   bool enabled;
   String serverUrl;
@@ -45,7 +48,7 @@ class IndexConfig {
       enabled: raw['enabled'] == true,
       serverUrl: raw['serverUrl'] is String ? raw['serverUrl'] as String : defaultServerUrl,
       secret: raw['secret'] is String ? raw['secret'] as String : '',
-      dailyLimit: raw['dailyLimit'] is int ? raw['dailyLimit'] as int : defaultDailyLimit,
+      dailyLimit: _limite(raw['dailyLimit']),
     );
   }
 }
@@ -136,6 +139,13 @@ class IndexFailure implements Exception {
 
 /// Motor de la inteligencia: manda miniaturas al servidor, guarda los números
 /// en el teléfono y busca comparando números. El servidor no guarda nada.
+int _limite(Object? raw) {
+  final valor = raw is int ? raw : null;
+  // el tope viejo de 200 se cambia solo por el nuevo
+  if (valor == null || valor <= 200) return IndexConfig.defaultDailyLimit;
+  return valor;
+}
+
 class IndexEngine extends ChangeNotifier {
   static const dimension = 768;
   static const _configKey = 'galeria_maiz_index_config';
