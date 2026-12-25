@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:aves/app_mode.dart';
+import 'package:aves/backup/leer.dart';
 import 'package:aves/model/entry/entry.dart';
 import 'package:aves/model/entry/extensions/multipage.dart';
 import 'package:aves/model/settings/enums/accessibility_animations.dart';
@@ -257,6 +258,21 @@ class _ViewerButtonRowContentState extends State<ViewerButtonRowContent> {
             children: [
               const Spacer(),
               ...widget.quickActions.map((action) => _buildOverlayButton(context, action, videoController)),
+              if (mainEntry.isImage)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: padding / 2),
+                  child: OverlayButton(
+                    scale: widget.scale,
+                    child: FontSizeIconTheme(
+                      child: IconButton(
+                        key: const Key('leer-boton'),
+                        icon: const Icon(AIcons.text),
+                        tooltip: 'Leer texto y códigos',
+                        onPressed: () => leerFoto(context, mainEntry),
+                      ),
+                    ),
+                  ),
+                ),
               if (hasOverflowMenu)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: padding / 2),

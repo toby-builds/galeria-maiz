@@ -1,4 +1,5 @@
 import 'package:aves/backup/backup_engine.dart';
+import 'package:aves/backup/carpetas.dart';
 import 'package:aves/backup/backup_models.dart';
 import 'package:aves/backup/download_page.dart';
 import 'package:aves/backup/index_view.dart';
@@ -144,47 +145,6 @@ class _BackupPageState extends State<BackupPage> {
             child: const Text('Configurar'),
           ),
         ),
-        _sectionHeader(context, 'Carpetas con copia de seguridad'),
-        if (albums.isEmpty)
-          ListTile(
-            key: const Key('backup-no-albums'),
-            title: const Text('Aves todavía no tiene carpetas cargadas'),
-            subtitle: const Text('Espera a que termine de leer el teléfono y vuelve a intentarlo'),
-            trailing: IconButton(
-              key: const Key('backup-retry-albums'),
-              icon: const Icon(AIcons.refresh),
-              onPressed: () => setState(() {}),
-            ),
-          )
-        else
-          ...albums.map((album) {
-            final selected = config.albums.contains(album);
-            final label = source.getStoredAlbumDisplayName(context, album);
-            return ListTile(
-              key: Key('backup-album-${album.hashCode}'),
-              title: Text(label),
-              subtitle: Text(album, maxLines: 1, overflow: TextOverflow.ellipsis),
-              trailing: Checkbox(
-                value: selected,
-                onChanged: (v) async {
-                  if (v == true) {
-                    config.albums.add(album);
-                  } else {
-                    config.albums.remove(album);
-                  }
-                  await _engine.saveConfig();
-                },
-              ),
-              onTap: () async {
-                if (selected) {
-                  config.albums.remove(album);
-                } else {
-                  config.albums.add(album);
-                }
-                await _engine.saveConfig();
-              },
-            );
-          }),
         _sectionHeader(context, 'Ajustes de copia de seguridad'),
         _switchTile(
           key: const Key('backup-switch-mobile-data'),
@@ -221,8 +181,8 @@ class _BackupPageState extends State<BackupPage> {
             children: [
               OutlinedButton(
                 key: const Key('backup-run'),
-                onPressed: _busy ? null : _runBackup,
-                child: Text(_engine.running ? 'Copiando…' : 'Copiar ahora a R2'),
+                onPressed: _busy ? null : _elegirYSubir,
+                child: Text(_engine.running ? 'Copiando…' : 'Subir al servidor'),
               ),
               if (_result != null)
                 Padding(
@@ -383,6 +343,29 @@ class _BackupPageState extends State<BackupPage> {
     urlController.dispose();
     userController.dispose();
     passController.dispose();
+  }
+
+  Future<void> _elegirYSubir() async {
+    final source = context.read<CollectionSource>();
+    final carpetas = source.rawAlbums.toList()..sort(source.compareAlbumsByName);
+    if (carpetas.isEmpty) {
+      setState(() => _result = 'Todavía no hay carpetas cargadas. Espera a que la app lea el teléfono.');
+      return;
+    }
+    final elegidas = await elegirCarpetas(
+      context,
+      titulo: 'Subir al servidor',
+      accion: 'Subir lo elegido',
+      carpetas: carpetas,
+      elegidas: _engine.config.albums,
+      etiqueta: (c) => source.getStoredAlbumDisplayName(context, c),
+    );
+    if (elegidas == null) return;
+    _engine.config.albums
+      ..clear()
+      ..addAll(elegidas);
+    await _engine.saveConfig();
+    await _runBackup();
   }
 
   Future<void> _runBackup() async {

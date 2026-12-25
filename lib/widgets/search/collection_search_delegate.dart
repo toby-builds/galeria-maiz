@@ -161,13 +161,6 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
                     _buildDateFilters(context, isVisible),
                     _buildMimeTypeFilters(context, isVisible),
                     _buildAlbumFilters(isVisible),
-                    _buildCountryFilters(isVisible),
-                    _buildStateFilters(isVisible),
-                    _buildPlaceFilters(isVisible),
-                    _buildTagFilters(isVisible),
-                    _buildRatingFilters(context, isVisible),
-                    _buildMetadataFilters(context, isVisible),
-                    _buildCredentialsFilters(context, isVisible),
                   ],
                 );
               },

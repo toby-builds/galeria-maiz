@@ -1,4 +1,5 @@
 import 'package:aves/backup/backup_engine.dart';
+import 'package:aves/backup/carpetas.dart';
 import 'package:aves/backup/backup_models.dart';
 import 'package:aves/services/common/services.dart';
 import 'package:aves/theme/icons.dart';
@@ -100,6 +101,16 @@ class _DownloadViewState extends State<DownloadView> {
         ),
       ),
     ];
+    children.add(
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: OutlinedButton(
+          key: const Key('download-carpetas'),
+          onPressed: _busy ? null : _elegirYBajar,
+          child: const Text('Bajar del servidor'),
+        ),
+      ),
+    );
     if (_result != null) {
       children.add(
         Padding(
@@ -147,7 +158,7 @@ class _DownloadViewState extends State<DownloadView> {
                   TextButton(
                     key: Key('download-album-${item.album.hashCode}'),
                     onPressed: _busy ? null : () => _downloadAlbum(item.album),
-                    child: Text('Bajar el álbum (${albumItems.length})'),
+                    child: Text('Bajar la carpeta (${albumItems.length})'),
                   ),
                 ],
               ),
@@ -174,7 +185,7 @@ class _DownloadViewState extends State<DownloadView> {
   }
 
   String _albumLabel(String album) {
-    if (album.isEmpty) return 'Sin álbum';
+    if (album.isEmpty) return 'Sin carpeta';
     var path = album;
     const root = BackupEngine.storageRoot;
     if (path.startsWith('$root/')) path = path.substring(root.length + 1);
@@ -223,6 +234,26 @@ class _DownloadViewState extends State<DownloadView> {
     }
   }
 
+  Future<void> _elegirYBajar() async {
+    final carpetas = _items.map((v) => v.album).toSet().toList()..sort();
+    if (carpetas.isEmpty) {
+      setState(() => _result = 'No hay nada en la nube todavía.');
+      return;
+    }
+    final elegidas = await elegirCarpetas(
+      context,
+      titulo: 'Bajar del servidor',
+      accion: 'Bajar lo elegido',
+      carpetas: carpetas,
+      elegidas: carpetas.toSet(),
+      etiqueta: _albumLabel,
+    );
+    if (elegidas == null) return;
+    for (final carpeta in elegidas) {
+      await _downloadAlbum(carpeta);
+    }
+  }
+
   Future<void> _downloadAlbum(String album) async {
     if (_busy) return;
     final items = _items.where((v) => v.album == album).toList();
@@ -231,7 +262,7 @@ class _DownloadViewState extends State<DownloadView> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AvesDialog(
-        title: 'Bajar el álbum',
+        title: 'Bajar la carpeta',
         content: Text('¿Bajar ${items.length} archivo(s) de ${_albumLabel(album)}? Se verifica cada uno al bajarlo.'),
         actions: [
           TextButton(
