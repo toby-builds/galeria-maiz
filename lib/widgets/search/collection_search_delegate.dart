@@ -420,13 +420,12 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
       listenable: _personas,
       builder: (context, _) {
         if (_personas.lista.isEmpty) return const SizedBox();
-        final rutasPorId = {for (final p in IndexEngine.instance.photos) p.id: p.path};
         final calendar = settings.avesLocale.calendar;
         final filtros = _personas.lista
             .map((persona) => QueryFilter(
                   persona.etiqueta,
                   calendar,
-                  contentPaths: persona.fotos.map((id) => rutasPorId[id]).nonNulls.toSet(),
+                  contentPaths: _personas.fotosDe(persona),
                 ))
             .where(containQuery)
             .toList();
