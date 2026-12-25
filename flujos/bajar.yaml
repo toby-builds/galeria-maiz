@@ -27,7 +27,7 @@ name: Varios albumes - listar por album y bajar uno entero
 - tapOn: "Contraseña"
 - inputText: ${DAV_PASS}
 - hideKeyboard
-- tapOn: "Guardar servidor"
+- tapOn: "Guardar"
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element:
@@ -44,7 +44,7 @@ name: Varios albumes - listar por album y bajar uno entero
       text: "Hacer copia ahora"
     direction: DOWN
     timeout: 20000
-- tapOn: "Hacer copia ahora"
+- tapOn: "Copiar ahora a R2"
 - extendedWaitUntil:
     visible: "Copia hecha ✔"
     timeout: 240000

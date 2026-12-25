@@ -27,7 +27,7 @@ name: Copia de ida y vuelta contra R2
 - tapOn: "Contraseña"
 - inputText: ${DAV_PASS}
 - hideKeyboard
-- tapOn: "Guardar servidor"
+- tapOn: "Guardar"
 - waitForAnimationToEnd
 - takeScreenshot: 05-servidor-guardado
 - scrollUntilVisible:
@@ -43,7 +43,7 @@ name: Copia de ida y vuelta contra R2
       text: "Hacer copia ahora"
     direction: DOWN
     timeout: 20000
-- tapOn: "Hacer copia ahora"
+- tapOn: "Copiar ahora a R2"
 - extendedWaitUntil:
     visible: "Copia hecha ✔"
     timeout: 180000
