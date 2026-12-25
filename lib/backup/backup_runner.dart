@@ -72,12 +72,12 @@ class BackupRunner extends ChangeNotifier {
           ),
         );
       }
-      final añadidos = await engine.enqueue(candidatos);
-      if (añadidos == 0 && !engine.items.any((v) => !v.isDone && !v.isMissing)) {
+      final anadidos = await engine.enqueue(candidatos);
+      if (anadidos == 0 && !engine.items.any((v) => !v.isDone && !v.isMissing)) {
         _di('Copia al día: no hay archivos nuevos en las carpetas marcadas.');
         return;
       }
-      _di('Subiendo ${añadidos} archivo(s) nuevo(s)…');
+      _di('Subiendo ${anadidos} archivo(s) nuevo(s)…');
       await engine.run();
       _di(engine.lastMessage ?? 'Copia hecha.');
     } catch (e) {
