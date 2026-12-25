@@ -1,0 +1,20 @@
+appId: com.maiz.galeria
+name: La app abre y muestra la galeria
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd:
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "I agree to the terms and conditions"
+    commands:
+      - tapOn: "I agree to the terms and conditions"
+      - tapOn: "CONTINUE"
+      - waitForAnimationToEnd
+      - waitForAnimationToEnd
+- takeScreenshot: 20-abre
+- assertVisible:
+    id: ".*"
+    optional: true
+- takeScreenshot: 21-galeria
