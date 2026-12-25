@@ -55,6 +55,7 @@ echo "== Maestro: $FLUJOS =="
 EXTRA=""
 if [ -n "${DAV_USER:-}" ]; then EXTRA="$EXTRA -e DAV_USER=$DAV_USER"; fi
 if [ -n "${DAV_PASS:-}" ]; then EXTRA="$EXTRA -e DAV_PASS=$DAV_PASS"; fi
+if [ -n "${INDEX_SECRET:-}" ]; then EXTRA="$EXTRA -e INDEX_SECRET=$INDEX_SECRET"; fi
 echo "credenciales del servidor para la prueba: usuario=$([ -n "${DAV_USER:-}" ] && echo presente || echo ausente) contrasena=$([ -n "${DAV_PASS:-}" ] && echo presente || echo ausente)"
 set +e
 maestro test $FLUJOS $EXTRA --test-output-dir evidencia 2>&1 | tee evidencia/maestro.txt

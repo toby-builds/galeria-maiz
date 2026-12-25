@@ -7,7 +7,7 @@ import 'package:aves/backup/index_model.dart';
 import 'package:dart_sentencepiece_tokenizer/dart_sentencepiece_tokenizer.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/foundation.dart';
-import 'package:onnxruntime/onnxruntime.dart';
+import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
 /// Traductor español→inglés que corre dentro del teléfono (OPUS-MT es→en,
 /// cuantizado a int8). Solo se usa cuando la expansión por palabras no llega:

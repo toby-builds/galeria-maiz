@@ -71,6 +71,7 @@ jobs:
         env:
           DAV_USER: ${{ secrets.DAV_USER }}
           DAV_PASS: ${{ secrets.DAV_PASS }}
+          INDEX_SECRET: ${{ secrets.INDEX_SECRET }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
