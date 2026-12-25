@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:aves/backup/index_engine.dart';
 import 'package:aves/backup/index_runner.dart';
 import 'package:aves/backup/index_model.dart';
@@ -19,21 +20,87 @@ class IndexView extends StatefulWidget {
   State<IndexView> createState() => _IndexViewState();
 }
 
-class _IndexViewState extends State<IndexView> {
+enum _EstadoServidor { comprobando, conectado, fallando, sinConfigurar }
+
+class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
   bool _busy = false;
   String? _result;
+  _EstadoServidor _estadoServidor = _EstadoServidor.comprobando;
+  DateTime? _ultimaComprobacion;
+  String _motivoServidor = '';
+  Timer? _relojServidor;
 
   IndexEngine get _engine => IndexEngine.instance;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _engine.load().then((_) {
       if (mounted) setState(() {});
+      _comprobarServidor();
     });
     LocalModel.instance.refreshState().then((_) {
       if (mounted) setState(() {});
     });
+    // mientras la pantalla esté abierta, se comprueba sola cada minuto
+    _relojServidor = Timer.periodic(const Duration(minutes: 1), (_) => _comprobarServidor());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _relojServidor?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == .resumed) _comprobarServidor();
+  }
+
+  Future<void> _comprobarServidor() async {
+    if (!_engine.config.isConfigured) {
+      if (mounted) {
+        setState(() {
+          _estadoServidor = _EstadoServidor.sinConfigurar;
+          _motivoServidor = 'Falta la dirección y el secreto del servidor.';
+        });
+      }
+      return;
+    }
+    if (mounted) setState(() => _estadoServidor = _EstadoServidor.comprobando);
+    try {
+      await _engine.testServer();
+      if (!mounted) return;
+      setState(() {
+        _estadoServidor = _EstadoServidor.conectado;
+        _ultimaComprobacion = DateTime.now();
+        _motivoServidor = '';
+      });
+    } on IndexFailure catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _estadoServidor = _EstadoServidor.fallando;
+        _ultimaComprobacion = DateTime.now();
+        _motivoServidor = e.message;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _estadoServidor = _EstadoServidor.fallando;
+        _ultimaComprobacion = DateTime.now();
+        _motivoServidor = 'No se pudo hablar con el servidor.';
+      });
+    }
+  }
+
+  String get _horaComprobacion {
+    final vez = _ultimaComprobacion;
+    if (vez == null) return 'todavía sin comprobar';
+    final h = vez.hour.toString().padLeft(2, '0');
+    final m = vez.minute.toString().padLeft(2, '0');
+    return 'última comprobación a las $h:$m';
   }
 
   Future<void> _configureServer() async {
@@ -163,20 +230,26 @@ class _IndexViewState extends State<IndexView> {
         _sectionHeader(context, 'Conexión con el servidor'),
         ListTile(
           key: const Key('index-server-tile'),
-          title: Text(config.isConfigured ? 'Servidor conectado' : 'Falta conectar el servidor'),
-          subtitle: Text(config.serverUrl, maxLines: 1, overflow: TextOverflow.ellipsis),
+          leading: _puntoEstado(context),
+          title: Text(_tituloServidor),
+          subtitle: Text(
+            _estadoServidor == _EstadoServidor.fallando ? _motivoServidor : _horaComprobacion,
+            key: const Key('index-server-status'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
           trailing: TextButton(
             key: const Key('index-server-configure'),
             onPressed: _busy ? null : _configureServer,
-            child: const Text('Configurar'),
+            child: const Text('Cambiar'),
           ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: OutlinedButton(
             key: const Key('index-test'),
-            onPressed: _busy ? null : _testServer,
-            child: const Text('Probar la conexión'),
+            onPressed: _busy ? null : _comprobarServidor,
+            child: const Text('Comprobar ahora'),
           ),
         ),
         _sectionHeader(context, 'Buscador dentro del teléfono'),
@@ -283,6 +356,29 @@ class _IndexViewState extends State<IndexView> {
             child: Text(_result!, key: const Key('index-result')),
           ),
       ],
+    );
+  }
+
+  String get _tituloServidor => switch (_estadoServidor) {
+        _EstadoServidor.comprobando => 'Comprobando…',
+        _EstadoServidor.conectado => 'Conectado',
+        _EstadoServidor.fallando => 'Sin conexión con el servidor',
+        _EstadoServidor.sinConfigurar => 'Falta conectar el servidor',
+      };
+
+  Widget _puntoEstado(BuildContext context) {
+    final color = switch (_estadoServidor) {
+      _EstadoServidor.conectado => const Color(0xFF2E7D32),
+      _EstadoServidor.fallando => Theme.of(context).colorScheme.error,
+      _EstadoServidor.comprobando => Theme.of(context).colorScheme.outline,
+      _EstadoServidor.sinConfigurar => Theme.of(context).colorScheme.outline,
+    };
+    return Container(
+      key: const Key('index-server-dot'),
+      width: 14,
+      height: 14,
+      margin: const EdgeInsets.only(top: 4),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
     );
   }
 
