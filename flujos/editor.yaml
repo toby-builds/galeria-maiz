@@ -1,0 +1,31 @@
+appId: com.maiz.galeria
+name: Abrir una foto, ver la barra y el editor
+---
+- launchApp:
+    clearState: true
+- waitForAnimationToEnd:
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "I agree to the terms and conditions"
+    commands:
+      - tapOn: "I agree to the terms and conditions"
+      - tapOn: "CONTINUE"
+      - waitForAnimationToEnd
+      - waitForAnimationToEnd
+- takeScreenshot: 50-galeria
+- tapOn:
+    point: "20%,22%"
+- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 51-foto-abierta
+- tapOn:
+    point: "93%,7%"
+- waitForAnimationToEnd
+- takeScreenshot: 52-menu
+- tapOn: "Editar"
+- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: 53-editor
