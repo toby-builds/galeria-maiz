@@ -1,5 +1,6 @@
 import 'package:aves/backup/index_engine.dart';
 import 'package:aves/backup/index_model.dart';
+import 'package:aves/backup/personas.dart';
 import 'package:aves/model/entry/extensions/props.dart';
 import 'package:aves/model/source/collection_source.dart';
 import 'package:aves/theme/icons.dart';
@@ -22,6 +23,7 @@ class _IndexViewState extends State<IndexView> {
   bool _busy = false;
   String? _result;
   List<IndexedPhoto> _found = const [];
+  final _personas = Personas();
 
   IndexEngine get _engine => IndexEngine.instance;
 
@@ -197,6 +199,40 @@ class _IndexViewState extends State<IndexView> {
   }
 
   @override
+  Future<void> _agrupar() async {
+    setState(() => _busy = true);
+    await _engine.load();
+    await _personas.agrupar(_engine.photos);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _nombrar(Persona persona) async {
+    final controller = TextEditingController(text: persona.nombre ?? '');
+    final nombre = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AvesDialog(
+        title: 'Poner nombre',
+        content: TextField(
+          key: const Key('persona-nombre'),
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Nombre'),
+        ),
+        actions: [
+          OutlinedButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancelar')),
+          OutlinedButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+    if (nombre != null) {
+      await _personas.ponerNombre(persona, nombre);
+      if (mounted) setState(() {});
+    }
+  }
+
   Widget build(BuildContext context) {
     final engine = _engine;
     final config = engine.config;
@@ -323,11 +359,47 @@ class _IndexViewState extends State<IndexView> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: Text(_result!, key: const Key('index-result')),
           ),
+        _sectionHeader(context, 'Personas'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: OutlinedButton.icon(
+            key: const Key('personas-agrupar'),
+            onPressed: _busy || _personas.agrupando ? null : _agrupar,
+            icon: const Icon(AIcons.authorPerson),
+            label: Text(_personas.agrupando ? 'Agrupando…' : 'Agrupar caras'),
+          ),
+        ),
+        if (_personas.mensaje.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Text(_personas.mensaje, key: const Key('personas-result')),
+          ),
+        ..._personas.lista.map(
+          (persona) => ListTile(
+            key: Key('persona-${persona.id}'),
+            title: Text(persona.etiqueta),
+            subtitle: Text('${persona.fotos.length} ${persona.fotos.length == 1 ? 'foto' : 'fotos'}'),
+            leading: const Icon(AIcons.authorPerson),
+            trailing: TextButton(
+              key: Key('persona-nombrar-${persona.id}'),
+              onPressed: () => _nombrar(persona),
+              child: const Text('Nombre'),
+            ),
+          ),
+        ),
         ..._found.map(
           (p) => ListTile(
             key: Key('index-found-${p.id}'),
             title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(p.album, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text(
+              p.texto.isNotEmpty
+                  ? '${p.album} · "${p.texto}"'
+                  : p.codigos.isNotEmpty
+                      ? '${p.album} · código ${p.codigos.first}'
+                      : p.album,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
             leading: const Icon(AIcons.image),
           ),
         ),
