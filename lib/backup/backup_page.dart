@@ -144,6 +144,82 @@ class _BackupPageState extends State<BackupPage> {
             child: const Text('Configurar'),
           ),
         ),
+        _sectionHeader(context, 'Carpetas que se suben'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+          child: Text(
+            'Marca las carpetas que quieres subir. Solo se sube lo marcado, y solo cuando toques el botón.',
+            key: const Key('backup-folders-help'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        if (albums.isEmpty)
+          const ListTile(
+            key: Key('backup-no-albums'),
+            title: Text('Todavía no hay carpetas cargadas'),
+            subtitle: Text('Espera a que la app lea el teléfono y vuelve a entrar'),
+          )
+        else ...[
+          Row(
+            children: [
+              TextButton(
+                key: const Key('backup-folders-all'),
+                onPressed: () async {
+                  config.albums
+                    ..clear()
+                    ..addAll(albums);
+                  await _engine.saveConfig();
+                  setState(() {});
+                },
+                child: const Text('Todas'),
+              ),
+              TextButton(
+                key: const Key('backup-folders-none'),
+                onPressed: () async {
+                  config.albums.clear();
+                  await _engine.saveConfig();
+                  setState(() {});
+                },
+                child: const Text('Ninguna'),
+              ),
+              const Spacer(),
+              Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Text('${config.albums.length} de ${albums.length}'),
+              ),
+            ],
+          ),
+          ...albums.map((album) {
+            final selected = config.albums.contains(album);
+            final label = source.getStoredAlbumDisplayName(context, album);
+            return ListTile(
+              key: Key('backup-album-${album.hashCode}'),
+              title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Text(album, maxLines: 1, overflow: TextOverflow.ellipsis),
+              trailing: Checkbox(
+                value: selected,
+                onChanged: (v) async {
+                  if (v == true) {
+                    config.albums.add(album);
+                  } else {
+                    config.albums.remove(album);
+                  }
+                  await _engine.saveConfig();
+                  setState(() {});
+                },
+              ),
+              onTap: () async {
+                if (selected) {
+                  config.albums.remove(album);
+                } else {
+                  config.albums.add(album);
+                }
+                await _engine.saveConfig();
+                setState(() {});
+              },
+            );
+          }),
+        ],
         _sectionHeader(context, 'Ajustes de copia de seguridad'),
         _switchTile(
           key: const Key('backup-switch-mobile-data'),
@@ -180,8 +256,14 @@ class _BackupPageState extends State<BackupPage> {
             children: [
               OutlinedButton(
                 key: const Key('backup-run'),
-                onPressed: _busy ? null : _elegirYSubir,
-                child: Text(_engine.running ? 'Copiando…' : 'Subir al servidor'),
+                onPressed: _busy ? null : _runBackup,
+                child: Text(
+                  _engine.running
+                      ? 'Copiando…'
+                      : config.albums.isEmpty
+                          ? 'Subir lo marcado'
+                          : 'Subir lo marcado (${config.albums.length})',
+                ),
               ),
               if (_result != null)
                 Padding(

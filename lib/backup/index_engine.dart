@@ -156,7 +156,7 @@ class IndexEngine extends ChangeNotifier {
   static const _configKey = 'galeria_maiz_index_config';
   static const _vectorsKey = 'galeria_maiz_index_vectors';
   static const _counterKey = 'galeria_maiz_index_counter';
-  static const batchSize = 10;
+  static const batchSize = 25; // el servidor acepta hasta 25 por tanda
   static const thumbnailWidth = 256;
 
   static final IndexEngine instance = IndexEngine._();
