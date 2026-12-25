@@ -118,6 +118,9 @@ class BackupConfig {
   String serverPass;
   Set<String> albums;
 
+  /// Albumes de la app (los que se definen con un filtro) marcados para subir.
+  Set<String> albumesApp;
+
   BackupConfig({
     this.mobileData = false,
     this.videos = false,
@@ -126,7 +129,9 @@ class BackupConfig {
     this.serverUser = '',
     this.serverPass = '',
     Set<String>? albums,
-  }) : albums = albums ?? <String>{};
+    Set<String>? albumesApp,
+  })  : albums = albums ?? <String>{},
+        albumesApp = albumesApp ?? <String>{};
 
   bool get isServerConfigured => serverUrl.isNotEmpty && serverUser.isNotEmpty && serverPass.isNotEmpty;
 
@@ -138,6 +143,7 @@ class BackupConfig {
     serverUser: serverUser,
     serverPass: serverPass,
     albums: {...albums},
+    albumesApp: {...albumesApp},
   );
 
   Map<String, Object?> toJson() => {
@@ -148,6 +154,7 @@ class BackupConfig {
     'serverUser': serverUser,
     'serverPass': serverPass,
     'albums': albums.toList()..sort(),
+    'albumesApp': albumesApp.toList()..sort(),
   };
 
   static BackupConfig fromJson(Object? raw) {
@@ -164,6 +171,10 @@ class BackupConfig {
     final albums = raw['albums'];
     if (albums is List) {
       c.albums = albums.whereType<String>().toSet();
+    }
+    final app = raw['albumesApp'];
+    if (app is List) {
+      c.albumesApp = app.whereType<String>().toSet();
     }
     return c;
   }

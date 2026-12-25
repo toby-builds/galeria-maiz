@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:aves/backup/backup_engine.dart';
+import 'package:aves/model/dynamic_albums.dart';
+import 'package:aves/model/filters/filters.dart';
 import 'package:aves/backup/backup_models.dart';
 import 'package:aves/model/entry/entry.dart';
 import 'package:aves/model/entry/extensions/props.dart';
@@ -39,8 +41,8 @@ class BackupRunner extends ChangeNotifier {
       _di('Copia automática apagada: falta conectar el servidor.');
       return;
     }
-    if (config.albums.isEmpty) {
-      _di('Copia automática apagada: falta marcar carpetas.');
+    if (config.albums.isEmpty && config.albumesApp.isEmpty) {
+      _di('Copia automática apagada: falta marcar carpetas o álbumes.');
       return;
     }
     if (source.allEntries.isEmpty) {
@@ -55,13 +57,38 @@ class BackupRunner extends ChangeNotifier {
     _corriendo = true;
     try {
       final candidatos = <BackupCandidate>[];
+      // los albumes de la app se resuelven por su nombre a su filtro
+      final albumesApp = <String, CollectionFilter>{};
+      for (final album in dynamicAlbums.all) {
+        if (config.albumesApp.contains(album.name)) albumesApp[album.name] = album.filter;
+      }
       for (final entry in source.allEntries) {
         final path = entry.path;
         if (path == null) continue;
-        final album = entry.directory;
-        if (album == null || !config.albums.contains(album)) continue;
         if (entry.isVideo && !config.videos) continue;
         if (!entry.isImage && !entry.isVideo) continue;
+        final carpeta = entry.directory;
+        final enCarpeta = carpeta != null && config.albums.contains(carpeta);
+        // si viene por una carpeta marcada se guarda la carpeta; si viene por
+        // un album de la app, se guarda el nombre del album en el papelito
+        String? album;
+        if (enCarpeta) {
+          album = carpeta;
+        } else {
+          for (final kv in albumesApp.entries) {
+            var cumple = false;
+            try {
+              cumple = kv.value.positiveTest(entry);
+            } catch (_) {
+              cumple = false;
+            }
+            if (cumple) {
+              album = kv.key;
+              break;
+            }
+          }
+        }
+        if (album == null) continue;
         candidatos.add(
           BackupCandidate(
             path: path,

@@ -4,6 +4,7 @@ import 'package:aves/backup/carpetas.dart';
 import 'package:aves/backup/backup_models.dart';
 import 'package:aves/backup/download_page.dart';
 import 'package:aves/backup/index_view.dart';
+import 'package:aves/model/dynamic_albums.dart';
 import 'package:aves/model/entry/extensions/props.dart';
 import 'package:aves/model/source/collection_source.dart';
 import 'package:aves/widgets/dialogs/aves_dialog.dart';
@@ -221,6 +222,61 @@ class _BackupPageState extends State<BackupPage> {
             );
           }),
         ],
+        _sectionHeader(context, 'Álbumes de la app'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+          child: Text(
+            'Los álbumes que creas dentro de la app. Al marcarlos se suben las fotos que caen en su filtro, '
+            'y el nombre del álbum queda apuntado en cada foto. Una foto que entre por la carpeta y por el '
+            'álbum se sube una sola vez: va por su huella.',
+            key: const Key('backup-app-albums-help'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        if (dynamicAlbums.all.isEmpty)
+          const ListTile(
+            key: Key('backup-no-app-albums'),
+            title: Text('No hay álbumes de la app'),
+            subtitle: Text('Los que crees en Álbumes aparecerán aquí'),
+          )
+        else
+          ...(dynamicAlbums.all.toList()..sort((a, b) => a.name.compareTo(b.name))).map((album) {
+            final selected = config.albumesApp.contains(album.name);
+            var cuantas = 0;
+            try {
+              for (final entry in source.allEntries) {
+                if (album.filter.positiveTest(entry)) cuantas++;
+              }
+            } catch (_) {
+              cuantas = 0;
+            }
+            return ListTile(
+              key: Key('backup-app-album-${album.name.hashCode}'),
+              title: Text(album.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Text('Álbum de la app · $cuantas fotos', maxLines: 1, overflow: TextOverflow.ellipsis),
+              trailing: Checkbox(
+                value: selected,
+                onChanged: (v) async {
+                  if (v == true) {
+                    config.albumesApp.add(album.name);
+                  } else {
+                    config.albumesApp.remove(album.name);
+                  }
+                  await _engine.saveConfig();
+                  setState(() {});
+                },
+              ),
+              onTap: () async {
+                if (selected) {
+                  config.albumesApp.remove(album.name);
+                } else {
+                  config.albumesApp.add(album.name);
+                }
+                await _engine.saveConfig();
+                setState(() {});
+              },
+            );
+          }),
         ListenableBuilder(
           listenable: BackupRunner.instance,
           builder: (context, _) => Padding(
