@@ -1,6 +1,7 @@
 import 'package:aves/backup/vision.dart';
 import 'package:aves/model/entry/entry.dart';
 import 'package:aves/widgets/dialogs/aves_dialog.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Abre la ventana que lee el texto escrito en la foto y sus códigos QR,

@@ -6,7 +6,6 @@ import 'dart:typed_data';
 
 import 'package:aves/backup/index_model.dart';
 import 'package:aves/backup/vision.dart';
-import 'package:aves/services/common/services.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as imga;
@@ -168,6 +167,9 @@ class IndexEngine extends ChangeNotifier {
   final Map<String, IndexedPhoto> _photos = {};
   bool _loaded = false;
   bool running = false;
+
+  /// Se pone en true para parar en el acto lo que esté indexando.
+  bool detener = false;
   String? lastMessage;
   int doneToday = 0;
   int failedToday = 0;
@@ -297,6 +299,7 @@ class IndexEngine extends ChangeNotifier {
     resetCounterIfNewDay();
     if (!config.isConfigured) throw const IndexFailure('Falta configurar el servidor de inteligencia.');
     running = true;
+    detener = false;
     lastMessage = 'Preparando miniaturas…';
     notifyListeners();
 
@@ -314,6 +317,10 @@ class IndexEngine extends ChangeNotifier {
       }
       final todo = pending.take(cupo).toList();
       for (var start = 0; start < todo.length; start += batchSize) {
+        if (detener) {
+          lastMessage = 'Parado.';
+          break;
+        }
         final lote = todo.skip(start).take(batchSize).toList();
         progresoTotal = todo.length;
         progresoHechas = start;
@@ -481,8 +488,8 @@ class IndexEngine extends ChangeNotifier {
       final bytes = await file.readAsBytes();
       final original = imga.decodeImage(bytes);
       if (original == null) return null;
-      final pequeña = imga.copyResize(original, width: thumbnailWidth);
-      final jpg = imga.encodeJpg(pequeña, quality: 80);
+      final pequena = imga.copyResize(original, width: thumbnailWidth);
+      final jpg = imga.encodeJpg(pequena, quality: 80);
       return Uint8List.fromList(jpg);
     } catch (e) {
       debugPrint('index: miniatura falló para $path: $e');

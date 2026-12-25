@@ -5,7 +5,6 @@ import 'package:aves/backup/download_page.dart';
 import 'package:aves/backup/index_view.dart';
 import 'package:aves/model/entry/extensions/props.dart';
 import 'package:aves/model/source/collection_source.dart';
-import 'package:aves/theme/icons.dart';
 import 'package:aves/widgets/dialogs/aves_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';

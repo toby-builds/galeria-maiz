@@ -4,8 +4,8 @@ import 'package:aves/backup/index_engine.dart';
 import 'package:aves/backup/index_model.dart';
 import 'package:aves/backup/index_notification.dart';
 import 'package:aves/model/entry/entry.dart';
+import 'package:aves/model/entry/extensions/props.dart';
 import 'package:aves/model/source/collection_source.dart';
-import 'package:aves/services/common/services.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 
@@ -18,6 +18,8 @@ class IndexRunner extends ChangeNotifier {
 
   CollectionSource? _source;
   Timer? _reloj;
+  StreamSubscription<List<ConnectivityResult>>? _vigiaRed;
+  bool _pausaUsuario = false;
   bool _corriendo = false;
   bool _activo = false;
   bool _todoListo = false;
@@ -47,12 +49,30 @@ class IndexRunner extends ChangeNotifier {
     _source = source;
     _reloj?.cancel();
     _reloj = Timer.periodic(const Duration(minutes: 2), (_) => revisar());
+    // si vuelve el wifi o cambia la conexión, se reintenta al momento
+    _vigiaRed?.cancel();
+    _vigiaRed = Connectivity().onConnectivityChanged.listen((_) => revisar());
     revisar();
+  }
+
+  /// El botón mientras está trabajando: para en el acto.
+  Future<void> pausar() async {
+    _pausaUsuario = true;
+    IndexEngine.instance.detener = true;
+    _pausa('lo paraste tú. Toca "Revisar ahora" para seguir');
+  }
+
+  /// El botón cuando está parada: sigue donde quedó.
+  Future<void> reanudar() async {
+    _pausaUsuario = false;
+    await revisar();
   }
 
   void parar() {
     _reloj?.cancel();
     _reloj = null;
+    _vigiaRed?.cancel();
+    _vigiaRed = null;
   }
 
   /// Mira si puede seguir y, si puede, sigue donde quedó.
@@ -60,6 +80,10 @@ class IndexRunner extends ChangeNotifier {
     if (_corriendo) return;
     final source = _source;
     if (source == null) return;
+    if (_pausaUsuario) {
+      _pausa('lo paraste tú. Toca "Revisar ahora" para seguir');
+      return;
+    }
 
     final engine = IndexEngine.instance;
     final modelo = LocalModel.instance;

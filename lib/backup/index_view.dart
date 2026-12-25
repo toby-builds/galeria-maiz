@@ -353,10 +353,15 @@ class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
                   child: OutlinedButton(
                     key: const Key('index-run'),
                     onPressed: _busy ? null : () async {
-                      await IndexRunner.instance.revisar();
+                      final runner = IndexRunner.instance;
+                      if (runner.activo) {
+                        await runner.pausar();
+                      } else {
+                        await runner.reanudar();
+                      }
                       if (mounted) setState(() {});
                     },
-                    child: const Text('Revisar ahora'),
+                    child: Text(runner.activo ? 'Pausar' : 'Revisar ahora'),
                   ),
                 ),
               ],
