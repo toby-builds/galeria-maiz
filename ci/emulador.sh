@@ -59,6 +59,19 @@ echo "credenciales del servidor para la prueba: usuario=$([ -n "${DAV_USER:-}" ]
 set +e
 maestro test $FLUJOS $EXTRA --test-output-dir evidencia 2>&1 | tee evidencia/maestro.txt
 set -e
+
+echo "== Repitiendo en modo oscuro =="
+adb shell cmd uimode night yes > /dev/null 2>&1 || true
+sleep 4
+adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1 || true
+sleep 10
+set +e
+maestro test $FLUJOS $EXTRA --test-output-dir evidencia-oscuro 2>&1 | tee -a evidencia/maestro.txt
+set -e
+find evidencia-oscuro -name '*.png' 2>/dev/null | while read -r f; do
+  cp "$f" "evidencia/oscuro-$(basename "$f")" 2>/dev/null || true
+done
+adb shell cmd uimode night no > /dev/null 2>&1 || true
 cp -r "$HOME/.maestro/tests/." evidencia/ 2>/dev/null || true
 adb shell uiautomator dump /sdcard/ui1.xml > /dev/null 2>&1 || true
 adb pull /sdcard/ui1.xml evidencia/ui1.xml > /dev/null 2>&1 || true
