@@ -32,7 +32,9 @@ name: Inteligencia arranca sola y el boton del pie se ve
 - waitForAnimationToEnd:
     timeout: 20000
 - takeScreenshot: 34-estado
-- scroll:
-    direction: DOWN
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 35%"
+    duration: 500
 - waitForAnimationToEnd
 - takeScreenshot: 35-boton
