@@ -391,15 +391,31 @@ class IndexEngine extends ChangeNotifier {
     await load();
     final limpio = texto.trim();
     if (limpio.isEmpty || _photos.isEmpty) return const [];
-    final modelo = LocalModel.instance;
-    if (!modelo.isReady) {
-      await modelo.refreshState();
-      if (!modelo.isInstalled) {
-        throw const IndexFailure('Falta preparar el buscador. Ve a Copia de seguridad, Inteligencia, y toca "Preparar el buscador".');
+    // 1) se intenta en el teléfono; 2) si falla, lo traduce el servidor
+    Float32List? consulta;
+    String? falloTelefono;
+    try {
+      final modelo = LocalModel.instance;
+      if (!modelo.isReady) {
+        await modelo.refreshState();
+        if (!modelo.isInstalled) {
+          throw const ModelFailure('el buscador no está preparado en el teléfono');
+        }
+        await modelo.load();
       }
-      await modelo.load();
+      consulta = await modelo.embed(limpio);
+    } catch (e) {
+      falloTelefono = e is ModelFailure ? e.message : 'el buscador del teléfono no cargó';
+      debugPrint('buscar: teléfono falló: $e');
     }
-    final consulta = await modelo.embed(limpio);
+    if (consulta == null) {
+      try {
+        consulta = await _vectorDeTexto(limpio);
+      } catch (e) {
+        final porRed = e is IndexFailure ? e.message : 'el servidor no respondió';
+        throw IndexFailure('No se pudo buscar. En el teléfono: $falloTelefono. Por internet: $porRed.');
+      }
+    }
     final puntuados = _photos.values
         .map((p) => MapEntry(p, _cosine(consulta, p.vector)))
         .where((e) => e.value > 0.1)
@@ -451,6 +467,31 @@ class IndexEngine extends ChangeNotifier {
       buffer.write(i >= 0 ? sin[i] : c);
     }
     return buffer.toString();
+  }
+
+
+  /// Traduce la frase a números en el servidor, cuando el teléfono no puede.
+  Future<Float32List> _vectorDeTexto(String texto) async {
+    if (!config.isConfigured) throw const IndexFailure('falta conectar el servidor');
+    final res = await _post('/api/v1/texto', {'texto': texto});
+    final vector = res['vector'];
+    if (vector is! List || vector.length != dimension) {
+      throw const IndexFailure('el servidor no devolvió los 768 números');
+    }
+    return _normalize(Float32List.fromList(vector.map((e) => (e as num).toDouble()).toList()));
+  }
+
+  static Float32List _normalize(Float32List v) {
+    var suma = 0.0;
+    for (final x in v) {
+      suma += x * x;
+    }
+    final norma = math.sqrt(suma);
+    if (norma == 0) return v;
+    for (var i = 0; i < v.length; i++) {
+      v[i] = v[i] / norma;
+    }
+    return v;
   }
 
   Future<Map<String, Object?>> _post(String path, Map<String, Object?> body) async {

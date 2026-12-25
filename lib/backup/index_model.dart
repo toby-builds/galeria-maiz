@@ -273,8 +273,9 @@ class LocalModel extends ChangeNotifier {
       throw ModelFailure(error ?? 'El modelo no está listo.');
     }
     final encoding = tokenizer.encode(texto.trim(), addSpecialTokens: true);
-    final ids = encoding.ids.toList();
-    final mask = List<int>.filled(ids.length, 1);
+    // el modelo espera enteros de 64 bits; con enteros de 32 falla al ejecutar
+    final ids = Int64List.fromList(encoding.ids.toList());
+    final mask = Int64List.fromList(List<int>.filled(ids.length, 1));
     final shape = [1, ids.length];
     final inputIds = await OrtValue.fromList(ids, shape);
     final attention = await OrtValue.fromList(mask, shape);

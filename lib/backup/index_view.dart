@@ -271,7 +271,7 @@ class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
                     modelo.isReady
                         ? 'Listo para buscar'
                         : modelo.isInstalled
-                            ? 'Preparado (falta cargarlo)'
+                            ? 'Listo para buscar'
                             : 'Falta preparar el buscador',
                   ),
                   subtitle: Text(
