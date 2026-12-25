@@ -274,7 +274,7 @@ class EntryActionDelegate with FeedbackMixin, PermissionAwareMixin, SizeAwareMix
           Navigator.maybeOf(context)?.push(
             MaterialPageRoute<void>(
               settings: const RouteSettings(name: '/editor-video'),
-              builder: (_) => EditorVideoPage(entry: targetEntry),
+              builder: (_) => EditorVideoPage(ruta: targetEntry.path ?? ''),
             ),
           );
           return;
