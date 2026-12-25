@@ -1,3 +1,4 @@
+import 'package:aves/backup/editor_save.dart';
 import 'package:aves/model/entry/entry.dart';
 import 'package:aves/theme/durations.dart';
 import 'package:aves/view/view.dart';
@@ -6,6 +7,7 @@ import 'package:aves/widgets/common/extensions/build_context.dart';
 import 'package:aves/widgets/common/identity/buttons/overlay_button.dart';
 import 'package:aves/widgets/editor/transform/control_panel.dart';
 import 'package:aves/widgets/editor/transform/controller.dart';
+import 'package:aves/widgets/editor/transform/transformation.dart';
 import 'package:aves/widgets/viewer/overlay/bottom/viewer_buttons.dart';
 import 'package:aves_magnifier/aves_magnifier.dart';
 import 'package:aves_model/aves_model.dart';
@@ -91,8 +93,43 @@ class const EditorControlPanel({
   }
 
   void _applyAction(BuildContext context) {
+    // se guarda ANTES de reiniciar: lo que se guarda es lo que el hizo
+    final transformacion = context.read<TransformController>().transformation;
     actionNotifier.value = null;
     context.read<TransformController>().reset();
+    _guardar(context, transformacion);
+  }
+
+  /// Un aviso corto en pantalla, con el texto tal cual, sin quedarse en blanco
+  /// si el mensajero no está disponible.
+  void _avisar(BuildContext context, String texto) {
+    try {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
+    } catch (e) {
+      debugPrint('editor: $texto ($e)');
+    }
+  }
+
+  /// Guarda el resultado como un archivo nuevo, al lado del original. El
+  /// original no se toca.
+  Future<void> _guardar(BuildContext context, Transformation transformacion) async {
+    final ruta = entry.path;
+    if (ruta == null) {
+      _avisar(context, 'Esta foto no tiene una ruta en el teléfono.');
+      return;
+    }
+    _avisar(context, 'Guardando la foto…');
+    try {
+      final nueva = await EditorSaver.guardar(rutaOriginal: ruta, transformacion: transformacion);
+      if (!context.mounted) return;
+      _avisar(context, 'Guardada como ${nueva.split('/').last}');
+    } on EditorSaveFailure catch (e) {
+      if (!context.mounted) return;
+      _avisar(context, e.message);
+    } catch (e) {
+      if (!context.mounted) return;
+      _avisar(context, 'No se pudo guardar: $e');
+    }
   }
 }
 

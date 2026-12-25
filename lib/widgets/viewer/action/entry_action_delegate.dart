@@ -18,6 +18,7 @@ import 'package:aves/services/common/services.dart';
 import 'package:aves/services/media/media_edit_service.dart';
 import 'package:aves/theme/durations.dart';
 import 'package:aves/widgets/collection/collection_page.dart';
+import 'package:aves/widgets/editor/entry_editor_page.dart';
 import 'package:aves/widgets/common/action_mixins/entry_editor.dart';
 import 'package:aves/widgets/common/action_mixins/entry_storage.dart';
 import 'package:aves/widgets/common/action_mixins/feedback.dart';
@@ -253,6 +254,17 @@ class EntryActionDelegate with FeedbackMixin, PermissionAwareMixin, SizeAwareMix
           ).dispatch(context);
         }
       case .edit:
+        // el editor de dentro, no el de fuera: su telefono no tiene ninguna app
+        // que acepte el intent de editar
+        if (targetEntry.isImage) {
+          Navigator.maybeOf(context)?.push(
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: ImageEditorPage.routeName),
+              builder: (_) => ImageEditorPage(entry: targetEntry),
+            ),
+          );
+          return;
+        }
         appService.edit(targetEntry.uri, targetEntry.mimeType).then((fields) async {
           final error = fields['error'] as String?;
           if (error == null) {
