@@ -1,0 +1,441 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:aves/services/common/services.dart';
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Configuración del servidor de inteligencia.
+class IndexConfig {
+  static const defaultServerUrl = 'https://galeria-indice.avisos-prueba-zs2gdg.workers.dev';
+  static const defaultDailyLimit = 200;
+
+  bool enabled;
+  String serverUrl;
+  String secret;
+  int dailyLimit;
+
+  IndexConfig({
+    this.enabled = false,
+    this.serverUrl = defaultServerUrl,
+    this.secret = '',
+    this.dailyLimit = defaultDailyLimit,
+  });
+
+  bool get isConfigured => serverUrl.trim().isNotEmpty && secret.trim().isNotEmpty;
+
+  Map<String, Object?> encode() => {
+        'enabled': enabled,
+        'serverUrl': serverUrl,
+        'secret': secret,
+        'dailyLimit': dailyLimit,
+      };
+
+  static IndexConfig decode(Object? raw) {
+    if (raw is! Map) return IndexConfig();
+    return IndexConfig(
+      enabled: raw['enabled'] == true,
+      serverUrl: raw['serverUrl'] is String ? raw['serverUrl'] as String : defaultServerUrl,
+      secret: raw['secret'] is String ? raw['secret'] as String : '',
+      dailyLimit: raw['dailyLimit'] is int ? raw['dailyLimit'] as int : defaultDailyLimit,
+    );
+  }
+}
+
+/// Una foto ya convertida en números.
+class IndexedPhoto {
+  final String id;
+  final String path;
+  final String name;
+  final String album;
+  final int takenAtMillis;
+  final Float32List vector;
+
+  const IndexedPhoto({
+    required this.id,
+    required this.path,
+    required this.name,
+    required this.album,
+    required this.takenAtMillis,
+    required this.vector,
+  });
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'path': path,
+        'name': name,
+        'album': album,
+        'takenAt': takenAtMillis,
+        'vector': vector.toList(),
+      };
+
+  static IndexedPhoto? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final v = raw['vector'];
+    if (v is! List || v.length != IndexEngine.dimension) return null;
+    return IndexedPhoto(
+      id: raw['id'] as String? ?? '',
+      path: raw['path'] as String? ?? '',
+      name: raw['name'] as String? ?? '',
+      album: raw['album'] as String? ?? '',
+      takenAtMillis: raw['takenAt'] is int ? raw['takenAt'] as int : 0,
+      vector: Float32List.fromList(v.map((e) => (e as num).toDouble()).toList()),
+    );
+  }
+}
+
+/// Error con un mensaje que se puede enseñar tal cual.
+class IndexFailure implements Exception {
+  final String message;
+  const IndexFailure(this.message);
+  @override
+  String toString() => message;
+}
+
+/// Motor de la inteligencia: manda miniaturas al servidor, guarda los números
+/// en el teléfono y busca comparando números. El servidor no guarda nada.
+class IndexEngine extends ChangeNotifier {
+  static const dimension = 768;
+  static const _configKey = 'galeria_maiz_index_config';
+  static const _vectorsKey = 'galeria_maiz_index_vectors';
+  static const _counterKey = 'galeria_maiz_index_counter';
+  static const batchSize = 10;
+  static const thumbnailWidth = 256;
+
+  static final IndexEngine instance = IndexEngine._();
+
+  IndexEngine._();
+
+  IndexConfig config = IndexConfig();
+  final Map<String, IndexedPhoto> _photos = {};
+  bool _loaded = false;
+  bool running = false;
+  String? lastMessage;
+  int doneToday = 0;
+  int failedToday = 0;
+  String _counterDate = '';
+
+  bool get isLoaded => _loaded;
+  int get total => _photos.length;
+  List<IndexedPhoto> get photos => _photos.values.toList();
+
+  Future<void> load() async {
+    if (_loaded) return;
+    final prefs = await SharedPreferences.getInstance();
+    final rawConfig = prefs.getString(_configKey);
+    if (rawConfig != null) {
+      try {
+        config = IndexConfig.decode(jsonDecode(rawConfig));
+      } catch (e) {
+        debugPrint('index: config ilegible: $e');
+      }
+    }
+    final rawVectors = prefs.getString(_vectorsKey);
+    if (rawVectors != null) {
+      try {
+        final list = jsonDecode(rawVectors);
+        if (list is List) {
+          for (final item in list) {
+            final photo = IndexedPhoto.fromJson(item);
+            if (photo != null && photo.id.isNotEmpty) _photos[photo.id] = photo;
+          }
+        }
+      } catch (e) {
+        debugPrint('index: vectores ilegibles: $e');
+      }
+    }
+    _loadCounter(prefs);
+    _loaded = true;
+    notifyListeners();
+  }
+
+  void _loadCounter(SharedPreferences prefs) {
+    final raw = prefs.getString(_counterKey);
+    final today = _today();
+    if (raw == null) {
+      _counterDate = today;
+      return;
+    }
+    try {
+      final map = jsonDecode(raw) as Map;
+      _counterDate = map['date'] as String? ?? today;
+      if (_counterDate == today) {
+        doneToday = map['done'] as int? ?? 0;
+        failedToday = map['failed'] as int? ?? 0;
+      } else {
+        _counterDate = today;
+        doneToday = 0;
+        failedToday = 0;
+      }
+    } catch (e) {
+      _counterDate = today;
+    }
+  }
+
+  static String _today() {
+    final now = DateTime.now();
+    return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> saveConfig() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_configKey, jsonEncode(config.encode()));
+    notifyListeners();
+  }
+
+  Future<void> _saveVectors() async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = _photos.values.map((v) => v.toJson()).toList();
+    await prefs.setString(_vectorsKey, jsonEncode(list));
+  }
+
+  Future<void> _saveCounter() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_counterKey, jsonEncode({'date': _counterDate, 'done': doneToday, 'failed': failedToday}));
+  }
+
+  void resetCounterIfNewDay() {
+    final today = _today();
+    if (_counterDate != today) {
+      _counterDate = today;
+      doneToday = 0;
+      failedToday = 0;
+    }
+  }
+
+  /// Identificador estable de una foto sin leer el archivo entero.
+  static String idFor(String path, int mtimeMillis, int size) {
+    return sha256.convert(utf8.encode('$path|$mtimeMillis|$size')).toString();
+  }
+
+  Future<bool> testServer() async {
+    final client = _client;
+    if (client == null) throw const IndexFailure('Falta la dirección o el secreto del servidor.');
+    final res = await client.get(Uri.parse('${config.serverUrl.trim()}/api/v1/estado')).timeout(const Duration(seconds: 20));
+    if (res.statusCode == 401) throw const IndexFailure('El servidor respondió: secreto incorrecto.');
+    if (res.statusCode != 200) throw IndexFailure('El servidor respondió ${res.statusCode}.');
+    final body = jsonDecode(res.body) as Map<String, Object?>;
+    if (body['dimension'] != dimension) {
+      throw IndexFailure('El servidor usa ${body['dimension']} números y la app espera $dimension.');
+    }
+    lastMessage = 'Servidor listo: ${body['motor']}, ${body['dimension']} números.';
+    notifyListeners();
+    return true;
+  }
+
+  http.Client? get _client {
+    if (!config.isConfigured) return null;
+    return _AuthClient(config.secret.trim());
+  }
+
+  /// Indexa hasta el límite diario. Devuelve cuántas fotos nuevas quedaron listas.
+  Future<int> indexNow(List<IndexCandidate> candidates) async {
+    if (running) return 0;
+    await load();
+    resetCounterIfNewDay();
+    if (!config.isConfigured) throw const IndexFailure('Falta configurar el servidor de inteligencia.');
+    running = true;
+    lastMessage = 'Preparando miniaturas…';
+    notifyListeners();
+
+    var added = 0;
+    try {
+      final pending = candidates.where((v) => !_photos.containsKey(v.id)).toList();
+      if (pending.isEmpty) {
+        lastMessage = 'No hay fotos nuevas que indexar.';
+        return 0;
+      }
+      final cupo = math.max(0, config.dailyLimit - doneToday);
+      if (cupo == 0) {
+        lastMessage = 'Cupo de hoy alcanzado (${config.dailyLimit} fotos). Sigue mañana.';
+        return 0;
+      }
+      final todo = pending.take(cupo).toList();
+      for (var start = 0; start < todo.length; start += batchSize) {
+        final lote = todo.skip(start).take(batchSize).toList();
+        lastMessage = 'Indexando ${start + 1} a ${math.min(start + lote.length, todo.length)} de ${todo.length}…';
+        notifyListeners();
+        final items = <Map<String, Object?>>[];
+        final byId = <String, IndexCandidate>{};
+        for (final c in lote) {
+          final bytes = await _thumbnailBytes(c.path);
+          if (bytes == null) {
+            failedToday++;
+            continue;
+          }
+          items.add({
+            'sha': c.id,
+            'nombre': c.name,
+            'album': c.album,
+            'miniatura': base64Encode(bytes),
+            'mime': 'image/png',
+          });
+          byId[c.id] = c;
+        }
+        if (items.isEmpty) continue;
+        final res = await _post('/api/v1/fotos', {'items': items});
+        final resultados = (res['resultados'] as List?) ?? const [];
+        for (final r in resultados) {
+          final map = r as Map;
+          final id = map['sha'] as String?;
+          final vector = map['vector'];
+          final c = id == null ? null : byId[id];
+          if (c == null || vector is! List || vector.length != dimension) continue;
+          _photos[c.id] = IndexedPhoto(
+            id: c.id,
+            path: c.path,
+            name: c.name,
+            album: c.album,
+            takenAtMillis: c.takenAtMillis,
+            vector: Float32List.fromList(vector.map((e) => (e as num).toDouble()).toList()),
+          );
+          added++;
+          doneToday++;
+        }
+        final rechazadas = (res['rechazadas'] as List?) ?? const [];
+        failedToday += rechazadas.length;
+        await _saveVectors();
+        await _saveCounter();
+        notifyListeners();
+      }
+      lastMessage = added == 0
+          ? 'No se pudo indexar ninguna foto nueva.'
+          : 'Indexadas $added fotos nuevas. Total: ${_photos.length}.';
+    } on IndexFailure catch (e) {
+      lastMessage = e.message;
+      rethrow;
+    } finally {
+      running = false;
+      await _saveCounter();
+      notifyListeners();
+    }
+    return added;
+  }
+
+  /// Busca por texto: el servidor convierte el texto en números y aquí se
+  /// comparan con los de cada foto.
+  Future<List<IndexedPhoto>> search(String texto, {int limit = 60}) async {
+    await load();
+    final limpio = texto.trim();
+    if (limpio.isEmpty || _photos.isEmpty) return const [];
+    final res = await _post('/api/v1/texto', {'texto': limpio});
+    final vector = res['vector'];
+    if (vector is! List || vector.length != dimension) {
+      throw const IndexFailure('El servidor no devolvió un vector válido para el texto.');
+    }
+    final consulta = Float32List.fromList(vector.map((e) => (e as num).toDouble()).toList());
+    final puntuados = _photos.values
+        .map((p) => MapEntry(p, _cosine(consulta, p.vector)))
+        .where((e) => e.value > 0.1)
+        .toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return puntuados.take(limit).map((e) => e.key).toList();
+  }
+
+  Future<Map<String, Object?>> _post(String path, Map<String, Object?> body) async {
+    final client = _client;
+    if (client == null) throw const IndexFailure('Falta configurar el servidor de inteligencia.');
+    final uri = Uri.parse('${config.serverUrl.trim()}$path');
+    final res = await client
+        .post(uri, headers: {'Content-Type': 'application/json'}, body: jsonEncode(body))
+        .timeout(const Duration(seconds: 90));
+    if (res.statusCode == 401) throw const IndexFailure('El servidor rechazó el secreto.');
+    if (res.statusCode == 429) throw const IndexFailure('El servidor está al límite hoy. Sigue mañana.');
+    if (res.statusCode != 200) {
+      throw IndexFailure('El servidor respondió ${res.statusCode}: ${_plain(res.body)}');
+    }
+    try {
+      return jsonDecode(res.body) as Map<String, Object?>;
+    } catch (e) {
+      throw const IndexFailure('El servidor devolvió algo que no se entiende.');
+    }
+  }
+
+  static String _plain(String body) {
+    try {
+      final map = jsonDecode(body) as Map;
+      final err = map['error'];
+      if (err is Map && err['message'] is String) return err['message'] as String;
+    } catch (_) {}
+    return body.length > 120 ? '${body.substring(0, 120)}…' : body;
+  }
+
+  Future<Uint8List?> _thumbnailBytes(String path) async {
+    try {
+      final file = File(path);
+      if (!await file.exists()) return null;
+      final bytes = await file.readAsBytes();
+      final codec = await ui.instantiateImageCodec(bytes, targetWidth: thumbnailWidth);
+      final frame = await codec.getNextFrame();
+      final data = await frame.image.toByteData(format: ui.ImageByteFormat.png);
+      frame.image.dispose();
+      codec.dispose();
+      return data?.buffer.asUint8List();
+    } catch (e) {
+      debugPrint('index: miniatura falló para $path: $e');
+      return null;
+    }
+  }
+
+  static double _cosine(Float32List a, Float32List b) {
+    var dot = 0.0, na = 0.0, nb = 0.0;
+    final n = math.min(a.length, b.length);
+    for (var i = 0; i < n; i++) {
+      dot += a[i] * b[i];
+      na += a[i] * a[i];
+      nb += b[i] * b[i];
+    }
+    if (na == 0 || nb == 0) return 0;
+    return dot / (math.sqrt(na) * math.sqrt(nb));
+  }
+
+  Future<void> forget(String id) async {
+    if (_photos.remove(id) != null) {
+      await _saveVectors();
+      notifyListeners();
+    }
+  }
+}
+
+/// Lo que la app le ofrece al motor: una foto del teléfono.
+class IndexCandidate {
+  final String id;
+  final String path;
+  final String name;
+  final String album;
+  final int takenAtMillis;
+
+  const IndexCandidate({
+    required this.id,
+    required this.path,
+    required this.name,
+    required this.album,
+    required this.takenAtMillis,
+  });
+}
+
+/// Cliente HTTP que añade el secreto en cada petición.
+class _AuthClient extends http.BaseClient {
+  final String secret;
+  final http.Client _inner = http.Client();
+
+  _AuthClient(this.secret);
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    request.headers['Authorization'] = 'Bearer $secret';
+    return _inner.send(request);
+  }
+
+  @override
+  void close() {
+    _inner.close();
+    super.close();
+  }
+}

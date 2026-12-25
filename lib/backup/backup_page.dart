@@ -1,6 +1,7 @@
 import 'package:aves/backup/backup_engine.dart';
 import 'package:aves/backup/backup_models.dart';
 import 'package:aves/backup/download_page.dart';
+import 'package:aves/backup/index_view.dart';
 import 'package:aves/model/entry/extensions/props.dart';
 import 'package:aves/model/source/collection_source.dart';
 import 'package:aves/theme/icons.dart';
@@ -59,7 +60,7 @@ class _BackupPageState extends State<BackupPage> {
     // One entry in the drawer, two sides of the same job: uploading and
     // downloading. Kept as tabs so the menu does not grow another entry.
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Copia de seguridad'),
@@ -67,6 +68,7 @@ class _BackupPageState extends State<BackupPage> {
             tabs: [
               Tab(key: Key('tab-subir'), text: 'Subir al servidor'),
               Tab(key: Key('tab-bajar'), text: 'Bajar del servidor'),
+              Tab(key: Key('tab-inteligencia'), text: 'Inteligencia'),
             ],
           ),
         ),
@@ -77,6 +79,7 @@ class _BackupPageState extends State<BackupPage> {
               builder: (context, _) => _safeBody(context),
             ),
             const DownloadView(),
+            const IndexView(),
           ],
         ),
       ),
