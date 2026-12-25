@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show Offset;
 
+import 'package:aves/services/common/services.dart';
 import 'package:aves/widgets/editor/transform/crop_region.dart';
 import 'package:aves/widgets/editor/transform/transformation.dart';
 import 'package:aves_model/aves_model.dart';
@@ -68,11 +69,11 @@ class EditorSaver {
       }
     }
 
-    // 4) se escribe al lado, con nombre nuevo
-    final destino = await _rutaLibre(original);
+    // 4) se escribe con nombre nuevo: al lado si se puede, y si la carpeta es
+    // de otra app, en Pictures/Galería Maíz
     final esPng = rutaOriginal.toLowerCase().endsWith('.png');
     final Uint8List salida = esPng ? imga.encodePng(imagen) : imga.encodeJpg(imagen, quality: jpegQuality);
-    await destino.writeAsBytes(salida, flush: true);
+    final destino = await escribirCopia(original, salida);
     return destino.path;
   }
 
@@ -149,6 +150,58 @@ class EditorSaver {
 /// El original no se toca nunca.
 Future<File> rutaCopiaLibre(File original, {String sufijo = '-editada'}) async {
   final carpeta = original.parent;
+  final nombre = original.uri.pathSegments.last;
+  final punto = nombre.lastIndexOf('.');
+  final base = punto > 0 ? nombre.substring(0, punto) : nombre;
+  final extension = punto > 0 ? nombre.substring(punto) : '.jpg';
+  for (var i = 1; i < 1000; i++) {
+    final marca = i == 1 ? sufijo : '$sufijo-$i';
+    final candidato = File('${carpeta.path}/$base$marca$extension');
+    if (!await candidato.exists()) return candidato;
+  }
+  throw const EditorSaveFailure('No se encontró un nombre libre para guardar la foto.');
+}
+
+/// La carpeta propia de la app para las copias, cuando el original vive donde
+/// Android no deja escribir (la carpeta de WhatsApp, por ejemplo).
+///
+/// Va en Pictures del mismo almacenamiento que la foto: Pictures/Galería Maíz.
+Future<Directory> carpetaCopiasPara(File original) async {
+  final partes = original.absolute.path.split('/');
+  final raiz = partes.length > 3 && partes[1] == 'storage' ? '/${partes[1]}/${partes[2]}' : '/storage/emulated/0';
+  final dir = Directory('$raiz/Pictures/Galería Maíz');
+  if (!await dir.exists()) {
+    await dir.create(recursive: true);
+  }
+  return dir;
+}
+
+/// Escribe la copia: al lado del original si se puede, y si Android no deja,
+/// en Pictures/Galería Maíz. Devuelve el archivo escrito y avisa a la galería
+/// para que lo vea.
+Future<File> escribirCopia(File original, List<int> bytes, {String sufijo = '-editada'}) async {
+  File destino;
+  try {
+    destino = await rutaCopiaLibre(original, sufijo: sufijo);
+    await destino.writeAsBytes(bytes, flush: true);
+  } on FileSystemException {
+    // la carpeta del original es de otra app: se guarda en la carpeta propia
+    final carpeta = await carpetaCopiasPara(original);
+    destino = await rutaCopiaEn(carpeta, original, sufijo: sufijo);
+    await destino.writeAsBytes(bytes, flush: true);
+  }
+  final nombre = destino.uri.pathSegments.last;
+  final mime = nombre.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+  try {
+    await mediaStoreService.scanFile(destino.path, mime);
+  } catch (e) {
+    // si la galería no lo indexa ahora, se verá al actualizar
+  }
+  return destino;
+}
+
+/// Un nombre libre dentro de una carpeta concreta.
+Future<File> rutaCopiaEn(Directory carpeta, File original, {String sufijo = '-editada'}) async {
   final nombre = original.uri.pathSegments.last;
   final punto = nombre.lastIndexOf('.');
   final base = punto > 0 ? nombre.substring(0, punto) : nombre;

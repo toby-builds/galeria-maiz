@@ -67,10 +67,16 @@ class EditorFotoPage extends StatelessWidget {
 
   Future<void> _guardar(BuildContext context, Uint8List bytes) async {
     try {
-      final destino = await rutaCopiaLibre(File(ruta));
-      await destino.writeAsBytes(bytes, flush: true);
+      final original = File(ruta);
+      final destino = await escribirCopia(original, bytes);
       if (!context.mounted) return;
-      _avisar(context, 'Guardada como ${destino.uri.pathSegments.last}');
+      final enSuCarpeta = destino.parent.path == original.parent.path;
+      _avisar(
+        context,
+        enSuCarpeta
+            ? 'Guardada como ${destino.uri.pathSegments.last}'
+            : 'Guardada en Pictures/Galería Maíz: ${destino.uri.pathSegments.last}',
+      );
       Navigator.maybeOf(context)?.pop();
     } catch (e) {
       if (!context.mounted) return;

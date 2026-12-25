@@ -64,7 +64,15 @@ class EditorVideoHandler(private val context: Context) : MethodChannel.MethodCal
         val velocidad = (call.argument<Number>("velocidad") ?: 1.0).toDouble().coerceIn(0.25, 4.0)
         val altoMaximo = (call.argument<Number>("altoMaximo") ?: 0).toInt()
 
-        val salida = File(entrada.parentFile, nombreLibre(entrada))
+        // si la carpeta del video es de otra app (la de WhatsApp, por ejemplo),
+        // Android no deja escribir ahi: se guarda en la carpeta propia
+        val carpetaAlterna = call.argument<String>("carpetaSalida")
+        val carpeta = if (carpetaEscribible(entrada.parentFile) || carpetaAlterna.isNullOrBlank()) {
+            entrada.parentFile
+        } else {
+            File(carpetaAlterna).apply { mkdirs() }
+        }
+        val salida = File(carpeta, nombreLibre(entrada))
 
         val recorte = MediaItem.ClippingConfiguration.Builder()
             .setStartPositionMs(inicioMs.coerceAtLeast(0))
@@ -143,6 +151,19 @@ class EditorVideoHandler(private val context: Context) : MethodChannel.MethodCal
                 }
             }
         }
+
+    /** Se puede escribir una carpeta? Se prueba con un archivo de mentira. */
+    private fun carpetaEscribible(dir: File?): Boolean {
+        if (dir == null) return false
+        return try {
+            val prueba = File(dir, ".prueba-galeria-maiz")
+            val creado = prueba.createNewFile()
+            if (creado) prueba.delete()
+            creado || dir.canWrite()
+        } catch (e: Exception) {
+            false
+        }
+    }
 
     /** "video-editado.mp4", "video-editado-2.mp4"… sin pisar nada. */
     private fun nombreLibre(original: File): String {

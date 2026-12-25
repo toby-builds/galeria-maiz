@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:aves/backup/editor_save.dart';
 import 'package:aves/model/entry/entry.dart';
 import 'package:aves/theme/icons.dart';
 import 'package:flutter/foundation.dart';
@@ -91,16 +92,29 @@ class _EditorVideoPageState extends State<EditorVideoPage> {
       _aviso = 'Guardando el video…';
     });
     try {
+      final carpeta = await carpetaCopiasPara(File(_ruta));
       final salida = await _canal.invokeMapMethod<String, Object?>('exportar', {
         'ruta': _ruta,
+        'carpetaSalida': carpeta.path,
         'inicioMs': _inicioMs,
         'finMs': _finMs,
         'giro': _giro,
         'velocidad': _velocidad,
       });
       final nombre = salida?['nombre'] as String? ?? 'el video';
+      final ruta = salida?['ruta'] as String? ?? '';
+      if (ruta.isNotEmpty) {
+        try {
+          await mediaStoreService.scanFile(ruta, 'video/mp4');
+        } catch (e) {
+          // si la galeria no lo indexa ahora, se vera al actualizar
+        }
+      }
+      final enSuCarpeta = ruta.isNotEmpty && File(ruta).parent.path == File(_ruta).parent.path;
       if (!mounted) return;
-      setState(() => _aviso = 'Guardado como $nombre');
+      setState(() => _aviso = enSuCarpeta
+          ? 'Guardado como $nombre'
+          : 'Guardado en Pictures/Galería Maíz: $nombre');
     } on PlatformException catch (e) {
       if (!mounted) return;
       setState(() => _aviso = 'No se pudo guardar: ${e.message ?? e.code}');
