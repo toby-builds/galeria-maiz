@@ -384,7 +384,11 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
         } else {
           final encontradas = await engine.search(limpio);
           rutas = encontradas.map((p) => p.path).toSet();
-          if (rutas.isEmpty) aviso = 'No encontré fotos con «$limpio».';
+          if (rutas.isEmpty) {
+            aviso = engine.sinParecido
+                ? 'No hay fotos que se parezcan a «$limpio».'
+                : 'No encontré fotos con «$limpio».';
+          }
         }
       } on IndexFailure catch (e) {
         aviso = e.message;

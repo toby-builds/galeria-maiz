@@ -54,13 +54,54 @@ name: Buscar en espanol de verdad
     point: "80%,9%"
 - waitForAnimationToEnd
 - inputText: "comida"
+- pressKey: Enter
 - waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 15000
 - takeScreenshot: 43-buscar-comida
-- eraseText
+- back
+- waitForAnimationToEnd
+- tapOn:
+    point: "80%,9%"
+- waitForAnimationToEnd
 - inputText: "playa"
+- pressKey: Enter
 - waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 15000
 - takeScreenshot: 44-buscar-playa
-- eraseText
-- inputText: "el perro de mi vecino"
+- back
 - waitForAnimationToEnd
+- tapOn:
+    point: "80%,9%"
+- waitForAnimationToEnd
+- inputText: "el perro de mi vecino"
+- pressKey: Enter
+- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 15000
 - takeScreenshot: 45-frase-larga
+- back
+- waitForAnimationToEnd
+- tapOn:
+    point: "80%,9%"
+- waitForAnimationToEnd
+- inputText: "moto"
+- pressKey: Enter
+- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: 46-buscar-moto
+- back
+- waitForAnimationToEnd
+- tapOn:
+    point: "80%,9%"
+- waitForAnimationToEnd
+- inputText: "carro"
+- pressKey: Enter
+- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: 47-buscar-carro
+- back
+- waitForAnimationToEnd

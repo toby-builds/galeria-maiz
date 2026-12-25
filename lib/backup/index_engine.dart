@@ -173,6 +173,11 @@ class IndexEngine extends ChangeNotifier {
   /// Se pone en true para parar en el acto lo que esté indexando.
   bool detener = false;
   String? lastMessage;
+
+  /// Se pone en true cuando la ultima busqueda no encontro nada parecido: la
+  /// pantalla lo usa para decir "no hay fotos que se parezcan" en vez de
+  /// ensenar la foto mas cercana, que seria inventar.
+  bool sinParecido = false;
   int doneToday = 0;
   int failedToday = 0;
 
@@ -392,6 +397,7 @@ class IndexEngine extends ChangeNotifier {
   Future<List<IndexedPhoto>> search(String texto, {int limit = 30}) async {
     await load();
     final limpio = texto.trim();
+    sinParecido = false;
     if (limpio.isEmpty || _photos.isEmpty) return const [];
     // 1) se intenta en el teléfono; 2) si falla, lo traduce el servidor
     Float32List? consulta;
@@ -462,6 +468,13 @@ class IndexEngine extends ChangeNotifier {
       if (escrito.isNotEmpty && escrito.contains(aguja)) return true;
       return p.codigos.any((c) => _sinAcentos(c.toLowerCase()).contains(aguja));
     }).toList();
+    // si ninguna foto lo dice por escrito y la mejor no llega al minimo, no se
+    // devuelve nada: ensenar la mas cercana seria inventar lo que no hay
+    if (porTexto.isEmpty && mejor < minimoParecido) {
+      sinParecido = true;
+      debugPrint('buscar: nada se parece a "$limpio" (mejor $mejor)');
+      return const [];
+    }
     final salida = <IndexedPhoto>[];
     final vistos = <String>{};
     for (final p in [...porTexto, ...puntuados.map((e) => e.key)]) {
@@ -523,6 +536,13 @@ class IndexEngine extends ChangeNotifier {
 
   /// Piso absoluto: por debajo de esto no es la foto, aunque sea la mejor.
   static const pisoBusqueda = 0.20;
+
+  /// Parecido minimo para ensenar algo. Medido con 58 fotos: las que si son
+  /// salen entre 0,24 y 0,36; lo que no tiene nada que ver, entre 0,20 y 0,22.
+  /// Por debajo de esto no se ensena nada: mejor decir que no hay que inventar
+  /// la foto mas cercana (Toby: "si no hay ninguna moto no deberia salir nada,
+  /// porque te esta inventando").
+  static const minimoParecido = 0.24;
 
   Float32List _mediaVector() {
     final suma = Float32List(dimension);
