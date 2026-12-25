@@ -20,6 +20,8 @@ name: Varios albumes - listar por album y bajar uno entero
 - waitForAnimationToEnd
 - tapOn: "Copia de seguridad"
 - waitForAnimationToEnd
+- tapOn: "Configurar"
+- waitForAnimationToEnd
 - tapOn: "Usuario"
 - inputText: ${DAV_USER}
 - tapOn: "Contraseña"

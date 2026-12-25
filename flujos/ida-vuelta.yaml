@@ -20,6 +20,8 @@ name: Copia de ida y vuelta contra R2
 - waitForAnimationToEnd
 - tapOn: "Copia de seguridad"
 - waitForAnimationToEnd
+- tapOn: "Configurar"
+- waitForAnimationToEnd
 - tapOn: "Usuario"
 - inputText: ${DAV_USER}
 - tapOn: "Contraseña"
