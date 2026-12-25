@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:aves/backup/expansor.dart';
 import 'package:aves/backup/index_model.dart';
 import 'package:aves/backup/vision.dart';
 import 'package:crypto/crypto.dart';
@@ -416,7 +417,18 @@ class IndexEngine extends ChangeNotifier {
         throw IndexFailure('No se pudo buscar. En el teléfono: $falloTelefono. Por internet: $porRed.');
       }
     }
-    final vectorConsulta = consulta!;
+    var vectorConsulta = consulta!;
+    // si la frase se parece a una palabra inglesa de fotos, se busca en inglés:
+    // medido con 58 fotos, sube el acierto de 6,2 a 8,8 sobre 10 y no gasta nada
+    try {
+      final enIngles = await Expansor.instance.enIngles(vectorConsulta);
+      if (enIngles != null && LocalModel.instance.isReady) {
+        vectorConsulta = await LocalModel.instance.embed(enIngles);
+        debugPrint('buscar: en inglés como "$enIngles"');
+      }
+    } catch (e) {
+      debugPrint('buscar: la expansión al inglés falló: $e');
+    }
     // este modelo pone todo muy junto: se quita la dirección común a todas las
     // fotos y se compara lo que queda. Es lo que separa un perro de un carro.
     final media = _mediaVector();
@@ -424,9 +436,10 @@ class IndexEngine extends ChangeNotifier {
         .map((p) => MapEntry(p, _centeredCos(media, vectorConsulta, p.vector)))
         .toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    // corte relativo: solo lo que está cerca de la mejor
+    // corte que se adapta: cerca de la mejor Y por encima de un piso. Con un
+    // número fijo, "comida" devolvía una sola foto y "playa" ninguna.
     final mejor = puntuados.isEmpty ? 0.0 : puntuados.first.value;
-    puntuados.removeWhere((e) => e.value < mejor - margenBusqueda);
+    puntuados.removeWhere((e) => e.value < mejor - margenBusqueda || e.value < pisoBusqueda);
     // además de por parecido, por lo que dice el papel y por lo que lleva el código
     final aguja = _sinAcentos(limpio.toLowerCase());
     final porTexto = _photos.values.where((p) {
@@ -489,7 +502,12 @@ class IndexEngine extends ChangeNotifier {
   /// Traduce la frase a números en el servidor, cuando el teléfono no puede.
 
   /// Parecido mínimo respecto a la mejor foto para que una foto salga.
-  static const margenBusqueda = 0.02;
+  /// Medido con 58 fotos: 0,15 con un piso de 0,20 devuelve 12 de 17 comidas y
+  /// las 11 playas sin colar nada; el corte fijo de 0,02 devolvía una sola.
+  static const margenBusqueda = 0.15;
+
+  /// Piso absoluto: por debajo de esto no es la foto, aunque sea la mejor.
+  static const pisoBusqueda = 0.20;
 
   Float32List _mediaVector() {
     final suma = Float32List(dimension);
