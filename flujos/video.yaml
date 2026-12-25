@@ -26,13 +26,17 @@ name: Editor de video nuevo
 - takeScreenshot: 72-video-abierto
 # menu de la foto (abajo a la derecha) y Editar
 - takeScreenshot: 73-menu
-- repeat:
-    times: 2
-    commands:
-      - tapOn:
-          point: "8%, 87%"
-      - waitForAnimationToEnd:
-          timeout: 15000
+# el lapiz (editar) esta en la barra del visor; si la barra se escondio, el
+# primer toque la vuelve a mostrar y el segundo entra al editor
+- tapOn:
+    point: "9%, 87%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 74a-editor-video
+- tapOn:
+    point: "9%, 87%"
+- waitForAnimationToEnd:
+    timeout: 12000
 - takeScreenshot: 74-editor-video
 # duracion
 - tapOn: "Ajustar.*"
