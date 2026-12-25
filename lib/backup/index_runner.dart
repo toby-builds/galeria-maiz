@@ -24,7 +24,8 @@ class IndexRunner extends ChangeNotifier {
   bool _activo = false;
   bool _todoListo = false;
   int _pendientes = 0;
-  String _motivo = 'todavía no se ha empezado';
+  String _motivo = 'empezando';
+  bool _arrancado = false;
 
   bool get activo => _activo;
   bool get todoListo => _todoListo;
@@ -33,6 +34,7 @@ class IndexRunner extends ChangeNotifier {
   /// Lo que se enseña en pantalla, en palabras normales.
   String get estadoTexto {
     final total = IndexEngine.instance.total;
+    if (!_arrancado) return 'Empezando…';
     if (_activo) {
       return 'Preparando fotos ahora mismo. Van $total listas y $_pendientes esperando.';
     }
@@ -100,6 +102,10 @@ class IndexRunner extends ChangeNotifier {
         return;
       }
 
+      if (source.allEntries.isEmpty) {
+        _pausa('esperando a que la galería termine de cargar');
+        return;
+      }
       final candidatos = _candidatos(source, engine);
       _pendientes = candidatos.length;
       if (candidatos.isEmpty) {
@@ -128,6 +134,7 @@ class IndexRunner extends ChangeNotifier {
       }
 
       _corriendo = true;
+      _arrancado = true;
       _activo = true;
       _todoListo = false;
       _motivo = 'preparando fotos';
@@ -189,6 +196,7 @@ class IndexRunner extends ChangeNotifier {
   }
 
   void _pausa(String motivo) {
+    _arrancado = true;
     _activo = false;
     _todoListo = false;
     _motivo = motivo;
@@ -196,6 +204,7 @@ class IndexRunner extends ChangeNotifier {
   }
 
   void _listo() {
+    _arrancado = true;
     _activo = false;
     _todoListo = true;
     _pendientes = 0;

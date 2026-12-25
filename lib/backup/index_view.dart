@@ -43,6 +43,11 @@ class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
     LocalModel.instance.refreshState().then((_) {
       if (mounted) setState(() {});
     });
+    // al entrar aquí también se arranca, aunque la app no haya avisado antes
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      IndexRunner.instance.attach(context.read<CollectionSource>());
+    });
     // mientras la pantalla esté abierta, se comprueba sola cada minuto
     _relojServidor = Timer.periodic(const Duration(minutes: 1), (_) => _comprobarServidor());
   }
@@ -216,7 +221,7 @@ class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
     final config = engine.config;
     return ListView(
       key: const Key('index-scroll'),
-      padding: const EdgeInsets.only(bottom: 32),
+      padding: const EdgeInsets.only(bottom: 96),
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
