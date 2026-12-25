@@ -1,5 +1,5 @@
 appId: com.maiz.galeria
-name: Buscar en espanol (con el servidor de pruebas)
+name: Buscar en espanol de verdad
 ---
 - launchApp:
     clearState: true
@@ -34,26 +34,29 @@ name: Buscar en espanol (con el servidor de pruebas)
 - tapOn: "Comprobar ahora"
 - waitForAnimationToEnd
 - takeScreenshot: 40-servidor
+- tapOn: "Preparar el buscador"
+- extendedWaitUntil:
+    visible: "Modelo listo"
+    timeout: 180000
+- takeScreenshot: 41-modelo
 - tapOn: "Revisar ahora"
-- waitForAnimationToEnd
-- takeScreenshot: 41-indexando
 - extendedWaitUntil:
     visible: "Hoy van"
-    timeout: 60000
+    timeout: 90000
+- waitForAnimationToEnd
 - takeScreenshot: 42-indexado
 - back
 - waitForAnimationToEnd
-- tapOn:
-    id: ".*search.*"
+- tapOn: point: 80%, 9%
 - waitForAnimationToEnd
 - inputText: "comida"
 - waitForAnimationToEnd
 - takeScreenshot: 43-buscar-comida
 - eraseText
-- inputText: "el perro de mi vecino"
-- waitForAnimationToEnd
-- takeScreenshot: 44-buscar-frase
-- eraseText
 - inputText: "playa"
 - waitForAnimationToEnd
-- takeScreenshot: 45-buscar-playa
+- takeScreenshot: 44-buscar-playa
+- eraseText
+- inputText: "el perro de mi vecino"
+- waitForAnimationToEnd
+- takeScreenshot: 45-frase-larga
