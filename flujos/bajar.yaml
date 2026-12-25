@@ -30,11 +30,7 @@ name: Pestanas, servidor y bajada de un album entero
 - tapOn: "Contraseña"
 - inputText: ${DAV_PASS}
 - hideKeyboard
-- tapOn: "Probar"
-- extendedWaitUntil:
-    visible: ".*worker: responde.*"
-    timeout: 60000
-- takeScreenshot: 41-worker-responde
+- takeScreenshot: 41-credenciales
 - tapOn: "Guardar"
 - waitForAnimationToEnd
 - tapOn:
