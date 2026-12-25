@@ -13,11 +13,9 @@ name: Editor de video nuevo
       - tapOn: "CONTINUE"
       - waitForAnimationToEnd
 - takeScreenshot: 70-inicio
-# abrir el menu lateral y entrar a Videos
+# la pestaña de videos, en la barra de abajo
 - tapOn:
-    point: "8%,6%"
-- waitForAnimationToEnd
-- tapOn: "Vídeos"
+    point: "38%,90%"
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: 71-videos
@@ -33,36 +31,36 @@ name: Editor de video nuevo
 - takeScreenshot: 73-menu
 - tapOn: "Editar"
 - waitForAnimationToEnd:
-    timeout: 10000
+    timeout: 12000
 - takeScreenshot: 74-editor-video
 # duracion
 - tapOn:
     id: "video-duracion"
 - waitForAnimationToEnd
 - takeScreenshot: 75-duracion
-- tapOn: "Listo"
+- tapOn: "Listo|Done"
 - waitForAnimationToEnd
 # encuadre
 - tapOn:
     id: "video-encuadre"
 - waitForAnimationToEnd
 - takeScreenshot: 76-encuadre
-- tapOn: "Listo"
+- tapOn: "Listo|Done"
 - waitForAnimationToEnd
 # musica
 - tapOn:
     id: "video-musica"
 - waitForAnimationToEnd:
-    timeout: 10000
+    timeout: 12000
 - takeScreenshot: 77-musica
-- tapOn: "Cancelar"
+- tapOn: "Cancelar|Cancel"
 - waitForAnimationToEnd
 # calidad
 - tapOn:
     id: "video-calidad"
 - waitForAnimationToEnd
 - takeScreenshot: 78-calidad
-- tapOn: "Listo"
+- tapOn: "Listo|Done"
 - waitForAnimationToEnd
 # velocidad y girar
 - tapOn:
