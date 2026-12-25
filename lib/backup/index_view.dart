@@ -315,6 +315,19 @@ class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
             );
           },
         ),
+        ListTile(
+          key: const Key('index-wifi'),
+          title: const Text('Indexar solo con wifi'),
+          subtitle: const Text('Para no gastar datos móviles: cada foto manda una miniatura al servidor.'),
+          trailing: Switch(
+            value: config.soloWifi,
+            onChanged: (v) async {
+              config.soloWifi = v;
+              await _engine.saveConfig();
+              if (mounted) setState(() {});
+            },
+          ),
+        ),
         _sectionHeader(context, 'Preparar las fotos'),
         ListenableBuilder(
           listenable: IndexRunner.instance,

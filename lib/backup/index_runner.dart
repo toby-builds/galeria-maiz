@@ -6,6 +6,7 @@ import 'package:aves/backup/index_notification.dart';
 import 'package:aves/model/entry/entry.dart';
 import 'package:aves/model/source/collection_source.dart';
 import 'package:aves/services/common/services.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 
 /// Prepara las fotos para el buscador sola, por tandas, sin que haya que
@@ -88,9 +89,18 @@ class IndexRunner extends ChangeNotifier {
         return;
       }
 
-      if (!await availability.isConnected) {
+      final conexiones = await Connectivity().checkConnectivity();
+      final hayRed = conexiones.isNotEmpty && !conexiones.contains(ConnectivityResult.none);
+      if (!hayRed) {
         _pausa('sin conexión');
         return;
+      }
+      if (engine.config.soloWifi) {
+        final enWifi = conexiones.contains(ConnectivityResult.wifi) || conexiones.contains(ConnectivityResult.ethernet);
+        if (!enWifi) {
+          _pausa('esperando wifi');
+          return;
+        }
       }
 
       _corriendo = true;

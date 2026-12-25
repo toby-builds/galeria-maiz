@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:aves/backup/index_model.dart';
 import 'package:aves/backup/vision.dart';
 import 'package:aves/services/common/services.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:image/image.dart' as imga;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,11 +26,15 @@ class IndexConfig {
   String secret;
   int dailyLimit;
 
+  /// Solo preparar fotos con wifi, para no gastar datos móviles.
+  bool soloWifi;
+
   IndexConfig({
     this.enabled = false,
     this.serverUrl = defaultServerUrl,
     this.secret = '',
     this.dailyLimit = defaultDailyLimit,
+    this.soloWifi = true,
   });
 
   bool get isConfigured => serverUrl.trim().isNotEmpty && secret.trim().isNotEmpty;
@@ -40,6 +44,7 @@ class IndexConfig {
         'serverUrl': serverUrl,
         'secret': secret,
         'dailyLimit': dailyLimit,
+        'soloWifi': soloWifi,
       };
 
   static IndexConfig decode(Object? raw) {
@@ -49,6 +54,7 @@ class IndexConfig {
       serverUrl: raw['serverUrl'] is String ? raw['serverUrl'] as String : defaultServerUrl,
       secret: raw['secret'] is String ? raw['secret'] as String : '',
       dailyLimit: _limite(raw['dailyLimit']),
+      soloWifi: raw['soloWifi'] is bool ? raw['soloWifi'] as bool : true,
     );
   }
 }
@@ -326,7 +332,7 @@ class IndexEngine extends ChangeNotifier {
             'nombre': c.name,
             'album': c.album,
             'miniatura': base64Encode(bytes),
-            'mime': 'image/png',
+            'mime': 'image/jpeg',
           });
           byId[c.id] = c;
         }
@@ -473,12 +479,11 @@ class IndexEngine extends ChangeNotifier {
       final file = File(path);
       if (!await file.exists()) return null;
       final bytes = await file.readAsBytes();
-      final codec = await ui.instantiateImageCodec(bytes, targetWidth: thumbnailWidth);
-      final frame = await codec.getNextFrame();
-      final data = await frame.image.toByteData(format: ui.ImageByteFormat.png);
-      frame.image.dispose();
-      codec.dispose();
-      return data?.buffer.asUint8List();
+      final original = imga.decodeImage(bytes);
+      if (original == null) return null;
+      final pequeña = imga.copyResize(original, width: thumbnailWidth);
+      final jpg = imga.encodeJpg(pequeña, quality: 80);
+      return Uint8List.fromList(jpg);
     } catch (e) {
       debugPrint('index: miniatura falló para $path: $e');
       return null;
