@@ -20,7 +20,8 @@ name: Buscar en espanol de verdad
 - waitForAnimationToEnd
 - tapOn: "Copia de seguridad"
 - waitForAnimationToEnd
-- tapOn: point: 83%, 14%
+- tapOn:
+    point: "83%,14%"
 - waitForAnimationToEnd
 - tapOn: "Cambiar"
 - waitForAnimationToEnd
@@ -47,7 +48,8 @@ name: Buscar en espanol de verdad
 - takeScreenshot: 42-indexado
 - back
 - waitForAnimationToEnd
-- tapOn: point: 80%, 9%
+- tapOn:
+    point: "80%,9%"
 - waitForAnimationToEnd
 - inputText: "comida"
 - waitForAnimationToEnd
