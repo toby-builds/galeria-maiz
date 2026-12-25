@@ -193,7 +193,7 @@ class LocalModel extends ChangeNotifier {
       final dirPath = await _dir();
       final tokenizerFile = File('$dirPath/${_tokenizerFile.name}');
       final json = await tokenizerFile.readAsString();
-      _tokenizer = HuggingFaceTokenizerLoader.fromJsonString(json, config: SentencePieceConfig.gemma());
+      _tokenizer = HuggingFaceTokenizerLoader.fromJsonString(json, config: SentencePieceConfig.gemma);
       _session = await OnnxRuntime().createSession('$dirPath/${_graph.name}');
       status = 'Modelo listo.';
     } catch (e) {
