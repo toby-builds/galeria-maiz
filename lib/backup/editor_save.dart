@@ -143,3 +143,20 @@ class EditorSaver {
     throw const EditorSaveFailure('No se encontró un nombre libre para guardar la foto.');
   }
 }
+
+
+/// Un nombre libre al lado del original: foto-editada.jpg, foto-editada-2.jpg…
+/// El original no se toca nunca.
+Future<File> rutaCopiaLibre(File original, {String sufijo = '-editada'}) async {
+  final carpeta = original.parent;
+  final nombre = original.uri.pathSegments.last;
+  final punto = nombre.lastIndexOf('.');
+  final base = punto > 0 ? nombre.substring(0, punto) : nombre;
+  final extension = punto > 0 ? nombre.substring(punto) : '.jpg';
+  for (var i = 1; i < 1000; i++) {
+    final marca = i == 1 ? sufijo : '$sufijo-$i';
+    final candidato = File('${carpeta.path}/$base$marca$extension');
+    if (!await candidato.exists()) return candidato;
+  }
+  throw const EditorSaveFailure('No se encontró un nombre libre para guardar la foto.');
+}

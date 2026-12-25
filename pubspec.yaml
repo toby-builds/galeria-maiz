@@ -146,6 +146,7 @@ dependencies:
   pin_code_fields:
   printing:
   proj4dart:
+  pro_image_editor: 14.38.1
   provider:
   screen_brightness:
   shamsi_date:
