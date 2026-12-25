@@ -279,7 +279,19 @@ class LocalModel extends ChangeNotifier {
     final shape = [1, ids.length];
     final inputIds = await OrtValue.fromList(ids, shape);
     final attention = await OrtValue.fromList(mask, shape);
-    final outputs = await session.run({'input_ids': inputIds, 'attention_mask': attention});
+    // el modelo pide también imagen, vídeo y audio: van vacíos, que es como
+    // se le pide solo texto
+    final vacio = Float32List(0);
+    final imageFeatures = await OrtValue.fromList(vacio, [0, 512]);
+    final videoFeatures = await OrtValue.fromList(vacio, [0, 512]);
+    final audioFeatures = await OrtValue.fromList(vacio, [0, 512]);
+    final outputs = await session.run({
+      'input_ids': inputIds,
+      'attention_mask': attention,
+      'image_features': imageFeatures,
+      'video_features': videoFeatures,
+      'audio_features': audioFeatures,
+    });
     if (outputs.isEmpty) throw const ModelFailure('El modelo no devolvió nada.');
     final preferido = outputs['sentence_embedding'];
     if (preferido != null) {
