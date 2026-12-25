@@ -21,14 +21,22 @@ adb shell pm grant "$APP_ID" android.permission.READ_MEDIA_VIDEO || true
 adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
 adb shell pm grant "$APP_ID" android.permission.ACCESS_MEDIA_LOCATION || true
 
-echo "== Fotos de muestra =="
+echo "== Fotos de muestra en varias carpetas =="
 rm -rf muestra && mkdir -p muestra
-cp muestras/*.jpg muestra/
-adb shell mkdir -p /sdcard/Pictures/Prueba || true
-adb push muestra/. /sdcard/Pictures/Prueba/
-for f in $(ls muestra); do
-  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Pictures/Prueba/$f" > /dev/null || true
+i=0
+for album in Pictures/Prueba DCIM/Camera Pictures/Screenshot Download; do
+  adb shell mkdir -p "/sdcard/$album" || true
+  for n in 1 2; do
+    i=$((i+1))
+    src="muestras/muestra$(( (i-1)%4 + 1 )).jpg"
+    out="muestra/foto$i.jpg"
+    cp "$src" "$out"
+    printf 'album-%s-%s' "$album" "$n" >> "$out"
+    adb push "$out" "/sdcard/$album/foto$i.jpg" > /dev/null
+    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/$album/foto$i.jpg" > /dev/null || true
+  done
 done
+echo "== Albumes preparados: $(adb shell ls /sdcard/Pictures /sdcard/DCIM /sdcard/Download | tr '\n' ' ')"
 
 echo "== Navegacion de tres botones (como el telefono de Toby) =="
 adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
