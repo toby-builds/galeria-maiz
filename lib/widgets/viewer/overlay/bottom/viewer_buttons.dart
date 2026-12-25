@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:aves/app_mode.dart';
 import 'package:aves/backup/leer.dart';
+import 'package:aves/model/entry/extensions/props.dart';
 import 'package:aves/model/entry/entry.dart';
 import 'package:aves/model/entry/extensions/multipage.dart';
 import 'package:aves/model/settings/enums/accessibility_animations.dart';
