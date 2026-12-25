@@ -29,19 +29,14 @@ name: Varios albumes - listar por album y bajar uno entero
 - hideKeyboard
 - tapOn: "Guardar"
 - waitForAnimationToEnd
-- scrollUntilVisible:
-    element:
-      text: "Pictures/Prueba"
-    direction: DOWN
-    timeout: 20000
-- tapOn: "Pictures/Prueba"
-- tapOn: "DCIM/Camera"
-- tapOn: "Pictures/Screenshot"
-- tapOn: "Download"
+- tapOn: "/storage/emulated/0/Pictures/Prueba"
+- tapOn: "/storage/emulated/0/DCIM/Camera"
+- tapOn: "/storage/emulated/0/Pictures/Screenshot"
+- tapOn: "/storage/emulated/0/Download"
 - takeScreenshot: 20-albumes-elegidos
 - scrollUntilVisible:
     element:
-      text: "Hacer copia ahora"
+      text: "Copiar ahora a R2"
     direction: DOWN
     timeout: 20000
 - tapOn: "Copiar ahora a R2"
@@ -63,11 +58,6 @@ name: Varios albumes - listar por album y bajar uno entero
     timeout: 90000
 - takeScreenshot: 22-lista-por-album
 - assertVisible: "Bajar el álbum \\(2\\)"
-- scrollUntilVisible:
-    element:
-      text: "Download"
-    direction: DOWN
-    timeout: 20000
 - takeScreenshot: 23-mas-albumes
 - scrollUntilVisible:
     element:
