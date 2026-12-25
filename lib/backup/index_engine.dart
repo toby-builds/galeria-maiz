@@ -387,7 +387,7 @@ class IndexEngine extends ChangeNotifier {
 
   /// Busca por texto: la frase se traduce a números EN EL TELÉFONO con el
   /// modelo local y se compara con los números de cada foto. Sin internet.
-  Future<List<IndexedPhoto>> search(String texto, {int limit = 60}) async {
+  Future<List<IndexedPhoto>> search(String texto, {int limit = 30}) async {
     await load();
     final limpio = texto.trim();
     if (limpio.isEmpty || _photos.isEmpty) return const [];
@@ -489,7 +489,7 @@ class IndexEngine extends ChangeNotifier {
   /// Traduce la frase a números en el servidor, cuando el teléfono no puede.
 
   /// Parecido mínimo respecto a la mejor foto para que una foto salga.
-  static const margenBusqueda = 0.05;
+  static const margenBusqueda = 0.02;
 
   Float32List _mediaVector() {
     final suma = Float32List(dimension);
