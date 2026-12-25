@@ -1,3 +1,5 @@
+import 'package:aves/backup/index_engine.dart';
+import 'package:aves/backup/personas.dart';
 import 'package:aves/locale/calendar/calendar_utils.dart';
 import 'package:aves/model/dynamic_albums.dart';
 import 'package:aves/model/filters/aspect_ratio.dart';
@@ -46,6 +48,8 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
   final FocusNode _suggestionsTopFocusNode = FocusNode();
   final ScrollController _suggestionsScrollController = ScrollController();
   late final List<MimeFilter> _mimeTypeFilters;
+  final _personas = Personas();
+  bool _personasPedidas = false;
 
   @override
   FocusNode? get suggestionsFocusNode => _suggestionsTopFocusNode;
@@ -153,6 +157,7 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
                         title: context.l10n.searchRecentSectionTitle,
                         filters: history,
                       ),
+                    _buildPersonasFilters(context, isVisible),
                     _buildDateFilters(context, isVisible),
                     _buildMimeTypeFilters(context, isVisible),
                     _buildAlbumFilters(isVisible),
@@ -180,7 +185,10 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
     HeroType Function(CollectionFilter filter)? heroTypeBuilder,
   }) {
     final calendar = settings.avesLocale.calendar;
-    void onTap(filter) => _select(context, {filter is QueryFilter ? QueryFilter(filter.query, calendar) : filter});
+    void onTap(filter) => _select(
+          context,
+          {filter is QueryFilter ? QueryFilter(filter.query, calendar, contentPaths: filter.contentPaths) : filter},
+        );
     const onLongPress = AvesFilterChip.showDefaultLongPressMenu;
     return title != null
         ? TitledExpandableFilterRow(
@@ -356,16 +364,75 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
         // `buildResults` is called in the build phase,
         // so we post the call that will filter the collection
         // and possibly trigger a rebuild here
-        _select(context, {_buildQueryFilter(true)});
+        _buscarConContenido(context);
       });
     }
     return const SizedBox();
   }
 
-  QueryFilter? _buildQueryFilter(bool colorful) {
+  QueryFilter? _buildQueryFilter(bool colorful, {Set<String> contentPaths = const {}}) {
     final calendar = settings.avesLocale.calendar;
     final cleanQuery = query.trim();
-    return cleanQuery.isNotEmpty ? QueryFilter(cleanQuery, calendar, colorful: colorful) : null;
+    return cleanQuery.isNotEmpty ? QueryFilter(cleanQuery, calendar, colorful: colorful, contentPaths: contentPaths) : null;
+  }
+
+  /// La frase se busca como siempre (título) y además por lo que sale en la
+  /// foto, con los números que el teléfono ya tiene guardados.
+  Future<void> _buscarConContenido(BuildContext context) async {
+    final limpio = query.trim();
+    var rutas = const <String>{};
+    var aviso = '';
+    if (limpio.isNotEmpty) {
+      final engine = IndexEngine.instance;
+      try {
+        await engine.load();
+        if (engine.total == 0) {
+          aviso = 'Todavía no hay fotos preparadas. Ve a Copia de seguridad, Inteligencia, y toca "Preparar fotos nuevas".';
+        } else {
+          final encontradas = await engine.search(limpio);
+          rutas = encontradas.map((p) => p.path).toSet();
+          if (rutas.isEmpty) aviso = 'No encontré fotos con «$limpio».';
+        }
+      } on IndexFailure catch (e) {
+        aviso = e.message;
+      } catch (e) {
+        debugPrint('buscar por contenido: $e');
+        aviso = 'No se pudo buscar por lo que sale en la foto.';
+      }
+    }
+    if (!context.mounted) return;
+    if (aviso.isNotEmpty) showFeedback(context, FeedbackType.info, aviso);
+    await _select(context, {_buildQueryFilter(true, contentPaths: rutas)});
+  }
+
+  /// Personas agrupadas, como una fila más del menú de buscar.
+  Widget _buildPersonasFilters(BuildContext context, CollectionFilterPredicate containQuery) {
+    if (!_personasPedidas) {
+      _personasPedidas = true;
+      IndexEngine.instance.load().then((_) => _personas.agrupar(IndexEngine.instance.photos));
+    }
+    return ListenableBuilder(
+      listenable: _personas,
+      builder: (context, _) {
+        if (_personas.lista.isEmpty) return const SizedBox();
+        final rutasPorId = {for (final p in IndexEngine.instance.photos) p.id: p.path};
+        final calendar = settings.avesLocale.calendar;
+        final filtros = _personas.lista
+            .map((persona) => QueryFilter(
+                  persona.etiqueta,
+                  calendar,
+                  contentPaths: persona.fotos.map((id) => rutasPorId[id]).nonNulls.toSet(),
+                ))
+            .where(containQuery)
+            .toList();
+        if (filtros.isEmpty) return const SizedBox();
+        return _buildFilterRow(
+          context: context,
+          title: 'Personas',
+          filters: filtros,
+        );
+      },
+    );
   }
 
   Future<void> _select(BuildContext context, Set<CollectionFilter?> filters) async {

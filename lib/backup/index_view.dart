@@ -1,6 +1,5 @@
 import 'package:aves/backup/index_engine.dart';
 import 'package:aves/backup/index_model.dart';
-import 'package:aves/backup/personas.dart';
 import 'package:aves/model/entry/extensions/props.dart';
 import 'package:aves/model/source/collection_source.dart';
 import 'package:aves/theme/icons.dart';
@@ -22,8 +21,6 @@ class IndexView extends StatefulWidget {
 class _IndexViewState extends State<IndexView> {
   bool _busy = false;
   String? _result;
-  List<IndexedPhoto> _found = const [];
-  final _personas = Personas();
 
   IndexEngine get _engine => IndexEngine.instance;
 
@@ -146,93 +143,6 @@ class _IndexViewState extends State<IndexView> {
     }
   }
 
-  Future<void> _search() async {
-    if (_busy) return;
-    final controller = TextEditingController();
-    final texto = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AvesDialog(
-        title: 'Buscar en las fotos',
-        content: TextField(
-          key: const Key('index-search-text'),
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Qué buscar (playa, perro, recibo…)'),
-          onSubmitted: (v) => Navigator.maybeOf(dialogContext)?.pop(v),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.maybeOf(dialogContext)?.pop(null),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            key: const Key('index-search-go'),
-            onPressed: () => Navigator.maybeOf(dialogContext)?.pop(controller.text),
-            child: const Text('Buscar'),
-          ),
-        ],
-      ),
-    );
-    if (texto == null || texto.trim().isEmpty) return;
-    setState(() {
-      _busy = true;
-      _result = 'Buscando «${texto.trim()}»…';
-    });
-    try {
-      final found = await _engine.search(texto);
-      if (!mounted) return;
-      setState(() {
-        _found = found;
-        _result = found.isEmpty
-            ? 'No encontré fotos para «${texto.trim()}».'
-            : '${found.length} foto(s) para «${texto.trim()}».';
-      });
-    } on IndexFailure catch (e) {
-      if (!mounted) return;
-      setState(() => _result = e.message);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _result = 'La búsqueda falló.');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Future<void> _agrupar() async {
-    setState(() => _busy = true);
-    await _engine.load();
-    await _personas.agrupar(_engine.photos);
-    if (mounted) setState(() => _busy = false);
-  }
-
-  Future<void> _nombrar(Persona persona) async {
-    final controller = TextEditingController(text: persona.nombre ?? '');
-    final nombre = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AvesDialog(
-        title: 'Poner nombre',
-        content: TextField(
-          key: const Key('persona-nombre'),
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Nombre'),
-        ),
-        actions: [
-          OutlinedButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancelar')),
-          OutlinedButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text),
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
-    );
-    if (nombre != null) {
-      await _personas.ponerNombre(persona, nombre);
-      if (mounted) setState(() {});
-    }
-  }
-
   Widget build(BuildContext context) {
     final engine = _engine;
     final config = engine.config;
@@ -243,17 +153,16 @@ class _IndexViewState extends State<IndexView> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Text(
-            'Diagnóstico: ${engine.total} fotos con números en el teléfono · '
-            'hoy ${engine.doneToday} de ${config.dailyLimit} · '
-            'servidor: ${config.isConfigured ? 'configurado' : 'sin configurar'}',
-            key: const Key('index-diagnostics'),
-            style: Theme.of(context).textTheme.bodySmall,
+            'Para buscar una foto, usa la lupa de la galería: escribe lo que sale en la foto '
+            '(una playa, un perro, un cartel, un recibo) y las fotos aparecen. '
+            'Esta pantalla solo conecta el buscador y lo deja listo.',
+            key: const Key('index-intro'),
           ),
         ),
-        _sectionHeader(context, 'Servidor'),
+        _sectionHeader(context, 'Conexión con el servidor'),
         ListTile(
           key: const Key('index-server-tile'),
-          title: Text(config.isConfigured ? 'Servidor configurado' : 'Servidor sin configurar'),
+          title: Text(config.isConfigured ? 'Servidor conectado' : 'Falta conectar el servidor'),
           subtitle: Text(config.serverUrl, maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: TextButton(
             key: const Key('index-server-configure'),
@@ -263,25 +172,13 @@ class _IndexViewState extends State<IndexView> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              OutlinedButton(
-                key: const Key('index-test'),
-                onPressed: _busy ? null : _testServer,
-                child: const Text('Probar'),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton(
-                  key: const Key('index-run'),
-                  onPressed: _busy || engine.running ? null : _indexNow,
-                  child: Text(engine.running ? 'Indexando…' : 'Indexar ahora'),
-                ),
-              ),
-            ],
+          child: OutlinedButton(
+            key: const Key('index-test'),
+            onPressed: _busy ? null : _testServer,
+            child: const Text('Probar la conexión'),
           ),
         ),
-        _sectionHeader(context, 'Modelo en el teléfono'),
+        _sectionHeader(context, 'Buscador dentro del teléfono'),
         ListenableBuilder(
           listenable: LocalModel.instance,
           builder: (context, _) {
@@ -293,13 +190,13 @@ class _IndexViewState extends State<IndexView> {
                   key: const Key('model-status'),
                   title: Text(
                     modelo.isReady
-                        ? 'Modelo cargado y listo'
+                        ? 'Listo para buscar'
                         : modelo.isInstalled
-                            ? 'Modelo descargado'
-                            : 'Modelo sin descargar',
+                            ? 'Preparado (falta cargarlo)'
+                            : 'Falta preparar el buscador',
                   ),
                   subtitle: Text(
-                    modelo.status ?? 'Hace falta para buscar sin internet (unos 175 MB).',
+                    modelo.status ?? 'Se copia una vez desde dentro de la app, sin internet. Ocupa 197 MB.',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -325,7 +222,7 @@ class _IndexViewState extends State<IndexView> {
                           if (!mounted) return;
                           setState(() => _result = modelo.status);
                         },
-                        child: Text(modelo.isInstalled ? 'Volver a preparar' : 'Preparar el modelo'),
+                        child: Text(modelo.isInstalled ? 'Volver a preparar' : 'Preparar el buscador'),
                       ),
                       const SizedBox(width: 12),
                       if (modelo.isInstalled)
@@ -344,63 +241,28 @@ class _IndexViewState extends State<IndexView> {
             );
           },
         ),
-        _sectionHeader(context, 'Buscar'),
+        _sectionHeader(context, 'Preparar las fotos'),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: OutlinedButton.icon(
-            key: const Key('index-search'),
-            onPressed: _busy ? null : _search,
-            icon: const Icon(AIcons.search),
-            label: const Text('Buscar por lo que sale en la foto'),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: Text(
+            'Para encontrar una foto por lo que sale en ella, primero hay que prepararla. '
+            'Se hace de a poco y con wifi, hasta ${config.dailyLimit} fotos por día. '
+            'Ahora hay ${engine.total} fotos preparadas y hoy van ${engine.doneToday}.',
+            key: const Key('index-diagnostics'),
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
         ),
         if (_result != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Text(_result!, key: const Key('index-result')),
           ),
-        _sectionHeader(context, 'Personas'),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: OutlinedButton.icon(
-            key: const Key('personas-agrupar'),
-            onPressed: _busy || _personas.agrupando ? null : _agrupar,
-            icon: const Icon(AIcons.authorPerson),
-            label: Text(_personas.agrupando ? 'Agrupando…' : 'Agrupar caras'),
-          ),
-        ),
-        if (_personas.mensaje.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Text(_personas.mensaje, key: const Key('personas-result')),
-          ),
-        ..._personas.lista.map(
-          (persona) => ListTile(
-            key: Key('persona-${persona.id}'),
-            title: Text(persona.etiqueta),
-            subtitle: Text('${persona.fotos.length} ${persona.fotos.length == 1 ? 'foto' : 'fotos'}'),
-            leading: const Icon(AIcons.authorPerson),
-            trailing: TextButton(
-              key: Key('persona-nombrar-${persona.id}'),
-              onPressed: () => _nombrar(persona),
-              child: const Text('Nombre'),
-            ),
-          ),
-        ),
-        ..._found.map(
-          (p) => ListTile(
-            key: Key('index-found-${p.id}'),
-            title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(
-              p.texto.isNotEmpty
-                  ? '${p.album} · "${p.texto}"'
-                  : p.codigos.isNotEmpty
-                      ? '${p.album} · código ${p.codigos.first}'
-                      : p.album,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            leading: const Icon(AIcons.image),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: OutlinedButton(
+            key: const Key('index-run'),
+            onPressed: _busy || engine.running ? null : _indexNow,
+            child: Text(engine.running ? 'Preparando…' : 'Preparar fotos nuevas'),
           ),
         ),
       ],

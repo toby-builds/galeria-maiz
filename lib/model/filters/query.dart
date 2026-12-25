@@ -19,6 +19,10 @@ class QueryFilter extends CollectionFilter {
   final String query;
   final ACalendar calendar;
   final bool colorful, live;
+
+  /// Rutas de fotos que el buscador por contenido encontró en el teléfono.
+  /// Así la búsqueda por frase va por el mismo menú de buscar de la app.
+  final Set<String> contentPaths;
   late final EntryPredicate _test;
 
   @override
@@ -43,6 +47,7 @@ class QueryFilter extends CollectionFilter {
     this.calendar, {
     this.colorful = true,
     this.live = false,
+    this.contentPaths = const {},
     super.reversed = false,
   }) {
     // allow regex queries wrapped with `/.../`
@@ -82,7 +87,8 @@ class QueryFilter extends CollectionFilter {
     }
 
     // default to title search
-    bool testTitle(AvesEntry entry) => entry.bestTitle?.toUpperCase().contains(upQuery) == true;
+    bool testTitle(AvesEntry entry) =>
+        entry.bestTitle?.toUpperCase().contains(upQuery) == true || contentPaths.contains(entry.path);
     _test = not ? (entry) => !testTitle(entry) : testTitle;
   }
 
@@ -90,6 +96,7 @@ class QueryFilter extends CollectionFilter {
     return QueryFilter(
       json['query'] as String,
       ACalendar.values.safeByName(json['calendar'] as String?) ?? .gregorian,
+      contentPaths: (json['paths'] as List?)?.whereType<String>().toSet() ?? const {},
       reversed: json['reversed'] as bool? ?? false,
     );
   }
@@ -99,6 +106,7 @@ class QueryFilter extends CollectionFilter {
     'type': type,
     'query': query,
     if (calendar != .gregorian) 'calendar': calendar.name,
+    if (contentPaths.isNotEmpty) 'paths': contentPaths.toList(),
     if (reversed) 'reversed': reversed,
   };
 

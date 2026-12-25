@@ -365,7 +365,7 @@ class IndexEngine extends ChangeNotifier {
     if (!modelo.isReady) {
       await modelo.refreshState();
       if (!modelo.isInstalled) {
-        throw const IndexFailure('Falta el modelo local. Descárgalo abajo y vuelve a buscar.');
+        throw const IndexFailure('Falta preparar el buscador. Ve a Copia de seguridad, Inteligencia, y toca "Preparar el buscador".');
       }
       await modelo.load();
     }
