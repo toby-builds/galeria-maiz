@@ -417,11 +417,16 @@ class IndexEngine extends ChangeNotifier {
       }
     }
     final vectorConsulta = consulta!;
+    // este modelo pone todo muy junto: se quita la dirección común a todas las
+    // fotos y se compara lo que queda. Es lo que separa un perro de un carro.
+    final media = _mediaVector();
     final puntuados = _photos.values
-        .map((p) => MapEntry(p, _cosine(vectorConsulta, p.vector)))
-        .where((e) => e.value > 0.1)
+        .map((p) => MapEntry(p, _centeredCos(media, vectorConsulta, p.vector)))
         .toList()
       ..sort((a, b) => b.value.compareTo(a.value));
+    // corte relativo: solo lo que está cerca de la mejor
+    final mejor = puntuados.isEmpty ? 0.0 : puntuados.first.value;
+    puntuados.removeWhere((e) => e.value < mejor - margenBusqueda);
     // además de por parecido, por lo que dice el papel y por lo que lleva el código
     final aguja = _sinAcentos(limpio.toLowerCase());
     final porTexto = _photos.values.where((p) {
@@ -482,6 +487,34 @@ class IndexEngine extends ChangeNotifier {
 
 
   /// Traduce la frase a números en el servidor, cuando el teléfono no puede.
+
+  /// Parecido mínimo respecto a la mejor foto para que una foto salga.
+  static const margenBusqueda = 0.05;
+
+  Float32List _mediaVector() {
+    final suma = Float32List(dimension);
+    for (final p in _photos.values) {
+      for (var i = 0; i < dimension; i++) {
+        suma[i] += p.vector[i];
+      }
+    }
+    return _normalize(suma);
+  }
+
+  /// Coseno después de quitar la dirección común (la media).
+  static double _centeredCos(Float32List media, Float32List a, Float32List b) {
+    var punto = 0.0, na = 0.0, nb = 0.0;
+    for (var i = 0; i < a.length; i++) {
+      final x = a[i] - media[i];
+      final y = b[i] - media[i];
+      punto += x * y;
+      na += x * x;
+      nb += y * y;
+    }
+    if (na == 0 || nb == 0) return 0;
+    return punto / (math.sqrt(na) * math.sqrt(nb));
+  }
+
   Future<Float32List> _vectorDeTexto(String texto) async {
     if (!config.isConfigured) throw const IndexFailure('falta conectar el servidor');
     final res = await _post('/api/v1/texto', {'texto': texto});

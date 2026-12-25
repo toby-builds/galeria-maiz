@@ -127,7 +127,7 @@ class _DownloadViewState extends State<DownloadView> {
                   _marcadas.addAll(carpetas);
                 }
               }),
-              child: Text(_marcadas.length == carpetas.length ? 'Ninguna' : 'Todas'),
+              child: Text(_marcadas.length == carpetas.length ? 'Quitar todas' : 'Todas'),
             ),
             const Spacer(),
             Padding(
@@ -169,7 +169,7 @@ class _DownloadViewState extends State<DownloadView> {
           child: OutlinedButton(
             key: const Key('download-carpetas'),
             onPressed: _busy || _marcadas.isEmpty ? null : _bajarMarcadas,
-            child: Text('Bajar lo marcado (${_marcadas.length})'),
+            child: Text(_marcadas.isEmpty ? 'Marca alguna carpeta' : 'Bajar lo marcado (${_marcadas.length})'),
           ),
         ),
       );
