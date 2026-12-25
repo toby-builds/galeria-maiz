@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:aves/backup/index_engine.dart';
 import 'package:aves/backup/index_runner.dart';
 import 'package:aves/backup/index_model.dart';
+import 'package:aves/backup/personas_view.dart';
 import 'package:aves/backup/opus.dart';
 import 'package:aves/model/entry/extensions/props.dart';
 import 'package:aves/model/source/collection_source.dart';
@@ -376,6 +377,23 @@ class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
               ],
             );
           },
+        ),
+        _sectionHeader(context, 'Personas'),
+        ListTile(
+          key: const Key('index-personas'),
+          leading: const Icon(AIcons.authorPerson),
+          title: const Text('Caras con nombre'),
+          subtitle: const Text(
+            'Junta las caras que se parecen y ponles el nombre una vez. '
+            'Después se buscan escribiendo el nombre. Todo dentro del teléfono.',
+          ),
+          trailing: TextButton(
+            key: const Key('index-personas-abrir'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const PersonasView()),
+            ),
+            child: const Text('Ver personas'),
+          ),
         ),
         if (_result != null)
           Padding(

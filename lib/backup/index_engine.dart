@@ -72,6 +72,10 @@ class IndexedPhoto {
   /// Firmas de las caras que salen en la foto (128 numeros cada una).
   final List<Float32List> caras;
 
+  /// La caja de cada cara en tanto por uno sobre la foto, para poder recortar
+  /// la cara y enseñarla en la lista de personas.
+  final List<List<double>> cajas;
+
   /// Texto escrito dentro de la foto (un cartel, un recibo, una matricula).
   final String texto;
 
@@ -86,11 +90,12 @@ class IndexedPhoto {
     required this.takenAtMillis,
     required this.vector,
     this.caras = const [],
+    this.cajas = const [],
     this.texto = '',
     this.codigos = const [],
   });
 
-  IndexedPhoto copyWith({List<Float32List>? caras, String? texto, List<String>? codigos}) => IndexedPhoto(
+  IndexedPhoto copyWith({List<Float32List>? caras, List<List<double>>? cajas, String? texto, List<String>? codigos}) => IndexedPhoto(
         id: id,
         path: path,
         name: name,
@@ -98,6 +103,7 @@ class IndexedPhoto {
         takenAtMillis: takenAtMillis,
         vector: vector,
         caras: caras ?? this.caras,
+        cajas: cajas ?? this.cajas,
         texto: texto ?? this.texto,
         codigos: codigos ?? this.codigos,
       );
@@ -110,6 +116,7 @@ class IndexedPhoto {
         'takenAt': takenAtMillis,
         'vector': vector.toList(),
         if (caras.isNotEmpty) 'caras': caras.map((c) => c.toList()).toList(),
+        if (cajas.isNotEmpty) 'cajas': cajas,
         if (texto.isNotEmpty) 'texto': texto,
         if (codigos.isNotEmpty) 'codigos': codigos,
       };
@@ -128,6 +135,11 @@ class IndexedPhoto {
       caras: (raw['caras'] as List?)
               ?.whereType<List>()
               .map((c) => Float32List.fromList(c.map((e) => (e as num).toDouble()).toList()))
+              .toList() ??
+          const [],
+      cajas: (raw['cajas'] as List?)
+              ?.whereType<List>()
+              .map((c) => c.map((e) => (e as num).toDouble()).toList())
               .toList() ??
           const [],
       texto: raw['texto'] as String? ?? '',
@@ -505,6 +517,7 @@ class IndexEngine extends ChangeNotifier {
       final codigos = await futuroCodigos;
       return foto.copyWith(
         caras: caras.map((c) => c.firma).toList(),
+        cajas: caras.map((c) => c.cajaN).toList(),
         texto: texto,
         codigos: codigos,
       );

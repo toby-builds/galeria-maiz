@@ -19,6 +19,9 @@ class Vision {
   static const _faceSide = 112;
   static const _faceDim = 128;
 
+  /// Cuántos números tiene la firma de una cara.
+  static const faceDimension = _faceDim;
+
   /// Parecido mínimo para decir que dos caras son la misma persona.
   /// Es el que usa OpenCV con SFace (coseno).
   static const samePersonThreshold = 0.363;
@@ -55,8 +58,9 @@ class Vision {
       final base64Cara = cruda['cara'] as String?;
       if (base64Cara == null || base64Cara.isEmpty) continue;
       final caja = (cruda['caja'] as List?)?.map((e) => (e as num).toInt()).toList() ?? const <int>[];
+      final cajaN = (cruda['cajaN'] as List?)?.map((e) => (e as num).toDouble()).toList() ?? const <double>[];
       final firma = await _firma(session, base64Decode(base64Cara));
-      if (firma != null) salida.add(Cara(firma: firma, caja: caja));
+      if (firma != null) salida.add(Cara(firma: firma, caja: caja, cajaN: cajaN));
     }
     return salida;
   }
@@ -137,9 +141,15 @@ class Vistazo {
 
 class Cara {
   final Float32List firma;
+
+  /// La caja de la cara en píxeles de la foto reducida que leyó ML Kit.
   final List<int> caja;
 
-  const Cara({required this.firma, required this.caja});
+  /// La misma caja en tanto por uno (0 a 1) sobre la foto entera, que sirve
+  /// para recortar la cara desde la foto original.
+  final List<double> cajaN;
+
+  const Cara({required this.firma, required this.caja, this.cajaN = const []});
 }
 
 class VisionFailure implements Exception {

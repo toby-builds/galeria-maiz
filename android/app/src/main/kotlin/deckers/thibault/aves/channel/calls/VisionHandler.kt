@@ -152,10 +152,20 @@ class VisionHandler(private val context: Context) : MethodChannel.MethodCallHand
                 val bytes = ByteArrayOutputStream()
                 recorte.compress(Bitmap.CompressFormat.PNG, 100, bytes)
                 val box = cara.boundingBox
+                val ancho = bitmap.width.toDouble().coerceAtLeast(1.0)
+                val alto = bitmap.height.toDouble().coerceAtLeast(1.0)
                 salida.add(
                     mapOf(
                         "cara" to Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP),
                         "caja" to listOf(box.left, box.top, box.right, box.bottom),
+                        // la misma caja en tanto por uno, para poder recortar la
+                        // cara desde la foto original en la lista de personas
+                        "cajaN" to listOf(
+                            box.left / ancho,
+                            box.top / alto,
+                            box.right / ancho,
+                            box.bottom / alto,
+                        ),
                         "giro" to cara.headEulerAngleY,
                     )
                 )

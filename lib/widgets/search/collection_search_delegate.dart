@@ -48,7 +48,7 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
   final FocusNode _suggestionsTopFocusNode = FocusNode();
   final ScrollController _suggestionsScrollController = ScrollController();
   late final List<MimeFilter> _mimeTypeFilters;
-  final _personas = Personas();
+  Personas get _personas => Personas.instance;
   bool _personasPedidas = false;
 
   @override
@@ -384,6 +384,14 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
         } else {
           final encontradas = await engine.search(limpio);
           rutas = encontradas.map((p) => p.path).toSet();
+          // si escribe el nombre de una persona, salen sus fotos directamente
+          try {
+            if (!_personas.cargado) await _personas.agrupar(engine.photos);
+            final persona = _personas.porNombre(limpio);
+            if (persona != null) rutas = {...rutas, ..._personas.fotosDe(persona)};
+          } catch (e) {
+            debugPrint('buscar por nombre: $e');
+          }
           if (rutas.isEmpty) {
             aviso = engine.sinParecido
                 ? 'No hay fotos que se parezcan a «$limpio».'
