@@ -28,6 +28,20 @@ class Vision {
 
   static OrtSession? _session;
 
+  /// Una etiqueta que el etiquetador de Google puso a la foto, con su
+  /// confianza de 0 a 1. Vienen en inglés: así las da el modelo.
+  static Future<List<Etiqueta>> etiquetas(String rutaFoto) async {
+    final crudas = await _channel.invokeListMethod<Map<Object?, Object?>>('etiquetas', {'ruta': rutaFoto}) ?? const [];
+    final salida = <Etiqueta>[];
+    for (final cruda in crudas) {
+      final nombre = (cruda['nombre'] as String? ?? '').trim();
+      if (nombre.isEmpty) continue;
+      final confianza = (cruda['confianza'] as num?)?.toDouble() ?? 0;
+      salida.add(Etiqueta(nombre, confianza));
+    }
+    return salida;
+  }
+
   static Future<void> loadFaceModel(String dirPath) async {
     if (_session != null) return;
     final path = '$dirPath/$faceFileName';
@@ -159,4 +173,15 @@ class VisionFailure implements Exception {
 
   @override
   String toString() => message;
+}
+
+/// Lo que el etiquetador vio en la foto: "Food", "Dog", "Car"...
+class Etiqueta {
+  final String nombre;
+  final double confianza;
+
+  const Etiqueta(this.nombre, this.confianza);
+
+  @override
+  String toString() => '$nombre (${(confianza * 100).round()}%)';
 }

@@ -94,8 +94,14 @@ class const ViewerButtons({
                 ...guardados,
               ];
               final quickActions = conEtiqueta.where(isVisible).where(actionDelegate.canApply).take(max(0, availableCount - 1)).toList();
+              // renombrar y etiqueta se quedan SIEMPRE en el menu lateral (la
+              // hoja de los tres puntos), aunque tambien esten en la barra
+              const enElMenu = <EntryAction>{EntryAction.rename, EntryAction.editTags};
               List<EntryAction> getMenuActions(List<EntryAction> categoryActions) {
-                return categoryActions.where((action) => !quickActions.contains(action)).where(isVisible).toList();
+                return categoryActions
+                    .where((action) => enElMenu.contains(action) || !quickActions.contains(action))
+                    .where(isVisible)
+                    .toList();
               }
 
               return ViewerButtonRowContent(

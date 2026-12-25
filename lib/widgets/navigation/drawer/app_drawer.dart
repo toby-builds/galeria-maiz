@@ -1,4 +1,5 @@
 import 'package:aves/backup/personas_view.dart';
+import 'package:aves/backup/descubrir_view.dart';
 import 'package:aves/model/filters/container/album_group.dart';
 import 'package:aves/model/filters/covered/stored_album.dart';
 import 'package:aves/model/filters/trash.dart';
@@ -124,6 +125,7 @@ class _AppDrawerState extends State<AppDrawer> with WidgetsBindingObserver {
       _buildAlbumLinks(context),
       ..._buildPageLinks(context),
       personasTile(context),
+      descubrirTile(context),
       if (settings.enableBin) ...[
         const Divider(),
         binTile(context),
@@ -428,6 +430,28 @@ class _AppDrawerState extends State<AppDrawer> with WidgetsBindingObserver {
             MaterialPageRoute<void>(
               settings: const RouteSettings(name: PersonasView.routeName),
               builder: (_) => const PersonasView(),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+
+  Widget descubrirTile(BuildContext context) {
+    return SafeArea(
+      top: false,
+      bottom: false,
+      child: DrawerCenteredTile(
+        key: const Key('drawer-descubrir'),
+        leading: const Icon(AIcons.search),
+        title: const Text('Descubrir'),
+        onTap: () {
+          Navigator.maybeOf(context)?.pop();
+          Navigator.maybeOf(context)?.push(
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: DescubrirView.routeName),
+              builder: (context) => const DescubrirView(),
             ),
           );
         },

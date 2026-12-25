@@ -17,6 +17,8 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetectorOptions
 import com.google.mlkit.vision.face.FaceLandmark
+import com.google.mlkit.vision.label.ImageLabeling
+import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import deckers.thibault.aves.channel.calls.Coresult.Companion.safeSuspend
@@ -65,6 +67,7 @@ class VisionHandler(private val context: Context) : MethodChannel.MethodCallHand
                 .build()
         )
     }
+    private val etiquetador by lazy { ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS) }
     private val lectorTexto by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     private val lectorCodigos by lazy {
         BarcodeScanning.getClient(
@@ -80,6 +83,7 @@ class VisionHandler(private val context: Context) : MethodChannel.MethodCallHand
             "caras" -> scope.launch { safeSuspend(call, result, ::caras) }
             "texto" -> scope.launch { safeSuspend(call, result, ::texto) }
             "codigos" -> scope.launch { safeSuspend(call, result, ::codigos) }
+            "etiquetas" -> scope.launch { safeSuspend(call, result, ::etiquetas) }
             else -> result.notImplemented()
         }
     }
@@ -109,6 +113,22 @@ class VisionHandler(private val context: Context) : MethodChannel.MethodCallHand
                     "codigos" to codigos.count { !it.rawValue.isNullOrBlank() },
                 )
             )
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    /** Que hay en la foto: comida, perro, coche, playa... con su confianza. */
+    private suspend fun etiquetas(call: MethodCall, result: MethodChannel.Result) {
+        val ruta = ruta(call)
+        val bitmap = cargar(ruta, maxSide = 640)
+        try {
+            val leidas = etiquetador.process(InputImage.fromBitmap(bitmap, 0)).esperar()
+            val salida = ArrayList<Map<String, Any?>>(leidas.size)
+            for (etiqueta in leidas) {
+                salida.add(mapOf("nombre" to etiqueta.text, "confianza" to etiqueta.confidence.toDouble()))
+            }
+            result.success(salida)
         } finally {
             bitmap.recycle()
         }
