@@ -87,6 +87,9 @@ class SettingsDefaults {
   // viewer
   static const viewerQuickActions = <EntryAction>[
     .rotateScreen,
+    // la etiqueta, a mano en la barra de abajo de la foto abierta: asi se
+    // etiqueta sin salir a la seleccion multiple
+    .editTags,
     .toggleFavourite,
     .share,
     .delete,
