@@ -1,6 +1,6 @@
 {
     "appName": "Galería Maíz",
-    "welcomeMessage": "Bienvenido a Aves",
+    "welcomeMessage": "Bienvenido a Galería Maíz",
     "welcomeOptional": "Opcional",
     "welcomeTermsToggle": "Acepto los términos y condiciones",
     "itemCount": "{count, plural, =1{{count} elemento} other{{count} elementos}}",
