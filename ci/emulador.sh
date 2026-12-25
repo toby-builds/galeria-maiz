@@ -36,6 +36,23 @@ for album in Pictures/Prueba DCIM/Camera Pictures/Screenshot Download; do
     adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/$album/foto$i.jpg" > /dev/null || true
   done
 done
+echo "== Red: se puede llegar al servidor desde aqui? =="
+SERV="${WORKER_URL:-https://galeria-indice.avisos-prueba-zs2gdg.workers.dev}"
+{
+  echo "-- desde el runner --"
+  curl -sS -o /dev/null -w "http %{http_code}\n" --max-time 20 "$SERV/api/v1/estado" -H "Authorization: Bearer ${INDEX_SECRET:-}" || echo "curl del runner fallo"
+  echo "-- DNS dentro del emulador --"
+  adb shell getprop | grep -i "dns" || true
+  echo "-- ping del host dentro del emulador --"
+  adb shell "ping -c 1 -W 3 galeria-indice.avisos-prueba-zs2gdg.workers.dev" 2>&1 | tail -3 || true
+  echo "-- wget del emulador --"
+  adb shell "toybox wget -q -O - --header='Authorization: Bearer ${INDEX_SECRET:-}' '$SERV/api/v1/estado'" 2>&1 | head -3 || true
+  echo "-- curl del emulador (si existe) --"
+  adb shell "curl -sS -o /dev/null -w 'http %{http_code}' --max-time 15 '$SERV/api/v1/estado' -H 'Authorization: Bearer ${INDEX_SECRET:-}'" 2>&1 | head -3 || true
+} | tee evidencia/red.txt
+# el DNS privado de Android a veces rompe el saludo TLS con algunos servidores
+adb shell settings put global private_dns_mode off > /dev/null 2>&1 || true
+
 echo "== Albumes preparados: $(adb shell ls /sdcard/Pictures /sdcard/DCIM /sdcard/Download | tr '\n' ' ')"
 
 echo "== Navegacion de tres botones (como el telefono de Toby) =="
