@@ -56,8 +56,27 @@ class VisionHandler(private val context: Context) : MethodChannel.MethodCallHand
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    private val detectorCaras by lazy {
+        FaceDetection.getClient(
+            FaceDetectorOptions.Builder()
+                .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
+                .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
+                .setMinFaceSize(0.04f)
+                .build()
+        )
+    }
+    private val lectorTexto by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
+    private val lectorCodigos by lazy {
+        BarcodeScanning.getClient(
+            BarcodeScannerOptions.Builder()
+                .setBarcodeFormats(Barcode.FORMAT_QR_CODE, Barcode.FORMAT_AZTEC, Barcode.FORMAT_DATA_MATRIX)
+                .build()
+        )
+    }
+
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
+            "vistazo" -> scope.launch { safeSuspend(call, result, ::vistazo) }
             "caras" -> scope.launch { safeSuspend(call, result, ::caras) }
             "texto" -> scope.launch { safeSuspend(call, result, ::texto) }
             "codigos" -> scope.launch { safeSuspend(call, result, ::codigos) }
@@ -74,13 +93,34 @@ class VisionHandler(private val context: Context) : MethodChannel.MethodCallHand
     }
 
     /** Lee la foto reduciendola como mucho a 1600 px de lado. */
-    private fun cargar(ruta: String): Bitmap {
+    /** Primer vistazo barato: mira la foto en pequeño y dice si hay algo que leer. */
+    private suspend fun vistazo(call: MethodCall, result: MethodChannel.Result) {
+        val ruta = ruta(call)
+        val bitmap = cargar(ruta, maxSide = 384)
+        try {
+            val imagen = InputImage.fromBitmap(bitmap, 0)
+            val caras = detectorCaras.process(imagen).esperar()
+            val texto = lectorTexto.process(imagen).esperar()
+            val codigos = lectorCodigos.process(imagen).esperar()
+            result.success(
+                mapOf(
+                    "caras" to caras.size,
+                    "hayTexto" to texto.text.isNotBlank(),
+                    "codigos" to codigos.count { !it.rawValue.isNullOrBlank() },
+                )
+            )
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private fun cargar(ruta: String, maxSide: Int = MAX_SIDE): Bitmap {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(ruta, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IllegalStateException("no se pudo leer la foto")
         var sample = 1
         var lado = max(bounds.outWidth, bounds.outHeight)
-        while (lado / 2 >= MAX_SIDE) {
+        while (lado / 2 >= maxSide) {
             sample *= 2
             lado /= 2
         }

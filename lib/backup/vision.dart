@@ -100,6 +100,18 @@ class Vision {
     return v;
   }
 
+  /// Primer vistazo barato: mira la foto en pequeño y dice si hay algo que
+  /// leer (caras, texto o códigos). Si no hay nada, no se hace el trabajo fino.
+  static Future<Vistazo> vistazo(String rutaFoto) async {
+    final crudo = await _channel.invokeMapMethod<String, Object?>('vistazo', {'ruta': rutaFoto});
+    if (crudo == null) return const Vistazo(caras: 0, hayTexto: false, codigos: 0);
+    return Vistazo(
+      caras: (crudo['caras'] as num?)?.toInt() ?? 0,
+      hayTexto: crudo['hayTexto'] == true,
+      codigos: (crudo['codigos'] as num?)?.toInt() ?? 0,
+    );
+  }
+
   /// Texto escrito dentro de la foto.
   static Future<String> texto(String rutaFoto) async {
     final texto = await _channel.invokeMethod<String>('texto', {'ruta': rutaFoto}) ?? '';
@@ -111,6 +123,16 @@ class Vision {
     final codigos = await _channel.invokeListMethod<String>('codigos', {'ruta': rutaFoto}) ?? const [];
     return codigos.map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
   }
+}
+
+class Vistazo {
+  final int caras;
+  final bool hayTexto;
+  final int codigos;
+
+  const Vistazo({required this.caras, required this.hayTexto, required this.codigos});
+
+  bool get vacio => caras == 0 && !hayTexto && codigos == 0;
 }
 
 class Cara {

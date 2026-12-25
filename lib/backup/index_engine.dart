@@ -416,8 +416,9 @@ class IndexEngine extends ChangeNotifier {
         throw IndexFailure('No se pudo buscar. En el teléfono: $falloTelefono. Por internet: $porRed.');
       }
     }
+    final vectorConsulta = consulta!;
     final puntuados = _photos.values
-        .map((p) => MapEntry(p, _cosine(consulta, p.vector)))
+        .map((p) => MapEntry(p, _cosine(vectorConsulta, p.vector)))
         .where((e) => e.value > 0.1)
         .toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -442,10 +443,20 @@ class IndexEngine extends ChangeNotifier {
   /// la foto se guarda igual con sus números y se sigue.
   Future<IndexedPhoto> _conVision(IndexedPhoto foto) async {
     try {
+      // primer vistazo barato: si la foto no tiene caras, texto ni códigos,
+      // no se hace el trabajo fino (que es lo que tarda)
+      final rapido = await Vision.vistazo(foto.path);
+      if (rapido.vacio) {
+        return foto.copyWith(caras: const [], texto: '', codigos: const []);
+      }
       await Vision.loadFaceModel(await LocalModel.instance.dirPath());
-      final caras = await Vision.caras(foto.path);
-      final texto = await Vision.texto(foto.path);
-      final codigos = await Vision.codigos(foto.path);
+      // las tres lecturas a la vez, no una detrás de otra
+      final futuroCaras = Vision.caras(foto.path);
+      final futuroTexto = Vision.texto(foto.path);
+      final futuroCodigos = Vision.codigos(foto.path);
+      final caras = await futuroCaras;
+      final texto = await futuroTexto;
+      final codigos = await futuroCodigos;
       return foto.copyWith(
         caras: caras.map((c) => c.firma).toList(),
         texto: texto,
