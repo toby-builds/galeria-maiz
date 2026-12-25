@@ -157,7 +157,6 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
                         title: context.l10n.searchRecentSectionTitle,
                         filters: history,
                       ),
-                    _buildPersonasFilters(context, isVisible),
                     _buildDateFilters(context, isVisible),
                     _buildMimeTypeFilters(context, isVisible),
                     _buildAlbumFilters(isVisible),

@@ -86,9 +86,13 @@ class const ViewerButtons({
               // la etiqueta va SIEMPRE en la barra, aunque el tenga sus botones
               // guardados de antes: para etiquetar no deberia salir de la foto
               final guardados = trashed ? EntryActions.trashed : settings.viewerQuickActions;
-              final conEtiqueta = guardados.contains(EntryAction.editTags)
-                  ? guardados
-                  : (<EntryAction>[EntryAction.editTags, ...guardados]);
+              // editar, etiquetar y renombrar van SIEMPRE en la barra, delante de
+              // lo que el tenga guardado: son las tres que usa a diario
+              final fijos = <EntryAction>[EntryAction.edit, EntryAction.editTags, EntryAction.rename];
+              final conEtiqueta = <EntryAction>[
+                ...fijos.where((v) => !guardados.contains(v)),
+                ...guardados,
+              ];
               final quickActions = conEtiqueta.where(isVisible).where(actionDelegate.canApply).take(max(0, availableCount - 1)).toList();
               List<EntryAction> getMenuActions(List<EntryAction> categoryActions) {
                 return categoryActions.where((action) => !quickActions.contains(action)).where(isVisible).toList();

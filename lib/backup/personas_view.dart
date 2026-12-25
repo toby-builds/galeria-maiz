@@ -266,6 +266,10 @@ class _FotosDePersona extends StatefulWidget {
 class _FotosDePersonaState extends State<_FotosDePersona> {
   late Set<String> _rutas;
 
+  /// Cuando está en true, tocar una foto la saca de la persona (sin tener que
+  /// adivinar que hay que mantener pulsado).
+  bool _quitando = false;
+
   @override
   void initState() {
     super.initState();
@@ -312,6 +316,11 @@ class _FotosDePersonaState extends State<_FotosDePersona> {
       appBar: AppBar(
         title: Text(widget.persona.etiqueta),
         actions: [
+          TextButton(
+            key: const Key('persona-quitar-modo'),
+            onPressed: () => setState(() => _quitando = !_quitando),
+            child: Text(_quitando ? 'Listo' : 'Sacar fotos'),
+          ),
           IconButton(
             key: const Key('persona-renombrar'),
             tooltip: 'Poner el nombre',
@@ -356,7 +365,26 @@ class _FotosDePersonaState extends State<_FotosDePersona> {
                 child: Text('Esta persona ya no tiene fotos.', key: Key('persona-sin-fotos')),
               ),
             )
-          : GridView.builder(
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Text(
+                    _quitando
+                        ? 'Toca las fotos que NO son de ${widget.persona.etiqueta}. Salen del grupo y no vuelven a entrar solas.'
+                        : 'Toca una foto para verla. Para sacarla del grupo, toca "Sacar fotos" arriba.',
+                    key: const Key('persona-quitar-aviso'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                Expanded(child: _rejilla(rutas)),
+              ],
+            ),
+    );
+  }
+
+  Widget _rejilla(List<String> rutas) {
+    return GridView.builder(
               key: const Key('persona-fotos'),
               padding: const EdgeInsets.all(4),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -368,6 +396,7 @@ class _FotosDePersonaState extends State<_FotosDePersona> {
               itemBuilder: (context, i) {
                 final ruta = rutas[i];
                 return GestureDetector(
+                  onTap: _quitando ? () => _sacarFoto(ruta) : null,
                   onLongPress: () => _sacarFoto(ruta),
                   child: Image.file(
                     File(ruta),
@@ -380,7 +409,6 @@ class _FotosDePersonaState extends State<_FotosDePersona> {
                   ),
                 );
               },
-            ),
     );
   }
 }

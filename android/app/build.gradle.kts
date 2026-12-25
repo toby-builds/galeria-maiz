@@ -248,6 +248,13 @@ dependencies {
     implementation(libs.slf4j)
 
     // vision en el telefono: caras, texto y QR (modelos incluidos, sin internet)
+    // editor de video dentro de la app: recorta, encuadra, gira y cambia la
+    // velocidad usando los codecs del telefono (no lleva ffmpeg)
+    implementation("androidx.media3:media3-transformer:1.8.0")
+    implementation("androidx.media3:media3-effect:1.8.0")
+    implementation("androidx.media3:media3-common:1.8.0")
+    implementation("androidx.media3:media3-exoplayer:1.8.0")
+
     implementation("com.google.mlkit:face-detection:16.1.7")
     implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.google.mlkit:barcode-scanning:17.3.0")

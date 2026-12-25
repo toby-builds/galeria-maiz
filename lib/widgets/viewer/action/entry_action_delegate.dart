@@ -19,6 +19,7 @@ import 'package:aves/services/media/media_edit_service.dart';
 import 'package:aves/theme/durations.dart';
 import 'package:aves/widgets/collection/collection_page.dart';
 import 'package:aves/backup/editor_foto.dart';
+import 'package:aves/backup/editor_video.dart';
 import 'package:aves/widgets/common/action_mixins/entry_editor.dart';
 import 'package:aves/widgets/common/action_mixins/entry_storage.dart';
 import 'package:aves/widgets/common/action_mixins/feedback.dart';
@@ -267,6 +268,16 @@ class EntryActionDelegate with FeedbackMixin, PermissionAwareMixin, SizeAwareMix
             );
             return;
           }
+        }
+        // un video se edita dentro de la app, no con una app de fuera
+        if (targetEntry.isVideo) {
+          Navigator.maybeOf(context)?.push(
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: '/editor-video'),
+              builder: (_) => EditorVideoPage(entry: targetEntry),
+            ),
+          );
+          return;
         }
         appService.edit(targetEntry.uri, targetEntry.mimeType).then((fields) async {
           final error = fields['error'] as String?;
