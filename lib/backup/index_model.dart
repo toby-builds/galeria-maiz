@@ -100,7 +100,7 @@ class LocalModel extends ChangeNotifier {
     notifyListeners();
     final client = http.Client();
     try {
-      final dir = await _dir();
+      final dirPath = await _dir();
       var done = 0;
 
       Future<void> fetch(String url, File target, {int? expectedSize}) async {
@@ -125,10 +125,10 @@ class LocalModel extends ChangeNotifier {
         }
       }
 
-      await fetch(_graph.url, File('${dir.path}/${_graph.name}'), expectedSize: _graph.size);
-      await fetch(_tokenizerFile.url, File('${dir.path}/${_tokenizerFile.name}'), expectedSize: _tokenizerFile.size);
+      await fetch(_graph.url, File('$dirPath/${_graph.name}'), expectedSize: _graph.size);
+      await fetch(_tokenizerFile.url, File('$dirPath/${_tokenizerFile.name}'), expectedSize: _tokenizerFile.size);
 
-      final partsDir = Directory('${dir.path}/trozos');
+      final partsDir = Directory('$dirPath/trozos');
       await partsDir.create(recursive: true);
       final parts = <File>[];
       for (var i = 0; i < _dataParts.length; i++) {
@@ -138,7 +138,7 @@ class LocalModel extends ChangeNotifier {
       }
       status = 'Uniendo los trozos del modelo…';
       notifyListeners();
-      final dataFile = File('${dir.path}/$_dataName');
+      final dataFile = File('$dirPath/$_dataName');
       final sink = dataFile.openWrite();
       for (final part in parts) {
         await sink.addStream(part.openRead());
@@ -151,11 +151,11 @@ class LocalModel extends ChangeNotifier {
       if (digest != _dataSha) {
         throw const ModelFailure('El modelo llegó dañado (la huella no coincide). Borra y vuelve a descargar.');
       }
-      final graphDigest = await _sha256Of(File('${dir.path}/${_graph.name}'));
+      final graphDigest = await _sha256Of(File('$dirPath/${_graph.name}'));
       if (graphDigest != _graph.sha256) {
         throw const ModelFailure('El archivo del modelo llegó dañado.');
       }
-      final tokenizerDigest = await _sha256Of(File('${dir.path}/${_tokenizerFile.name}'));
+      final tokenizerDigest = await _sha256Of(File('$dirPath/${_tokenizerFile.name}'));
       if (tokenizerDigest != _tokenizerFile.sha256) {
         throw const ModelFailure('El tokenizador llegó dañado.');
       }
@@ -190,11 +190,11 @@ class LocalModel extends ChangeNotifier {
     status = 'Cargando el modelo…';
     notifyListeners();
     try {
-      final dir = await _dir();
-      final tokenizerFile = File('${dir.path}/${_tokenizerFile.name}');
+      final dirPath = await _dir();
+      final tokenizerFile = File('$dirPath/${_tokenizerFile.name}');
       final json = await tokenizerFile.readAsString();
       _tokenizer = HuggingFaceTokenizerLoader.fromJsonString(json, config: SentencePieceConfig.gemma());
-      _session = await OnnxRuntime().createSession('${dir.path}/${_graph.name}');
+      _session = await OnnxRuntime().createSession('$dirPath/${_graph.name}');
       status = 'Modelo listo.';
     } catch (e) {
       error = 'No se pudo cargar el modelo.';
