@@ -165,6 +165,10 @@ class IndexEngine extends ChangeNotifier {
   String? lastMessage;
   int doneToday = 0;
   int failedToday = 0;
+
+  /// Avance de la tanda que se está preparando ahora mismo.
+  int progresoHechas = 0;
+  int progresoTotal = 0;
   String _counterDate = '';
 
   bool get isLoaded => _loaded;
@@ -305,6 +309,8 @@ class IndexEngine extends ChangeNotifier {
       final todo = pending.take(cupo).toList();
       for (var start = 0; start < todo.length; start += batchSize) {
         final lote = todo.skip(start).take(batchSize).toList();
+        progresoTotal = todo.length;
+        progresoHechas = start;
         lastMessage = 'Indexando ${start + 1} a ${math.min(start + lote.length, todo.length)} de ${todo.length}…';
         notifyListeners();
         final items = <Map<String, Object?>>[];
@@ -345,6 +351,7 @@ class IndexEngine extends ChangeNotifier {
           added++;
           doneToday++;
         }
+        progresoHechas = math.min(start + lote.length, todo.length);
         final rechazadas = (res['rechazadas'] as List?) ?? const [];
         failedToday += rechazadas.length;
         await _saveVectors();

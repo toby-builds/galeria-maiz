@@ -297,6 +297,11 @@
             tools:node="merge" />
 
         <service
+            android:name=".channel.calls.IndexService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync|mediaProcessing" />
+
+        <service
             android:name=".MediaPlaybackService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback">

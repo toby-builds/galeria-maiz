@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:aves/backup/index_engine.dart';
 import 'package:aves/backup/index_model.dart';
+import 'package:aves/backup/index_notification.dart';
 import 'package:aves/model/entry/entry.dart';
 import 'package:aves/model/source/collection_source.dart';
 import 'package:aves/services/common/services.dart';
@@ -98,7 +99,20 @@ class IndexRunner extends ChangeNotifier {
       _motivo = 'preparando fotos';
       notifyListeners();
 
-      await engine.indexNow(candidatos);
+      void progreso() {
+        final total = engine.progresoTotal;
+        final hechas = engine.progresoHechas;
+        if (total > 0) AvisoIndexado.actualizar('Indexando $hechas de $total', hechas, total);
+      }
+
+      await AvisoIndexado.empezar('Indexando fotos…');
+      engine.addListener(progreso);
+      try {
+        await engine.indexNow(candidatos);
+      } finally {
+        engine.removeListener(progreso);
+        await AvisoIndexado.terminar();
+      }
 
       final quedan = _candidatos(source, engine).length;
       _pendientes = quedan;
