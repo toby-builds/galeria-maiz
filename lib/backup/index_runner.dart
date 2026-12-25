@@ -1,0 +1,156 @@
+import 'dart:async';
+
+import 'package:aves/backup/index_engine.dart';
+import 'package:aves/backup/index_model.dart';
+import 'package:aves/model/entry/entry.dart';
+import 'package:aves/model/source/collection_source.dart';
+import 'package:aves/services/common/services.dart';
+import 'package:flutter/foundation.dart';
+
+/// Prepara las fotos para el buscador sola, por tandas, sin que haya que
+/// empujar un botón. Reanuda donde quedó y dice siempre en qué está.
+class IndexRunner extends ChangeNotifier {
+  static final instance = IndexRunner._();
+
+  IndexRunner._();
+
+  CollectionSource? _source;
+  Timer? _reloj;
+  bool _corriendo = false;
+  bool _activo = false;
+  bool _todoListo = false;
+  int _pendientes = 0;
+  String _motivo = 'todavía no se ha empezado';
+
+  bool get activo => _activo;
+  bool get todoListo => _todoListo;
+  int get pendientes => _pendientes;
+
+  /// Lo que se enseña en pantalla, en palabras normales.
+  String get estadoTexto {
+    final total = IndexEngine.instance.total;
+    if (_activo) {
+      return 'Preparando fotos ahora mismo. Van $total listas y $_pendientes esperando.';
+    }
+    if (_todoListo) {
+      return total == 0
+          ? 'No hay fotos que preparar.'
+          : 'Todo preparado: $total fotos listas para buscar.';
+    }
+    return 'En pausa: $_motivo.';
+  }
+
+  /// Se llama una vez, cuando la app ya conoce la galería.
+  void attach(CollectionSource source) {
+    _source = source;
+    _reloj?.cancel();
+    _reloj = Timer.periodic(const Duration(minutes: 2), (_) => revisar());
+    revisar();
+  }
+
+  void parar() {
+    _reloj?.cancel();
+    _reloj = null;
+  }
+
+  /// Mira si puede seguir y, si puede, sigue donde quedó.
+  Future<void> revisar() async {
+    if (_corriendo) return;
+    final source = _source;
+    if (source == null) return;
+
+    final engine = IndexEngine.instance;
+    final modelo = LocalModel.instance;
+    try {
+      await engine.load();
+      await modelo.refreshState();
+
+      if (!engine.config.isConfigured) {
+        _pausa('falta conectar el servidor');
+        return;
+      }
+      if (!modelo.isInstalled) {
+        _pausa('falta preparar el buscador');
+        return;
+      }
+
+      final candidatos = _candidatos(source, engine);
+      _pendientes = candidatos.length;
+      if (candidatos.isEmpty) {
+        _listo();
+        return;
+      }
+
+      final cupo = engine.config.dailyLimit - engine.doneToday;
+      if (cupo <= 0) {
+        _pausa('cupo de hoy alcanzado (${engine.config.dailyLimit} fotos). Sigue mañana');
+        return;
+      }
+
+      if (!await availability.isConnected) {
+        _pausa('sin conexión');
+        return;
+      }
+
+      _corriendo = true;
+      _activo = true;
+      _todoListo = false;
+      _motivo = 'preparando fotos';
+      notifyListeners();
+
+      await engine.indexNow(candidatos);
+
+      final quedan = _candidatos(source, engine).length;
+      _pendientes = quedan;
+      if (quedan == 0) {
+        _listo();
+      } else if (engine.doneToday >= engine.config.dailyLimit) {
+        _pausa('cupo de hoy alcanzado (${engine.config.dailyLimit} fotos). Sigue mañana');
+      } else {
+        _pausa(engine.lastMessage ?? 'se detuvo antes de terminar');
+      }
+    } on IndexFailure catch (e) {
+      _pausa(e.message);
+    } catch (e) {
+      debugPrint('indexado automático: $e');
+      _pausa('hubo un problema');
+    } finally {
+      _corriendo = false;
+    }
+  }
+
+  List<IndexCandidate> _candidatos(CollectionSource source, IndexEngine engine) {
+    final yaEstan = engine.photos.map((p) => p.id).toSet();
+    final salida = <IndexCandidate>[];
+    for (final entry in source.allEntries) {
+      final path = entry.path;
+      if (path == null || !entry.isImage) continue;
+      final id = IndexEngine.idFor(path, entry.dateModifiedMillis ?? 0, entry.sizeBytes ?? 0);
+      if (yaEstan.contains(id)) continue;
+      salida.add(
+        IndexCandidate(
+          id: id,
+          path: path,
+          name: path.split('/').last,
+          album: entry.directory ?? '',
+          takenAtMillis: entry.dateModifiedMillis ?? 0,
+        ),
+      );
+    }
+    return salida;
+  }
+
+  void _pausa(String motivo) {
+    _activo = false;
+    _todoListo = false;
+    _motivo = motivo;
+    notifyListeners();
+  }
+
+  void _listo() {
+    _activo = false;
+    _todoListo = true;
+    _pendientes = 0;
+    notifyListeners();
+  }
+}

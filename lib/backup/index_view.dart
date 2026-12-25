@@ -1,4 +1,5 @@
 import 'package:aves/backup/index_engine.dart';
+import 'package:aves/backup/index_runner.dart';
 import 'package:aves/backup/index_model.dart';
 import 'package:aves/model/entry/extensions/props.dart';
 import 'package:aves/model/source/collection_source.dart';
@@ -242,29 +243,45 @@ class _IndexViewState extends State<IndexView> {
           },
         ),
         _sectionHeader(context, 'Preparar las fotos'),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: Text(
-            'Para encontrar una foto por lo que sale en ella, primero hay que prepararla. '
-            'Se hace de a poco y con wifi, hasta ${config.dailyLimit} fotos por día. '
-            'Ahora hay ${engine.total} fotos preparadas y hoy van ${engine.doneToday}.',
-            key: const Key('index-diagnostics'),
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
+        ListenableBuilder(
+          listenable: IndexRunner.instance,
+          builder: (context, _) {
+            final runner = IndexRunner.instance;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ListTile(
+                  key: const Key('index-diagnostics'),
+                  title: Text(runner.estadoTexto),
+                  subtitle: Text(
+                    'Se preparan solas, por tandas, con conexión y sin que haya que tocar nada. '
+                    'Hoy van ${engine.doneToday} de ${config.dailyLimit}.',
+                  ),
+                  leading: Icon(
+                    runner.activo ? AIcons.refresh : AIcons.pause,
+                    color: runner.activo ? Theme.of(context).colorScheme.primary : null,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: OutlinedButton(
+                    key: const Key('index-run'),
+                    onPressed: _busy ? null : () async {
+                      await IndexRunner.instance.revisar();
+                      if (mounted) setState(() {});
+                    },
+                    child: const Text('Revisar ahora'),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
         if (_result != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Text(_result!, key: const Key('index-result')),
           ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: OutlinedButton(
-            key: const Key('index-run'),
-            onPressed: _busy || engine.running ? null : _indexNow,
-            child: Text(engine.running ? 'Preparando…' : 'Preparar fotos nuevas'),
-          ),
-        ),
       ],
     );
   }
