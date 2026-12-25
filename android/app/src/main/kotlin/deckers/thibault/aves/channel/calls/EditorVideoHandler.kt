@@ -6,8 +6,11 @@ import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.audio.SonicAudioProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.Presentation
+import androidx.media3.effect.SpeedChangeEffect
 import androidx.media3.effect.ScaleAndRotateTransformation
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
@@ -58,6 +61,7 @@ class EditorVideoHandler(private val context: Context) : MethodChannel.MethodCal
         val inicioMs = (call.argument<Number>("inicioMs") ?: 0).toLong()
         val finMs = (call.argument<Number>("finMs") ?: 0).toLong()
         val giro = (call.argument<Number>("giro") ?: 0).toInt()
+        val velocidad = (call.argument<Number>("velocidad") ?: 1.0).toDouble().coerceIn(0.25, 4.0)
         val altoMaximo = (call.argument<Number>("altoMaximo") ?: 0).toInt()
 
         val salida = File(entrada.parentFile, nombreLibre(entrada))
@@ -84,10 +88,19 @@ class EditorVideoHandler(private val context: Context) : MethodChannel.MethodCal
             efectosVideo.add(Presentation.createForHeight(altoMaximo))
         }
 
-        // la velocidad todavia no la da este motor con esta version: se deja
-        // fuera para que el resto (recorte, giro y tamano) funcione seguro
+        // La velocidad se hace con dos efectos a la vez, como documenta Media3
+        // 1.8.0: SonicAudioProcessor para el sonido (sin cambiar el tono) y
+        // SpeedChangeEffect para la imagen (reescala las marcas de tiempo).
+        val procesadoresAudio = ArrayList<AudioProcessor>()
+        if (velocidad != 1.0) {
+            val sonic = SonicAudioProcessor()
+            sonic.setSpeed(velocidad.toFloat())
+            procesadoresAudio.add(sonic)
+            efectosVideo.add(SpeedChangeEffect(velocidad.toFloat()))
+        }
+
         val editado = EditedMediaItem.Builder(elemento)
-            .setEffects(Effects(emptyList(), efectosVideo))
+            .setEffects(Effects(procesadoresAudio, efectosVideo))
             .build()
 
         val transformer = Transformer.Builder(context)

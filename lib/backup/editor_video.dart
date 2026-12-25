@@ -30,6 +30,9 @@ class _EditorVideoPageState extends State<EditorVideoPage> {
   double _fin = 1;
   int _giro = 0;
   bool _guardando = false;
+
+  /// Velocidad de la copia: 0.5x, 1x, 1.5x o 2x.
+  double _velocidad = 1;
   String? _aviso;
 
   String get _ruta => widget.entry.path ?? '';
@@ -93,6 +96,7 @@ class _EditorVideoPageState extends State<EditorVideoPage> {
         'inicioMs': _inicioMs,
         'finMs': _finMs,
         'giro': _giro,
+        'velocidad': _velocidad,
       });
       final nombre = salida?['nombre'] as String? ?? 'el video';
       if (!mounted) return;
@@ -174,6 +178,16 @@ class _EditorVideoPageState extends State<EditorVideoPage> {
                 onPressed: () => setState(() => _giro = (_giro + 90) % 360),
                 icon: const Icon(AIcons.rotateRight),
                 label: Text('Girar: $_giro°'),
+              ),
+              const SizedBox(width: 12),
+              OutlinedButton.icon(
+                key: const Key('video-velocidad'),
+                onPressed: () => setState(() {
+                  const pasos = <double>[1, 1.5, 2, 0.5];
+                  _velocidad = pasos[(pasos.indexOf(_velocidad) + 1) % pasos.length];
+                }),
+                icon: const Icon(AIcons.setSpeed),
+                label: Text('Velocidad: ${_velocidad}x'),
               ),
             ],
           ),
