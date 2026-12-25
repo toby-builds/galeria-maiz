@@ -36,6 +36,16 @@ for album in Pictures/Prueba DCIM/Camera Pictures/Screenshot Download; do
     adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/$album/foto$i.jpg" > /dev/null || true
   done
 done
+echo "== Video de muestra (para el editor) =="
+if command -v ffmpeg > /dev/null 2>&1; then
+  ffmpeg -y -f lavfi -i testsrc=size=640x360:rate=24:duration=6 -f lavfi -i sine=frequency=440:duration=6 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest muestra/video.mp4 > /dev/null 2>&1 || true
+  if [ -f muestra/video.mp4 ]; then
+    adb push muestra/video.mp4 /sdcard/DCIM/Camera/muestra-video.mp4 > /dev/null
+    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/DCIM/Camera/muestra-video.mp4" > /dev/null 2>&1 || true
+    echo "video de muestra puesto"
+  fi
+fi
+
 echo "== Red: se puede llegar al servidor desde aqui? =="
 SERV="${WORKER_URL:-https://galeria-indice.avisos-prueba-zs2gdg.workers.dev}"
 {

@@ -1,0 +1,74 @@
+appId: com.maiz.galeria
+name: Editor de video nuevo
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd:
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "I agree to the terms and conditions"
+    commands:
+      - tapOn: "I agree to the terms and conditions"
+      - tapOn: "CONTINUE"
+      - waitForAnimationToEnd
+- takeScreenshot: 70-inicio
+# abrir el menu lateral y entrar a Videos
+- tapOn:
+    point: "8%,6%"
+- waitForAnimationToEnd
+- tapOn: "Vídeos"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 71-videos
+- tapOn:
+    point: "20%,22%"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 72-video-abierto
+# menu de la foto (abajo a la derecha) y Editar
+- tapOn:
+    point: "70%,87%"
+- waitForAnimationToEnd
+- takeScreenshot: 73-menu
+- tapOn: "Editar"
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: 74-editor-video
+# duracion
+- tapOn:
+    id: "video-duracion"
+- waitForAnimationToEnd
+- takeScreenshot: 75-duracion
+- tapOn: "Listo"
+- waitForAnimationToEnd
+# encuadre
+- tapOn:
+    id: "video-encuadre"
+- waitForAnimationToEnd
+- takeScreenshot: 76-encuadre
+- tapOn: "Listo"
+- waitForAnimationToEnd
+# musica
+- tapOn:
+    id: "video-musica"
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: 77-musica
+- tapOn: "Cancelar"
+- waitForAnimationToEnd
+# calidad
+- tapOn:
+    id: "video-calidad"
+- waitForAnimationToEnd
+- takeScreenshot: 78-calidad
+- tapOn: "Listo"
+- waitForAnimationToEnd
+# velocidad y girar
+- tapOn:
+    id: "video-velocidad"
+- waitForAnimationToEnd
+- tapOn:
+    id: "video-girar"
+- waitForAnimationToEnd
+- takeScreenshot: 79-editor-completo
