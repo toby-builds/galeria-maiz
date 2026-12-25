@@ -197,8 +197,9 @@ class _PersonasViewState extends State<PersonasView> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: Text(
             _personas.mensaje.isEmpty
-                ? 'Las caras se agrupan solas dentro del teléfono, sin internet.'
-                : _personas.mensaje,
+                ? 'Las caras se agrupan solas dentro del teléfono, sin internet. '
+                    'Toca una persona para ver sus fotos y el lápiz para ponerle el nombre.'
+                : '${_personas.mensaje} Toca una para ver sus fotos; el lápiz le pone el nombre.',
             key: const Key('personas-estado'),
           ),
         ),
@@ -215,8 +216,20 @@ class _PersonasViewState extends State<PersonasView> {
           ListTile(
             key: Key('persona-${persona.id}'),
             leading: _retrato(persona, 48),
-            title: Text(persona.etiqueta),
-            subtitle: Text('${_personas.fotosDeUna(persona)} fotos'),
+            title: Row(
+              children: [
+                Expanded(
+                  child: Text(persona.etiqueta, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+                IconButton(
+                  key: Key('persona-nombre-${persona.id}'),
+                  tooltip: 'Poner el nombre',
+                  icon: const Icon(AIcons.edit, size: 20),
+                  onPressed: () => _ponerNombre(persona),
+                ),
+              ],
+            ),
+            subtitle: Text('${_personas.fotosDeUna(persona)} fotos · toca para verlas'),
             onTap: () => _abrirFotos(persona),
             trailing: PopupMenuButton<String>(
               key: Key('persona-menu-${persona.id}'),

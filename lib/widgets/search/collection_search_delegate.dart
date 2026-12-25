@@ -382,9 +382,8 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
         if (engine.total == 0) {
           aviso = 'Todavía no hay fotos preparadas. Ve a Copia de seguridad, Inteligencia, y toca "Preparar fotos nuevas".';
         } else {
-          final encontradas = await engine.search(limpio);
-          rutas = encontradas.map((p) => p.path).toSet();
-          // si escribe el nombre de una persona, salen sus fotos directamente
+          // 1) por nombre de persona, primero y aparte: aunque el buscador por
+          //    contenido falle (sin modelo, sin red), el nombre tiene que salir
           try {
             if (!_personas.cargado) await _personas.agrupar(engine.photos);
             final persona = _personas.porNombre(limpio);
@@ -392,7 +391,17 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
           } catch (e) {
             debugPrint('buscar por nombre: $e');
           }
-          if (rutas.isEmpty) {
+          // 2) por lo que sale en la foto
+          try {
+            final encontradas = await engine.search(limpio);
+            rutas = {...rutas, ...encontradas.map((p) => p.path)};
+          } on IndexFailure catch (e) {
+            if (rutas.isEmpty) aviso = e.message;
+          } catch (e) {
+            debugPrint('buscar por contenido: $e');
+            if (rutas.isEmpty) aviso = 'No se pudo buscar por lo que sale en la foto.';
+          }
+          if (rutas.isEmpty && aviso.isEmpty) {
             aviso = engine.sinParecido
                 ? 'No hay fotos que se parezcan a «$limpio».'
                 : 'No encontré fotos con «$limpio».';

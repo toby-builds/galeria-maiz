@@ -83,7 +83,13 @@ class const ViewerButtons({
           return Selector<Settings, bool>(
             selector: (context, s) => s.isRotationLocked,
             builder: (context, _, child) {
-              final quickActions = (trashed ? EntryActions.trashed : settings.viewerQuickActions).where(isVisible).where(actionDelegate.canApply).take(max(0, availableCount - 1)).toList();
+              // la etiqueta va SIEMPRE en la barra, aunque el tenga sus botones
+              // guardados de antes: para etiquetar no deberia salir de la foto
+              final guardados = trashed ? EntryActions.trashed : settings.viewerQuickActions;
+              final conEtiqueta = guardados.contains(EntryAction.editTags)
+                  ? guardados
+                  : (<EntryAction>[EntryAction.editTags, ...guardados]);
+              final quickActions = conEtiqueta.where(isVisible).where(actionDelegate.canApply).take(max(0, availableCount - 1)).toList();
               List<EntryAction> getMenuActions(List<EntryAction> categoryActions) {
                 return categoryActions.where((action) => !quickActions.contains(action)).where(isVisible).toList();
               }

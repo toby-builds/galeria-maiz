@@ -21,7 +21,7 @@ name: Abrir una foto, ver la barra y el editor
     timeout: 8000
 - takeScreenshot: 51-foto-abierta
 - tapOn:
-    point: "93%,7%"
+    point: "70%,87%"
 - waitForAnimationToEnd
 - takeScreenshot: 52-menu
 - tapOn: "Editar"
