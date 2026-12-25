@@ -36,6 +36,12 @@ class LocalModel extends ChangeNotifier {
     sha256: '4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4',
     size: 32170510,
   );
+  static const _face = _ModelFile(
+    name: 'face_recognition_sface_2021dec_int8.onnx',
+    url: '$_baseUrl/assets/face_recognition_sface_2021dec_int8.onnx',
+    sha256: '2b0e941e6f16cc048c20aee0c8e31f569118f65d702914540f7bfdc14048d78a',
+    size: 9896933,
+  );
   static const _dataParts = [
     '$_baseUrl/model-parts/model_q4.onnx_data.part000',
     '$_baseUrl/model-parts/model_q4.onnx_data.part001',
@@ -43,7 +49,7 @@ class LocalModel extends ChangeNotifier {
   static const _dataSha = 'c3975f2d1ab7a1878ae31a7d7a9b7804a827aff3800b60dfceafce21cac3df49';
   static const _dataSize = 174028800;
   static const _dataName = 'model_q4.onnx_data';
-  static const totalBytes = 490742 + 32170510 + 174028800;
+  static const totalBytes = 490742 + 32170510 + 174028800 + 9896933;
 
   static final LocalModel instance = LocalModel._();
 
@@ -64,6 +70,8 @@ class LocalModel extends ChangeNotifier {
 
   bool _installed = false;
 
+  Future<String> dirPath() => _dir();
+
   Future<String> _dir() async {
     if (_dirPath.isNotEmpty) return _dirPath;
     final root = await storageService.getExternalCacheDirectory();
@@ -80,7 +88,8 @@ class LocalModel extends ChangeNotifier {
       final graph = File('${dir.path}/${_graph.name}');
       final data = File('${dir.path}/$_dataName');
       final tokenizer = File('${dir.path}/${_tokenizerFile.name}');
-      _installed = await graph.exists() && await data.exists() && await tokenizer.exists();
+      final face = File('${dir.path}/${_face.name}');
+      _installed = await graph.exists() && await data.exists() && await tokenizer.exists() && await face.exists();
       if (_installed) status = 'Modelo descargado (${_mb(totalBytes)}).';
     } catch (e) {
       _installed = false;
@@ -127,6 +136,11 @@ class LocalModel extends ChangeNotifier {
 
       await fetch(_graph.url, File('$dirPath/${_graph.name}'), expectedSize: _graph.size);
       await fetch(_tokenizerFile.url, File('$dirPath/${_tokenizerFile.name}'), expectedSize: _tokenizerFile.size);
+      await fetch(_face.url, File('$dirPath/${_face.name}'), expectedSize: _face.size);
+      final faceDigest = await _sha256Of(File('$dirPath/${_face.name}'));
+      if (faceDigest != _face.sha256) {
+        throw const ModelFailure('El modelo de caras llegó dañado.');
+      }
 
       final partsDir = Directory('$dirPath/trozos');
       await partsDir.create(recursive: true);

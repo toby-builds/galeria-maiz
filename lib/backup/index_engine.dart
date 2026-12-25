@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:aves/backup/index_model.dart';
+import 'package:aves/backup/vision.dart';
 import 'package:aves/services/common/services.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -58,6 +59,15 @@ class IndexedPhoto {
   final int takenAtMillis;
   final Float32List vector;
 
+  /// Firmas de las caras que salen en la foto (128 numeros cada una).
+  final List<Float32List> caras;
+
+  /// Texto escrito dentro de la foto (un cartel, un recibo, una matricula).
+  final String texto;
+
+  /// Contenido de los codigos QR de la foto.
+  final List<String> codigos;
+
   const IndexedPhoto({
     required this.id,
     required this.path,
@@ -65,7 +75,22 @@ class IndexedPhoto {
     required this.album,
     required this.takenAtMillis,
     required this.vector,
+    this.caras = const [],
+    this.texto = '',
+    this.codigos = const [],
   });
+
+  IndexedPhoto copyWith({List<Float32List>? caras, String? texto, List<String>? codigos}) => IndexedPhoto(
+        id: id,
+        path: path,
+        name: name,
+        album: album,
+        takenAtMillis: takenAtMillis,
+        vector: vector,
+        caras: caras ?? this.caras,
+        texto: texto ?? this.texto,
+        codigos: codigos ?? this.codigos,
+      );
 
   Map<String, Object?> toJson() => {
         'id': id,
@@ -74,6 +99,9 @@ class IndexedPhoto {
         'album': album,
         'takenAt': takenAtMillis,
         'vector': vector.toList(),
+        if (caras.isNotEmpty) 'caras': caras.map((c) => c.toList()).toList(),
+        if (texto.isNotEmpty) 'texto': texto,
+        if (codigos.isNotEmpty) 'codigos': codigos,
       };
 
   static IndexedPhoto? fromJson(Object? raw) {
@@ -87,6 +115,13 @@ class IndexedPhoto {
       album: raw['album'] as String? ?? '',
       takenAtMillis: raw['takenAt'] is int ? raw['takenAt'] as int : 0,
       vector: Float32List.fromList(v.map((e) => (e as num).toDouble()).toList()),
+      caras: (raw['caras'] as List?)
+              ?.whereType<List>()
+              .map((c) => Float32List.fromList(c.map((e) => (e as num).toDouble()).toList()))
+              .toList() ??
+          const [],
+      texto: raw['texto'] as String? ?? '',
+      codigos: (raw['codigos'] as List?)?.whereType<String>().toList() ?? const [],
     );
   }
 }
@@ -288,7 +323,7 @@ class IndexEngine extends ChangeNotifier {
           final vector = map['vector'];
           final c = id == null ? null : byId[id];
           if (c == null || vector is! List || vector.length != dimension) continue;
-          _photos[c.id] = IndexedPhoto(
+          final base = IndexedPhoto(
             id: c.id,
             path: c.path,
             name: c.name,
@@ -296,6 +331,7 @@ class IndexEngine extends ChangeNotifier {
             takenAtMillis: c.takenAtMillis,
             vector: Float32List.fromList(vector.map((e) => (e as num).toDouble()).toList()),
           );
+          _photos[c.id] = await _conVision(base);
           added++;
           doneToday++;
         }
@@ -339,7 +375,52 @@ class IndexEngine extends ChangeNotifier {
         .where((e) => e.value > 0.1)
         .toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    return puntuados.take(limit).map((e) => e.key).toList();
+    // además de por parecido, por lo que dice el papel y por lo que lleva el código
+    final aguja = _sinAcentos(limpio.toLowerCase());
+    final porTexto = _photos.values.where((p) {
+      final escrito = _sinAcentos(p.texto.toLowerCase());
+      if (escrito.isNotEmpty && escrito.contains(aguja)) return true;
+      return p.codigos.any((c) => _sinAcentos(c.toLowerCase()).contains(aguja));
+    }).toList();
+    final salida = <IndexedPhoto>[];
+    final vistos = <String>{};
+    for (final p in [...porTexto, ...puntuados.map((e) => e.key)]) {
+      if (vistos.add(p.id)) salida.add(p);
+      if (salida.length >= limit) break;
+    }
+    return salida;
+  }
+
+
+  /// Lee la foto en el teléfono: caras, texto escrito y códigos. Si algo falla,
+  /// la foto se guarda igual con sus números y se sigue.
+  Future<IndexedPhoto> _conVision(IndexedPhoto foto) async {
+    try {
+      await Vision.loadFaceModel(await LocalModel.instance.dirPath());
+      final caras = await Vision.caras(foto.path);
+      final texto = await Vision.texto(foto.path);
+      final codigos = await Vision.codigos(foto.path);
+      return foto.copyWith(
+        caras: caras.map((c) => c.firma).toList(),
+        texto: texto,
+        codigos: codigos,
+      );
+    } catch (e) {
+      debugPrint('vision: ${foto.name}: $e');
+      return foto;
+    }
+  }
+
+  static String _sinAcentos(String v) {
+    const con = 'áàäâãéèëêíìïîóòöôõúùüûñç';
+    const sin = 'aaaaaeeeeiiiiooooouuuunc';
+    final buffer = StringBuffer();
+    for (final rune in v.runes) {
+      final c = String.fromCharCode(rune);
+      final i = con.indexOf(c);
+      buffer.write(i >= 0 ? sin[i] : c);
+    }
+    return buffer.toString();
   }
 
   Future<Map<String, Object?>> _post(String path, Map<String, Object?> body) async {

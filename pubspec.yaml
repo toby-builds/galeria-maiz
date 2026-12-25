@@ -75,6 +75,7 @@ dependencies:
   connectivity_plus:
   dart_sentencepiece_tokenizer: ^1.4.1
   flutter_onnxruntime: ^1.10.0
+  image: ^4.3.0
   crypto:
   country_code:
   csv:

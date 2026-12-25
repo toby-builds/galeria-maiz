@@ -247,6 +247,11 @@ dependencies {
     // SLF4J implementation for `mp4parser`
     implementation(libs.slf4j)
 
+    // vision en el telefono: caras, texto y QR (modelos incluidos, sin internet)
+    implementation("com.google.mlkit:face-detection:16.1.7")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
+
     // forked, built by JitPack:
     // - https://jitpack.io/p/deckerst/Android-TiffBitmapFactory
     // - https://jitpack.io/p/deckerst/androidsvg
