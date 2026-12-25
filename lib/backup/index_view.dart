@@ -276,7 +276,7 @@ class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
                             : 'Falta preparar el buscador',
                   ),
                   subtitle: Text(
-                    modelo.status ?? 'Se copia una vez desde dentro de la app, sin internet. Ocupa 343 MB (buscador y traductor).',
+                    modelo.status ?? 'Se copia una vez desde dentro de la app, sin internet. Ocupa ${LocalModel.totalMb} MB (buscador y traductor).',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),

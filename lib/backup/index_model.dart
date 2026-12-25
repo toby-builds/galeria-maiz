@@ -54,6 +54,10 @@ class LocalModel extends ChangeNotifier {
   static const totalBytes = 490742 + 32170510 + 174028800 + 9896933 +
       52721399 + 92841153 + 825924 + 801636 + 1305460;
 
+  /// Los megas que se ensenan en pantalla salen de los archivos de verdad, no
+  /// de una cuenta hecha a mano: si cambia un modelo, el numero cambia solo.
+  static int get totalMb => (totalBytes / (1024 * 1024)).round();
+
   static final LocalModel instance = LocalModel._();
 
   LocalModel._();

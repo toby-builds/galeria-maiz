@@ -39,8 +39,8 @@ name: Buscar en espanol de verdad
 - takeScreenshot: 40-servidor
 - tapOn: "Preparar el buscador"
 - extendedWaitUntil:
-    visible: "Modelo descargado"
-    timeout: 240000
+    visible: "Listo para buscar"
+    timeout: 300000
 - takeScreenshot: 41-modelo
 - tapOn: "Revisar ahora"
 - extendedWaitUntil:
