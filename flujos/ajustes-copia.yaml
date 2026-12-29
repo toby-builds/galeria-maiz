@@ -30,5 +30,5 @@ name: Ajustes - la copia de seguridad esta en la lista y abre
 - tapOn: "(?s).*Abrir la copia de seguridad.*"
 - waitForAnimationToEnd
 - assertVisible: "(?s).*Subir al servidor.*"
-- assertVisible: "(?s).*Carpetas con copia de seguridad.*"
+- assertVisible: "(?s).*Carpetas que se suben.*"
 - takeScreenshot: 03-copia-abierta
