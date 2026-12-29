@@ -25,7 +25,7 @@ name: Editor del menu - la copia de seguridad vuelve a estar en Paginas
 - assertVisible: "(?s).*Navigation menu.*"
 - tapOn: "(?s).*Navigation menu.*"
 - waitForAnimationToEnd
-- tapOn: "Pages|Páginas"
+- tapOn: "(?s).*Pages.*"
 - waitForAnimationToEnd
 - assertVisible: "(?s).*Copia de seguridad.*"
 - takeScreenshot: 10-menu-paginas-con-copia
