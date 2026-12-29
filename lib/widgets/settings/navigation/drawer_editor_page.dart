@@ -1,3 +1,4 @@
+import 'package:aves/backup/backup_page.dart';
 import 'package:aves/model/filters/container/album_group.dart';
 import 'package:aves/model/filters/filters.dart';
 import 'package:aves/model/filters/mime.dart';
@@ -36,6 +37,7 @@ class NavigationDrawerEditorPage extends StatefulWidget {
     MimeFilter(MimeTypes.svg),
   ];
   static const List<String> pageOptions = [
+    BackupPage.routeName,
     AlbumListPage.routeName,
     CountryListPage.routeName,
     PlaceListPage.routeName,
