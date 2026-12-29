@@ -20,13 +20,15 @@ name: Ajustes - la copia de seguridad esta en la lista y abre
 - waitForAnimationToEnd
 - tapOn: "Settings|Ajustes"
 - waitForAnimationToEnd
-- assertVisible: "Copia de seguridad"
+# el titulo de la seccion sale en mayusculas (lo pone AvesExpansionTile)
+- assertVisible: "COPIA DE SEGURIDAD"
 - takeScreenshot: 01-ajustes-con-copia
-- tapOn: "Copia de seguridad"
+- tapOn: "COPIA DE SEGURIDAD"
 - waitForAnimationToEnd
 - assertVisible: "Abrir la copia de seguridad"
 - takeScreenshot: 02-seccion-abierta
 - tapOn: "Abrir la copia de seguridad"
 - waitForAnimationToEnd
+- assertVisible: "Subir al servidor"
 - assertVisible: "Carpetas con copia de seguridad"
 - takeScreenshot: 03-copia-abierta
