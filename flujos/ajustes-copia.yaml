@@ -20,15 +20,15 @@ name: Ajustes - la copia de seguridad esta en la lista y abre
 - waitForAnimationToEnd
 - tapOn: "Settings|Ajustes"
 - waitForAnimationToEnd
-# el titulo de la seccion sale en mayusculas (lo pone AvesExpansionTile)
-- assertVisible: "COPIA DE SEGURIDAD"
+# Flutter expone el titulo de la seccion dos veces ("Copia de seguridad\nCopia de seguridad")
+- assertVisible: "(?s).*Copia de seguridad.*"
 - takeScreenshot: 01-ajustes-con-copia
-- tapOn: "COPIA DE SEGURIDAD"
+- tapOn: "(?s).*Copia de seguridad.*"
 - waitForAnimationToEnd
-- assertVisible: "Abrir la copia de seguridad"
+- assertVisible: "(?s).*Abrir la copia de seguridad.*"
 - takeScreenshot: 02-seccion-abierta
-- tapOn: "Abrir la copia de seguridad"
+- tapOn: "(?s).*Abrir la copia de seguridad.*"
 - waitForAnimationToEnd
-- assertVisible: "Subir al servidor"
-- assertVisible: "Carpetas con copia de seguridad"
+- assertVisible: "(?s).*Subir al servidor.*"
+- assertVisible: "(?s).*Carpetas con copia de seguridad.*"
 - takeScreenshot: 03-copia-abierta
