@@ -479,6 +479,15 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
   }
 
   void _applyToParentCollectionPage(BuildContext context, Set<CollectionFilter> filters) {
+    // se quita el filtro viejo del mismo texto antes de poner el nuevo: si no,
+    // queda el chip pero la colección sigue sin filtrar
+    final textos = filters.whereType<QueryFilter>().map((f) => f.query.trim().toUpperCase()).toSet();
+    if (textos.isNotEmpty) {
+      final viejos = parentCollection!.filters.whereType<QueryFilter>().where((f) => textos.contains(f.query.trim().toUpperCase())).toList();
+      for (final viejo in viejos) {
+        parentCollection!.removeFilter(viejo);
+      }
+    }
     parentCollection!.addFilters(filters);
     if (Navigator.canPop(context)) {
       // We delay closing the current page after applying the filter selection

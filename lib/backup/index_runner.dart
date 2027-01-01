@@ -9,8 +9,14 @@ import 'package:aves/model/source/collection_source.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 
-/// Prepara las fotos para el buscador sola, por tandas, sin que haya que
-/// empujar un botón. Reanuda donde quedó y dice siempre en qué está.
+/// Prepara las fotos para el buscador sola, en dos pasadas y sin parar entre
+/// tandas:
+///   1. el vector de todas (para que la búsqueda por parecido sirva pronto),
+///      de la foto más reciente a la más vieja;
+///   2. caras, texto y códigos, en segundo plano, tanda a tanda.
+///
+/// Mientras trabaja, el aviso de la barra mantiene la app viva aunque la
+/// pantalla esté apagada.
 class IndexRunner extends ChangeNotifier {
   static final instance = IndexRunner._();
 
@@ -24,26 +30,50 @@ class IndexRunner extends ChangeNotifier {
   bool _activo = false;
   bool _todoListo = false;
   int _pendientes = 0;
+  int _totalGaleria = 0;
   String _motivo = 'empezando';
   bool _arrancado = false;
+
+  /// Fotos por minuto medidas en la última tanda que terminó.
+  double _velocidad = 0;
 
   bool get activo => _activo;
   bool get todoListo => _todoListo;
   int get pendientes => _pendientes;
+  /// Cuántas fotos tiene la galería de verdad (preparadas o no).
+  int get totalGaleria => _totalGaleria;
+  double get velocidad => _velocidad;
 
-  /// Lo que se enseña en pantalla, en palabras normales.
+  /// Lo que se enseña en pantalla, en palabras normales y con el tiempo que
+  /// falta cuando se sabe.
   String get estadoTexto {
     final total = IndexEngine.instance.total;
     if (!_arrancado) return 'Empezando…';
+    final faltan = _pendientes;
+    final cuanto = _cuantoFalta(faltan);
     if (_activo) {
-      return 'Preparando fotos ahora mismo. Van $total listas y $_pendientes esperando.';
+      final extra = cuanto.isEmpty ? '' : ' Faltan $faltan, $cuanto.';
+      return 'Preparando fotos ahora mismo. Van $total listas.$extra';
     }
     if (_todoListo) {
-      return total == 0
-          ? 'No hay fotos que preparar.'
-          : 'Todo preparado: $total fotos listas para buscar.';
+      return total == 0 ? 'No hay fotos que preparar.' : 'Todo preparado: $total fotos listas para buscar.';
     }
-    return 'En pausa: $_motivo.';
+    final extra = cuanto.isEmpty ? '' : ' Faltan $faltan, $cuanto.';
+    return 'En pausa: $_motivo.$extra';
+  }
+
+  String _cuantoFalta(int faltan) {
+    if (faltan <= 0 || _velocidad <= 0) return '';
+    final minutos = faltan / _velocidad;
+    if (minutos < 1) return 'menos de un minuto';
+    if (minutos < 60) return 'unos ${minutos.round()} minutos';
+    final horas = minutos / 60;
+    if (horas < 10) {
+      final h = horas.floor();
+      final m = ((horas - h) * 60).round();
+      return m == 0 ? 'unas $h horas' : 'unas $h horas y $m minutos';
+    }
+    return 'unas ${horas.round()} horas';
   }
 
   /// Se llama una vez, cuando la app ya conoce la galería.
@@ -67,6 +97,7 @@ class IndexRunner extends ChangeNotifier {
   /// El botón cuando está parada: sigue donde quedó.
   Future<void> reanudar() async {
     _pausaUsuario = false;
+    IndexEngine.instance.detener = false;
     await revisar();
   }
 
@@ -77,7 +108,8 @@ class IndexRunner extends ChangeNotifier {
     _vigiaRed = null;
   }
 
-  /// Mira si puede seguir y, si puede, sigue donde quedó.
+  /// Trabaja sin parar mientras queden fotos: primero todos los vectores, y
+  /// después caras y texto.
   Future<void> revisar() async {
     if (_corriendo) return;
     final source = _source;
@@ -101,21 +133,8 @@ class IndexRunner extends ChangeNotifier {
         _pausa('falta preparar el buscador');
         return;
       }
-
       if (source.allEntries.isEmpty) {
         _pausa('esperando a que la galería termine de cargar');
-        return;
-      }
-      final candidatos = _candidatos(source, engine);
-      _pendientes = candidatos.length;
-      if (candidatos.isEmpty) {
-        _listo();
-        return;
-      }
-
-      final cupo = engine.config.dailyLimit - engine.doneToday;
-      if (cupo <= 0) {
-        _pausa('cupo de hoy alcanzado (${engine.config.dailyLimit} fotos). Sigue mañana');
         return;
       }
 
@@ -140,29 +159,43 @@ class IndexRunner extends ChangeNotifier {
       _motivo = 'preparando fotos';
       notifyListeners();
 
-      void progreso() {
-        final total = engine.progresoTotal;
-        final hechas = engine.progresoHechas;
-        if (total > 0) AvisoIndexado.actualizar('Indexando $hechas de $total', hechas, total);
-      }
-
-      await AvisoIndexado.empezar('Indexando fotos…');
-      engine.addListener(progreso);
+      await AvisoIndexado.empezar('Preparando fotos…');
       try {
-        await engine.indexNow(candidatos);
-      } finally {
-        engine.removeListener(progreso);
-        await AvisoIndexado.terminar();
-      }
+        while (true) {
+          if (_pausaUsuario || engine.detener) {
+            _pausa('lo paraste tú. Toca "Revisar ahora" para seguir');
+            break;
+          }
 
-      final quedan = _candidatos(source, engine).length;
-      _pendientes = quedan;
-      if (quedan == 0) {
-        _listo();
-      } else if (engine.doneToday >= engine.config.dailyLimit) {
-        _pausa('cupo de hoy alcanzado (${engine.config.dailyLimit} fotos). Sigue mañana');
-      } else {
-        _pausa(engine.lastMessage ?? 'se detuvo antes de terminar');
+          final cupo = engine.config.dailyLimit - engine.doneToday;
+          final candidatos = _candidatos(source, engine);
+          _pendientes = candidatos.length;
+          _totalGaleria = candidatos.length + engine.total;
+          notifyListeners();
+
+          if (candidatos.isNotEmpty) {
+            if (cupo <= 0) {
+              _pausa('cupo de hoy alcanzado (${engine.config.dailyLimit} fotos). Sigue mañana');
+              break;
+            }
+            final antes = engine.total;
+            final desde = DateTime.now();
+            await engine.indexNow(candidatos);
+            final hechas = engine.total - antes;
+            _medir(hechas, desde);
+            if (hechas == 0) {
+              // si una tanda no deja ninguna foto lista, no se insiste en bucle
+              _pausa(engine.lastMessage ?? 'no se pudo preparar ninguna foto nueva');
+              break;
+            }
+            continue;
+          }
+
+          _listo();
+          break;
+        }
+      } finally {
+        await AvisoIndexado.terminar();
       }
     } on IndexFailure catch (e) {
       _pausa(e.message);
@@ -174,6 +207,15 @@ class IndexRunner extends ChangeNotifier {
     }
   }
 
+  void _medir(int hechas, DateTime desde) {
+    final minutos = DateTime.now().difference(desde).inMilliseconds / 60000;
+    if (hechas > 0 && minutos > 0.05) {
+      _velocidad = hechas / minutos;
+    }
+    notifyListeners();
+  }
+
+  /// Las fotos que faltan por preparar.
   List<IndexCandidate> _candidatos(CollectionSource source, IndexEngine engine) {
     final yaEstan = engine.photos.map((p) => p.id).toSet();
     final salida = <IndexCandidate>[];

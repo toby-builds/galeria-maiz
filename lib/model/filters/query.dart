@@ -26,7 +26,10 @@ class QueryFilter extends CollectionFilter {
   late final EntryPredicate _test;
 
   @override
-  List<Object?> get props => [query, calendar, live, reversed];
+  // La lista de fotos encontradas forma parte de la identidad: si no, un
+  // filtro viejo con el mismo texto (y sin fotos) se toma por igual al nuevo y
+  // la colección no se filtra, solo aparece el chip.
+  List<Object?> get props => [query, calendar, live, reversed, (contentPaths.toList()..sort()).join('|')];
 
   static final _fieldPattern = RegExp(r'(.+)([=<>])(.+)');
   static final _fileSizePattern = RegExp(r'(\d+)([KMG])?');

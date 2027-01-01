@@ -392,6 +392,7 @@ class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
                   title: Text(runner.estadoTexto),
                   subtitle: Text(
                     'Se preparan solas, por tandas, con conexión y sin que haya que tocar nada. '
+                    '${runner.totalGaleria > 0 ? 'Van ${engine.total} de ${runner.totalGaleria} fotos de la galería. ' : ''}'
                     'Hoy van ${engine.doneToday} de ${config.dailyLimit}.',
                   ),
                   leading: Icon(
