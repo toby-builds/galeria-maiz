@@ -381,18 +381,21 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
         if (engine.total == 0) {
           aviso = 'Todavía no hay fotos preparadas. Ve a Copia de seguridad, Inteligencia, y toca "Preparar fotos nuevas".';
         } else {
-          // 1) por nombre de persona, primero y aparte: aunque el buscador por
-          //    contenido falle (sin modelo, sin red), el nombre tiene que salir
+          // El nombre de la persona que sale en la foto entra en el mismo
+          // ranking que las demás señales, no aparte.
+          var dePersonas = const <String>{};
           try {
             if (!_personas.cargado) await _personas.agrupar(engine.photos);
             final persona = _personas.porNombre(limpio);
-            if (persona != null) rutas = {...rutas, ..._personas.fotosDe(persona)};
+            if (persona != null) dePersonas = _personas.fotosDe(persona);
           } catch (e) {
             debugPrint('buscar por nombre: $e');
           }
-          // 2) por lo que sale en la foto
+          // Una sola búsqueda: lo que dice la foto, los códigos, las caras y el
+          // parecido de la imagen, todo junto y ordenado. Ya no hay corte que
+          // devuelva "no hay nada" cuando el parecido es bajo.
           try {
-            final encontradas = await engine.search(limpio);
+            final encontradas = await engine.search(limpio, carasPorNombre: dePersonas);
             rutas = {...rutas, ...encontradas.map((p) => p.path)};
           } on IndexFailure catch (e) {
             if (rutas.isEmpty) aviso = e.message;
@@ -400,10 +403,13 @@ class CollectionSearchDelegate extends AvesSearchDelegate with FeedbackMixin, Va
             debugPrint('buscar por contenido: $e');
             if (rutas.isEmpty) aviso = 'No se pudo buscar por lo que sale en la foto.';
           }
+          rutas = {...rutas, ...dePersonas};
           if (rutas.isEmpty && aviso.isEmpty) {
-            aviso = engine.sinParecido
-                ? 'No hay fotos que se parezcan a «$limpio».'
-                : 'No encontré fotos con «$limpio».';
+            // que no es lo mismo que el índice esté vacío que no haber
+            // encontrado nada: decírselo claro
+            aviso = engine.total == 0
+                ? 'No hay índice: todavía no hay fotos preparadas. Ve a Copia de seguridad, Inteligencia, y prepáralas.'
+                : (engine.lastSearchNote ?? 'No encontré fotos con «$limpio».');
           }
         }
       } on IndexFailure catch (e) {

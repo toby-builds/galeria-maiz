@@ -171,7 +171,10 @@ class IndexEngine extends ChangeNotifier {
   static const _vectorsKey = 'galeria_maiz_index_vectors';
   static const _counterKey = 'galeria_maiz_index_counter';
   static const batchSize = 25; // el servidor acepta hasta 25 por tanda
-  static const thumbnailWidth = 256;
+  /// Ancho de la miniatura que va al servidor. Con 256 px se perdía el detalle
+  /// de lo pequeño (un cartel, una matrícula, un objeto en una escena grande);
+  /// 512 px entra igual de bien en el servidor y se nota en la búsqueda.
+  static const thumbnailWidth = 512;
 
   static final IndexEngine instance = IndexEngine._();
 
@@ -186,10 +189,15 @@ class IndexEngine extends ChangeNotifier {
   bool detener = false;
   String? lastMessage;
 
-  /// Se pone en true cuando la ultima busqueda no encontro nada parecido: la
-  /// pantalla lo usa para decir "no hay fotos que se parezcan" en vez de
-  /// ensenar la foto mas cercana, que seria inventar.
-  bool sinParecido = false;
+  /// Lo que pasó en la última búsqueda, cuando hay que explicarlo.
+  String? lastSearchNote;
+
+  /// Los primeros de la última búsqueda, con su puntaje, para la pantalla.
+  List<MapEntry<String, double>> lastSearchTop = const [];
+
+  /// Aviso cuando el índice no se pudo guardar en el teléfono.
+  String? saveError;
+
   int doneToday = 0;
   int failedToday = 0;
 
@@ -200,6 +208,17 @@ class IndexEngine extends ChangeNotifier {
 
   bool get isLoaded => _loaded;
   int get total => _photos.length;
+
+  /// Fotos que además tienen números de verdad guardados.
+  int get conNumeros => _photos.values.where((p) => _norma(p.vector) > 0).length;
+
+  static double _norma(Float32List v) {
+    var suma = 0.0;
+    for (final x in v) {
+      suma += x * x;
+    }
+    return suma;
+  }
   List<IndexedPhoto> get photos => _photos.values.toList();
 
   Future<void> load() async {
@@ -267,9 +286,17 @@ class IndexEngine extends ChangeNotifier {
   }
 
   Future<void> _saveVectors() async {
-    final prefs = await SharedPreferences.getInstance();
-    final list = _photos.values.map((v) => v.toJson()).toList();
-    await prefs.setString(_vectorsKey, jsonEncode(list));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final list = _photos.values.map((v) => v.toJson()).toList();
+      await prefs.setString(_vectorsKey, jsonEncode(list));
+      saveError = null;
+    } catch (e) {
+      // si el teléfono no puede guardar el índice, hay que decirlo: si no, la
+      // app diría que todo está preparado y la búsqueda no tendría con qué
+      saveError = 'No se pudo guardar el índice en el teléfono ($e).';
+      debugPrint('index: $saveError');
+    }
   }
 
   Future<void> _saveCounter() async {
@@ -404,98 +431,130 @@ class IndexEngine extends ChangeNotifier {
     return added;
   }
 
-  /// Busca por texto: la frase se traduce a números EN EL TELÉFONO con el
-  /// modelo local y se compara con los números de cada foto. Sin internet.
-  Future<List<IndexedPhoto>> search(String texto, {int limit = 30}) async {
+  /// Busca por texto con TODAS las señales a la vez: el texto escrito en la
+  /// foto, los códigos QR, el nombre de la persona que sale y el parecido de
+  /// la imagen. Se devuelve un solo ranking, de lo que más se parece a lo que
+  /// menos, y no se descarta nada por parecido bajo: si la foto está, sale.
+  ///
+  /// La frase se pasa a números en el teléfono con el modelo local y, si eso
+  /// falla, en el servidor. El texto, los códigos y las caras funcionan aunque
+  /// no haya modelo ni internet.
+  Future<List<IndexedPhoto>> search(
+    String texto, {
+    int limit = 60,
+    Set<String> carasPorNombre = const {},
+  }) async {
     await load();
     final limpio = texto.trim();
-    sinParecido = false;
     if (limpio.isEmpty || _photos.isEmpty) return const [];
-    // 1) se intenta en el teléfono; 2) si falla, lo traduce el servidor
-    Float32List? consulta;
-    String? falloTelefono;
+    final aguja = _sinAcentos(limpio.toLowerCase());
+    final palabras = aguja.split(RegExp(r'\s+')).where((w) => w.length >= 3).toList();
+
+    final vectores = await _vectoresDeLaFrase(limpio);
+    lastSearchNote = vectores.isEmpty
+        ? 'No pude convertir «$limpio» en números: el servidor no respondió y el buscador del teléfono no está preparado.'
+        : null;
+    final media = _mediaVector();
+
+    final puntajes = <IndexedPhoto, double>{};
+    for (final p in _photos.values) {
+      var puntaje = 0.0;
+
+      // 1) parecido de la imagen con la frase: se queda el mejor de los
+      // vectores de la frase (servidor, teléfono y su versión en inglés)
+      var parecido = 0.0;
+      for (final vector in vectores) {
+        final medido = _centeredCos(media, vector, p.vector);
+        if (medido > parecido) parecido = medido;
+      }
+      if (parecido > 0) puntaje += parecido * pesoImagen;
+
+      // 2) lo que dice el papel de la foto
+      final escrito = _sinAcentos(p.texto.toLowerCase());
+      if (escrito.isNotEmpty) {
+        if (escrito.contains(aguja)) {
+          puntaje += pesoTexto;
+        } else if (palabras.isNotEmpty && palabras.every(escrito.contains)) {
+          puntaje += pesoTexto * 0.6;
+        }
+      }
+
+      // 3) lo que lleva el código
+      for (final codigo in p.codigos) {
+        if (_sinAcentos(codigo.toLowerCase()).contains(aguja)) {
+          puntaje += pesoCodigo;
+          break;
+        }
+      }
+
+      // 4) la persona que sale en la foto
+      if (carasPorNombre.contains(p.path)) puntaje += pesoPersona;
+
+      if (puntaje > 0) puntajes[p] = puntaje;
+    }
+
+    final ordenados = puntajes.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    lastSearchTop = ordenados.take(5).map((e) => MapEntry(e.key.name, double.parse(e.value.toStringAsFixed(3)))).toList();
+    return ordenados.take(limit).map((e) => e.key).toList();
+  }
+
+  /// Los números de la frase, por los mismos caminos que los de las fotos:
+  /// primero el servidor (es el motor que hizo los de las fotos), después el
+  /// del teléfono, y también la frase pasada al inglés, que a veces acierta
+  /// más. Se devuelven todos y cada foto se queda con el mejor parecido.
+  Future<List<Float32List>> _vectoresDeLaFrase(String limpio) async {
+    final salida = <Float32List>[];
+    if (config.isConfigured) {
+      try {
+        salida.add(await _vectorDeTexto(limpio));
+      } catch (e) {
+        debugPrint('buscar: el servidor no pudo con la frase: $e');
+      }
+    }
     try {
       final modelo = LocalModel.instance;
       if (!modelo.isReady) {
         await modelo.refreshState();
-        if (!modelo.isInstalled) {
-          throw const ModelFailure('el buscador no está preparado en el teléfono');
+        if (modelo.isInstalled) await modelo.load();
+      }
+      if (modelo.isReady) {
+        final delTelefono = await modelo.embed(limpio);
+        salida.add(delTelefono);
+        try {
+          var enIngles = await Expansor.instance.enIngles(delTelefono);
+          if (enIngles == null && limpio.split(' ').length > 1) {
+            enIngles = await Opus.instance.enIngles(limpio);
+          }
+          if (enIngles != null) salida.add(await modelo.embed(enIngles));
+        } catch (e) {
+          debugPrint('buscar: el paso al inglés falló: $e');
         }
-        await modelo.load();
       }
-      consulta = await modelo.embed(limpio);
     } catch (e) {
-      falloTelefono = e is ModelFailure ? e.message : 'el buscador del teléfono no cargó';
-      debugPrint('buscar: teléfono falló: $e');
-    }
-    if (consulta == null) {
-      try {
-        consulta = await _vectorDeTexto(limpio);
-      } catch (e) {
-        final porRed = e is IndexFailure ? e.message : 'el servidor no respondió';
-        throw IndexFailure('No se pudo buscar. En el teléfono: $falloTelefono. Por internet: $porRed.');
-      }
-    }
-    var vectorConsulta = consulta!;
-    // si la frase se parece a una palabra inglesa de fotos, se busca en inglés:
-    // medido con 58 fotos, sube el acierto de 6,2 a 8,8 sobre 10 y no gasta nada
-    String? enIngles;
-    try {
-      enIngles = await Expansor.instance.enIngles(vectorConsulta);
-    } catch (e) {
-      debugPrint('buscar: la expansión al inglés falló: $e');
-    }
-    // si la frase es larga o no se parece a ninguna palabra conocida, la traduce
-    // el traductor de respaldo; si falla o tarda, se sigue en español
-    if (enIngles == null && limpio.split(' ').length > 1) {
-      try {
-        enIngles = await Opus.instance.enIngles(limpio);
-        if (enIngles != null) debugPrint('buscar: traducido como "$enIngles"');
-      } catch (e) {
-        debugPrint('buscar: el traductor de respaldo falló: $e');
-      }
-    }
-    if (enIngles != null && LocalModel.instance.isReady) {
-      try {
-        vectorConsulta = await LocalModel.instance.embed(enIngles);
-      } catch (e) {
-        debugPrint('buscar: no se pudo pasar la frase inglesa a números: $e');
-      }
-    }
-    // este modelo pone todo muy junto: se quita la dirección común a todas las
-    // fotos y se compara lo que queda. Es lo que separa un perro de un carro.
-    final media = _mediaVector();
-    final puntuados = _photos.values
-        .map((p) => MapEntry(p, _centeredCos(media, vectorConsulta, p.vector)))
-        .toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    // corte que se adapta: cerca de la mejor Y por encima de un piso. Con un
-    // número fijo, "comida" devolvía una sola foto y "playa" ninguna.
-    final mejor = puntuados.isEmpty ? 0.0 : puntuados.first.value;
-    puntuados.removeWhere((e) => e.value < mejor - margenBusqueda || e.value < pisoBusqueda);
-    // además de por parecido, por lo que dice el papel y por lo que lleva el código
-    final aguja = _sinAcentos(limpio.toLowerCase());
-    final porTexto = _photos.values.where((p) {
-      final escrito = _sinAcentos(p.texto.toLowerCase());
-      if (escrito.isNotEmpty && escrito.contains(aguja)) return true;
-      return p.codigos.any((c) => _sinAcentos(c.toLowerCase()).contains(aguja));
-    }).toList();
-    // si ninguna foto lo dice por escrito y la mejor no llega al minimo, no se
-    // devuelve nada: ensenar la mas cercana seria inventar lo que no hay
-    if (porTexto.isEmpty && mejor < minimoParecido) {
-      sinParecido = true;
-      debugPrint('buscar: nada se parece a "$limpio" (mejor $mejor)');
-      return const [];
-    }
-    final salida = <IndexedPhoto>[];
-    final vistos = <String>{};
-    for (final p in [...porTexto, ...puntuados.map((e) => e.key)]) {
-      if (vistos.add(p.id)) salida.add(p);
-      if (salida.length >= limit) break;
+      debugPrint('buscar: el buscador del teléfono falló: $e');
     }
     return salida;
   }
 
+  /// Para la pantalla: qué hay de verdad en el índice y qué devuelve una
+  /// frase, sin adornos. Sirve para no adivinar.
+  Future<String> probar(String texto) async {
+    await load();
+    final lineas = <String>[];
+    lineas.add('Fotos en el índice: ${_photos.length}. Con números válidos: $conNumeros.');
+    final modelo = LocalModel.instance;
+    lineas.add('Buscador del teléfono: ${modelo.isInstalled ? (modelo.isReady ? 'listo' : 'instalado, sin cargar') : 'sin preparar'}.');
+    lineas.add('Servidor: ${config.isConfigured ? config.serverUrl : 'sin configurar'}.');
+    if (saveError != null) lineas.add(saveError!);
+    if (texto.trim().isEmpty) return lineas.join('\n');
+    final encontradas = await search(texto);
+    lineas.add('«$texto» → ${encontradas.length} fotos.');
+    if (lastSearchNote != null) lineas.add(lastSearchNote!);
+    for (final e in lastSearchTop) {
+      lineas.add('· ${e.key}: ${e.value}');
+    }
+    return lineas.join('\n');
+  }
 
   /// Lee la foto en el teléfono: caras, texto escrito y códigos. Si algo falla,
   /// la foto se guarda igual con sus números y se sigue.
@@ -540,22 +599,13 @@ class IndexEngine extends ChangeNotifier {
   }
 
 
-  /// Traduce la frase a números en el servidor, cuando el teléfono no puede.
-
-  /// Parecido mínimo respecto a la mejor foto para que una foto salga.
-  /// Medido con 58 fotos: 0,15 con un piso de 0,20 devuelve 12 de 17 comidas y
-  /// las 11 playas sin colar nada; el corte fijo de 0,02 devolvía una sola.
-  static const margenBusqueda = 0.15;
-
-  /// Piso absoluto: por debajo de esto no es la foto, aunque sea la mejor.
-  static const pisoBusqueda = 0.20;
-
-  /// Parecido minimo para ensenar algo. Medido con 58 fotos: las que si son
-  /// salen entre 0,24 y 0,36; lo que no tiene nada que ver, entre 0,20 y 0,22.
-  /// Por debajo de esto no se ensena nada: mejor decir que no hay que inventar
-  /// la foto mas cercana (Toby: "si no hay ninguna moto no deberia salir nada,
-  /// porque te esta inventando").
-  static const minimoParecido = 0.24;
+  /// Cuánto pesa cada señal en el ranking. El texto de la foto, el código y el
+  /// nombre de la persona son pruebas exactas y van delante del parecido, que
+  /// es una aproximación: así "Movistar" sale por lo que dice la foto.
+  static const pesoImagen = 1.0;
+  static const pesoTexto = 1.5;
+  static const pesoCodigo = 1.5;
+  static const pesoPersona = 2.5;
 
   Float32List _mediaVector() {
     final suma = Float32List(dimension);

@@ -213,7 +213,9 @@ repositories {
         }
     }
     maven {
-        url = uri("https://s3.amazonaws.com/repo.commonsware.com")
+        // CommonsWare movio su repositorio: la direccion vieja de S3 responde 403
+        // y el build no compila. La nueva sirve los mismos artefactos.
+        url = uri("https://repo.commonsware.com")
         content {
             excludeGroupByRegex("com\\.github\\.deckerst.*")
         }

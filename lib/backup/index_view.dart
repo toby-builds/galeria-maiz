@@ -155,6 +155,48 @@ class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
     setState(() => _result = 'Servidor de inteligencia guardado en este teléfono.');
   }
 
+  /// Prueba de verdad: dice qué hay en el índice y qué devuelve una palabra.
+  Future<void> _probarBusqueda() async {
+    if (_busy) return;
+    final controller = TextEditingController();
+    final texto = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AvesDialog(
+        title: 'Probar la búsqueda',
+        content: TextField(
+          key: const Key('index-probar-texto'),
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Palabra (por ejemplo Movistar)'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.maybeOf(dialogContext)?.pop(''),
+            child: const Text('Solo el índice'),
+          ),
+          TextButton(
+            key: const Key('index-probar-run'),
+            onPressed: () => Navigator.maybeOf(dialogContext)?.pop(controller.text),
+            child: const Text('Probar'),
+          ),
+        ],
+      ),
+    );
+    if (texto == null) return;
+    setState(() {
+      _busy = true;
+      _result = 'Mirando el índice…';
+    });
+    try {
+      final respuesta = await _engine.probar(texto);
+      if (mounted) setState(() => _result = respuesta);
+    } catch (e) {
+      if (mounted) setState(() => _result = 'Falló la prueba: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _testServer() async {
     if (_busy) return;
     setState(() {
@@ -376,6 +418,14 @@ class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
               ],
             );
           },
+        ),
+        _sectionHeader(context, 'Probar la búsqueda'),
+        ListTile(
+          key: const Key('index-probar'),
+          title: const Text('Qué hay de verdad en el índice'),
+          subtitle: const Text('Dice cuántas fotos tienen números guardados, si el buscador está listo y qué devuelve una palabra.'),
+          leading: const Icon(AIcons.search),
+          onTap: _busy ? null : _probarBusqueda,
         ),
         if (_result != null)
           Padding(
