@@ -1,0 +1,28 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on test
+ > Flow La app abre y muestra la galeria
+Launch app "com.maiz.galeria" with clear state... COMPLETED
+Wait for animation to end within 30000 ms... COMPLETED
+Run flow when "I agree to the terms and conditions" is visible...
+  Tap on "I agree to the terms and conditions"... COMPLETED
+  Tap on "CONTINUE"... COMPLETED
+  Wait for animation to end... COMPLETED
+  Wait for animation to end... COMPLETED
+Run flow when "I agree to the terms and conditions" is visible... COMPLETED
+Take screenshot 20-abre... COMPLETED
+Assert that (Optional) id: .* is visible... COMPLETED
+Take screenshot 21-galeria... COMPLETED
+Running on test
+ > Flow La app abre y muestra la galeria
+Launch app "com.maiz.galeria" with clear state... COMPLETED
+Wait for animation to end within 30000 ms... COMPLETED
+Run flow when "I agree to the terms and conditions" is visible...
+  Tap on "I agree to the terms and conditions"... COMPLETED
+  Tap on "CONTINUE"... COMPLETED
+  Wait for animation to end... COMPLETED
+  Wait for animation to end... COMPLETED
+Run flow when "I agree to the terms and conditions" is visible... COMPLETED
+Take screenshot 20-abre... COMPLETED
+Assert that (Optional) id: .* is visible... COMPLETED
+Take screenshot 21-galeria... COMPLETED

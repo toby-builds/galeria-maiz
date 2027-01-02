@@ -1,0 +1,1229 @@
+--------- beginning of system
+01-02 01:24:02.784   503   850 I ActivityManager: Force stopping com.maiz.galeria appid=10141 user=0: clear data
+01-02 01:24:02.785   503   850 I ActivityManager: Killing 2836:com.maiz.galeria/u0a141 (adj 0): stop com.maiz.galeria due to clear data
+01-02 01:24:02.785   503   521 D DisplayManagerService: Drop pending events for gone uid 10141
+01-02 01:24:02.785   503   850 W ActivityTaskManager: Force removing ActivityRecord{86017b6 u0 com.maiz.galeria/deckers.thibault.aves.MainActivity t9 f}}: app died, no saved state
+--------- beginning of main
+01-02 01:24:02.786   456  2007 I ResourceManagerMetrics: pushConcurrentUsageReport: Concurrent Codec Usage Report for the Process[pid(2836): uid(10141)] is Peak { VideoDec[ SW: 1 ] } Peak Pixels: 230400
+01-02 01:24:02.786   794   810 V WindowManagerShell: Transition requested: android.os.BinderProxy@de29d1d TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.maiz.galeria cmp=com.maiz.galeria/deckers.thibault.aves.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.maiz.galeria/deckers.thibault.aves.MainActivity} numActivities=0 lastActiveTime=60600 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6c9eb92} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-02 01:24:02.792   503   530 I ActivityManager: Force stopping com.maiz.galeria appid=10141 user=-1: clearApplicationUserData
+01-02 01:24:02.792   503   530 I WindowManager:   Force removing ActivityRecord{86017b6 u0 com.maiz.galeria/deckers.thibault.aves.MainActivity t9 f} isExiting}
+01-02 01:24:02.792   503   530 W WindowManager: removeAppToken: Attempted to remove non-existing token: Token{eb54c24 ActivityRecord{86017b6 u0 com.maiz.galeria/deckers.thibault.aves.MainActivity t9 f} isExiting}}
+01-02 01:24:02.792   503   530 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877437/cgroup.freeze
+01-02 01:24:02.792   503   530 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+01-02 01:24:02.793   503   530 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877437/cgroup.freeze
+01-02 01:24:02.793   503   530 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+01-02 01:24:02.794   503  1855 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+01-02 01:24:02.798   389   389 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+01-02 01:24:02.798  1444  2940 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.maiz.galeria. Reason: op android:read_external_storage
+01-02 01:24:02.803  1444  2940 D MediaGrants: Removed 0 media_grants for 0 user for com.maiz.galeria. Reason: Mode changed: android:read_external_storage
+01-02 01:24:02.804  1444  2940 D MediaGrants: Removed 0 media_grants for 0 user for com.maiz.galeria. Reason: Mode changed: android:read_external_storage
+01-02 01:24:02.804  1444  2940 D MediaGrants: Removed 0 media_grants for 0 user for com.maiz.galeria. Reason: Mode changed: android:read_external_storage
+01-02 01:24:02.805  1444  2940 D MediaGrants: Removed 0 media_grants for 0 user for com.maiz.galeria. Reason: Mode changed: android:read_external_storage
+01-02 01:24:02.812   503  1777 V ActivityManager: Got obituary of 2836:com.maiz.galeria
+01-02 01:24:02.812   503  2481 I ImeTracker: com.maiz.galeria:b628d5f5: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+01-02 01:24:02.817   503   524 W WindowManager: Failed to deliver inset control state change to w=Window{9c2d575 u0 com.maiz.galeria/deckers.thibault.aves.MainActivity}
+01-02 01:24:02.817   503   524 W WindowManager: android.os.DeadObjectException
+01-02 01:24:02.817   503   524 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 01:24:02.817   503   524 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+01-02 01:24:02.817   503   524 W WindowManager: 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+01-02 01:24:02.817   503   524 W WindowManager: 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+01-02 01:24:02.817   503   524 W WindowManager: 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+01-02 01:24:02.817   503   524 W WindowManager: 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+01-02 01:24:02.817   503   524 W WindowManager: 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+01-02 01:24:02.817   503   524 W WindowManager: 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+01-02 01:24:02.817   503   524 W WindowManager: 	at com.android.server.wm.WindowAnimator.animate(WindowAnimator.java:202)
+01-02 01:24:02.817   503   524 W WindowManager: 	at com.android.server.wm.WindowAnimator.lambda$new$1(WindowAnimator.java:99)
+01-02 01:24:02.817   503   524 W WindowManager: 	at com.android.server.wm.WindowAnimator.$r8$lambda$aHNu1uhcqxihX5NZc4McDDQPAyw(WindowAnimator.java:0)
+01-02 01:24:02.817   503   524 W WindowManager: 	at com.android.server.wm.WindowAnimator$$ExternalSyntheticLambda1.doFrame(R8$$SyntheticClass:0)
+01-02 01:24:02.817   503   524 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+01-02 01:24:02.817   503   524 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+01-02 01:24:02.817   503   524 W WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+01-02 01:24:02.817   503   524 W WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+01-02 01:24:02.817   503   524 W WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+01-02 01:24:02.817   503   524 W WindowManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+01-02 01:24:02.817   503   524 W WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-02 01:24:02.817   503   524 W WindowManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+01-02 01:24:02.817   503   524 W WindowManager: 	at android.os.Looper.loop(Looper.java:294)
+01-02 01:24:02.817   503   524 W WindowManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 01:24:02.817   503   524 W WindowManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+01-02 01:24:02.823   503   726 D ConnectivityService: releasing NetworkRequest [ REQUEST id=54, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.maiz.galeria UnderlyingNetworks: Null] ] (release request)
+01-02 01:24:02.823   503   726 D ConnectivityService: releasing NetworkRequest [ REQUEST id=52, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.maiz.galeria UnderlyingNetworks: Null] ] (release request)
+01-02 01:24:02.823   326   326 I Zygote  : Process 2836 exited due to signal 9 (Killed)
+01-02 01:24:02.824   503  2481 I ImeTracker: com.maiz.galeria:b628d5f5: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 01:24:02.824   503  1955 I WindowManager: WIN DEATH: Window{9c2d575 u0 com.maiz.galeria/deckers.thibault.aves.MainActivity}
+01-02 01:24:02.824   503  1955 W InputManager-JNI: Input channel object '9c2d575 com.maiz.galeria/deckers.thibault.aves.MainActivity (client)' was disposed without first being removed with the input manager!
+--------- beginning of kernel
+01-02 01:24:03.077     0     0 I servicemanager: Since 'artd' could not be found, trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+01-02 01:24:03.088     0     0 I init    : starting service 'artd'...
+01-02 01:24:03.110     0     0 I init    : ... started service 'artd' has pid 3145
+01-02 01:24:03.115     0     0 I init    : Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 133 (/system/bin/servicemanager)
+01-02 01:24:02.941  3145  3145 I artd    : Starting artd
+01-02 01:24:02.962  3145  3145 I AidlLazyServiceRegistrar: Registering service artd
+01-02 01:24:02.971   503   520 V WindowManager: Sent Transition #14 createdAt=01-02 01:24:02.785 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.maiz.galeria cmp=com.maiz.galeria/deckers.thibault.aves.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.maiz.galeria/deckers.thibault.aves.MainActivity} numActivities=0 lastActiveTime=60600 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{ddf33cb Task{4e7bcb7 #9 type=standard I=com.maiz.galeria/deckers.thibault.aves.MainActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-02 01:24:03.170     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+01-02 01:24:03.005   503   520 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+01-02 01:24:03.006   503   520 V WindowManager:     info={id=14 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ddf33cb Task{4e7bcb7 #9 type=standard I=com.maiz.galeria/deckers.thibault.aves.MainActivity}}} m=CLOSE f=NONE leash=Surface(name=Task=9)/@0xf5b8baf sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{8c510e Task{ed0773c #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xdbc2e53 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{736c4eb token=android.os.Binder@3aa103a})/@0x5d536ef sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 01:24:03.007  3145  3145 I AidlLazyServiceRegistrar: Process has 1 (of 1 available) client(s) in use after notification artd has clients: 1
+01-02 01:24:03.008   794   810 V WindowManagerShell: onTransitionReady android.os.BinderProxy@de29d1d: {id=14 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@2dac8bf} m=CLOSE f=NONE leash=Surface(name=Task=9)/@0xeabf963 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@30bdb8c} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xac78960 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{736c4eb token=android.os.Binder@3aa103a})/@0x310ee19 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 01:24:03.008   794   810 V WindowManagerShell: Playing animation for (#14)android.os.BinderProxy@de29d1d@0
+01-02 01:24:03.008   794   810 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@5693bec
+01-02 01:24:03.008   794   810 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@2989bb5
+01-02 01:24:03.008   794   810 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@d69a24a
+01-02 01:24:03.009   794   810 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@4a8d5bb
+01-02 01:24:03.009   794   810 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+01-02 01:24:03.009   794   810 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@6a42ad8
+01-02 01:24:03.009   794   810 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@4043e31
+01-02 01:24:03.009   794   810 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@ba79916
+01-02 01:24:03.009   794   810 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=14 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@2dac8bf} m=CLOSE f=NONE leash=Surface(name=Task=9)/@0xeabf963 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@30bdb8c} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xac78960 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{736c4eb token=android.os.Binder@3aa103a})/@0x310ee19 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 01:24:03.009   794   810 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@33952d5, appThread = android.app.IApplicationThread$Stub$Proxy@c635aea, debugName = QuickstepLaunchHome }}
+01-02 01:24:03.009   794   810 V WindowManagerShell:  Delegate animation for #14 to null
+01-02 01:24:03.009   794   810 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@8ad8c6d
+01-02 01:24:03.009   794   810 V WindowManagerShell: start default transition animation, info = {id=14 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@2dac8bf} m=CLOSE f=NONE leash=Surface(name=Task=9)/@0xeabf963 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@30bdb8c} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xac78960 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{736c4eb token=android.os.Binder@3aa103a})/@0x310ee19 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 01:24:03.009   794   810 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@9612478 animAttr=0x10 type=CLOSE isEntrance=true
+01-02 01:24:03.010   794   810 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@e1310b7 animAttr=0x11 type=CLOSE isEntrance=false
+01-02 01:24:03.010   794   810 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@8ad8c6d
+01-02 01:24:03.192     0     0 I servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+01-02 01:24:03.037   998   998 D CarrierSvcBindHelper: onHandleForceStop: [com.maiz.galeria]
+01-02 01:24:03.037   794   810 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#14)android.os.BinderProxy@de29d1d@0
+01-02 01:24:03.038   998   998 D CarrierSvcBindHelper: No carrier app for: 0
+01-02 01:24:03.044   503   520 V WindowManager: Finish Transition #14: created at 01-02 01:24:02.785 collect-started=0.019ms request-sent=0.063ms started=3.937ms ready=3.929ms sent=176.799ms finished=257.718ms
+01-02 01:24:03.045   503   517 W WindowManager: Exception thrown during dispatchAppVisibility Window{9c2d575 u0 com.maiz.galeria/deckers.thibault.aves.MainActivity EXITING}
+01-02 01:24:03.045   503   517 W WindowManager: android.os.DeadObjectException
+01-02 01:24:03.045   503   517 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 01:24:03.045   503   517 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+01-02 01:24:03.045   503   517 W WindowManager: 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:546)
+01-02 01:24:03.045   503   517 W WindowManager: 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3271)
+01-02 01:24:03.045   503   517 W WindowManager: 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1221)
+01-02 01:24:03.045   503   517 W WindowManager: 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:409)
+01-02 01:24:03.045   503   517 W WindowManager: 	at com.android.server.wm.ActivityRecord.setClientVisible(ActivityRecord.java:6946)
+01-02 01:24:03.045   503   517 W WindowManager: 	at com.android.server.wm.ActivityRecord.postApplyAnimation(ActivityRecord.java:5637)
+01-02 01:24:03.045   503   517 W WindowManager: 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5580)
+01-02 01:24:03.045   503   517 W WindowManager: 	at com.android.server.wm.Transition.finishTransition(Transition.java:1151)
+01-02 01:24:03.045   503   517 W WindowManager: 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:868)
+01-02 01:24:03.045   503   517 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:396)
+01-02 01:24:03.045   503   517 W WindowManager: 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:286)
+01-02 01:24:03.045   503   517 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:181)
+01-02 01:24:03.045   503   517 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+01-02 01:24:03.045   503   517 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+01-02 01:24:03.045   503   517 I Process : Sending signal. PID: 2836 SIG: 9
+01-02 01:24:03.062   503   530 D ActivityManager: sync unfroze 1436 com.android.documentsui for 3
+01-02 01:24:03.066   503   523 W ActivityManager: setHasOverlayUi called on unknown pid: 2836
+01-02 01:24:03.073   503   517 I ImeTracker: com.android.launcher3:2c8e2728: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-02 01:24:03.073   503   517 I ImeTracker: com.android.launcher3:2c8e2728: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 01:24:03.304     0     0 I binder  : 1372:1372 cannot find target node
+01-02 01:24:03.307     0     0 I binder  : 1372:1372 transaction async to 0:0 failed 151508/29189/-22, size 136-0 line 3210
+01-02 01:24:03.107  1372  1372 E IPCThreadState: Binder transaction failure: 151508/29189/-22
+01-02 01:24:03.109   974   974 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_DATA_CLEARED
+01-02 01:24:03.109   794   810 V WindowManagerShell: Track 0 became idle
+01-02 01:24:03.109   794   810 V WindowManagerShell: All active transition animations finished
+01-02 01:24:03.109   794   810 W Looper  : Slow dispatch took 72ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda7@5000a90 m=0
+01-02 01:24:03.109   794   810 W Looper  : Slow delivery took 61ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda3@f9c8f89 m=0
+01-02 01:24:03.109   794   810 W Looper  : Drained
+01-02 01:24:03.109   974   974 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_DATA_CLEARED
+01-02 01:24:03.316     0     0 I binder  : 3152:1436 dead process or thread
+01-02 01:24:03.322     0     0 I binder  : 1436:3152 transaction call to 2997:0 failed 151600/29202/0, size 316-16 line 3830
+01-02 01:24:03.125  1436  3152 E IPCThreadState: Binder transaction failure: 151600/29202/0
+01-02 01:24:03.125  1436  3152 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 316)
+01-02 01:24:03.125  1436  3152 I ActivityThread: Removing dead content provider:android.content.ContentProviderProxy@ba6b8ba
+01-02 01:24:03.146   503  1955 E IPCThreadState: Binder transaction failure: 151644/29202/0
+01-02 01:24:03.146   503  1955 I ActivityManager: Process com.android.externalstorage (pid 2997) early provider death
+01-02 01:24:03.149   389   389 E BpTransactionCompletedListener: Failed to transact (-32)
+01-02 01:24:03.149   389   389 E BpTransactionCompletedListener: Failed to transact (-32)
+01-02 01:24:03.153   503  1955 I ActivityManager: Process com.android.externalstorage (pid 2997) has died: cch+5 CEM 
+01-02 01:24:03.345     0     0 I binder  : 1955:503 dead process or thread
+01-02 01:24:03.346     0     0 I binder  : 503:1955 transaction call to 2997:0 failed 151644/29202/0, size 0-0 line 3830
+01-02 01:24:03.168   503   521 D DisplayManagerService: Drop pending events for gone uid 10070
+01-02 01:24:03.179  1436  3152 W ProvidersCache: Failed to load some roots from com.android.externalstorage.documents
+01-02 01:24:03.179  1436  3152 W ProvidersCache: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died, but this could also be caused by running out of binder buffer space
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at android.content.ContentProviderProxy.query(ContentProviderNative.java:493)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at android.content.ContentProviderClient.query(ContentProviderClient.java:196)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at android.content.ContentProviderClient.query(ContentProviderClient.java:178)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at android.content.ContentProviderClient.query(ContentProviderClient.java:168)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache.loadRootsForAuthority(ProvidersCache.java:365)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache.-$$Nest$mloadRootsForAuthority(ProvidersCache.java:0)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(ProvidersCache.java:644)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.startSingleProviderUpdateTask(ProvidersCache.java:620)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.lambda$doInBackground$0(ProvidersCache.java:566)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.$r8$lambda$JoZYG_i4kbsZkEOv7jFikTYLS9c(ProvidersCache.java:0)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 01:24:03.179  1436  3152 W ProvidersCache: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 01:24:03.186   503   871 V ActivityManager: Got obituary of 2997:com.android.externalstorage
+01-02 01:24:03.187   326   326 I Zygote  : Process 2997 exited due to signal 9 (Killed)
+01-02 01:24:03.187   794   853 E OpenGLRenderer: Unable to match the desired swap behavior.
+01-02 01:24:03.188   503   532 I libprocessgroup: Successfully killed process cgroup uid 10070 pid 2997 in 4ms
+01-02 01:24:03.189  1444  1867 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package: flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+01-02 01:24:03.190  1444  1867 D MediaProvider: Deleted 0 Android/media items belonging to com.maiz.galeria on /data/user/0/com.android.providers.media.module/databases/external.db
+01-02 01:24:03.191   503  2481 D SafetySourceDataValidator: No cert check requested for package com.android.permissioncontroller
+01-02 01:24:03.192  1444  1867 D MediaGrants: Removed 0 media_grants for 0 user for com.maiz.galeria. Reason: Package orphaned
+01-02 01:24:03.323  1444  1867 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package: flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+01-02 01:24:03.330   814   814 D PersistedStoragePackageUninstalledReceiver: Received android.intent.action.PACKAGE_DATA_CLEARED for com.maiz.galeria for u0
+01-02 01:24:03.789   503   523 I ActivityTaskManager: Destroy timeout of remove-task, attempt to kill Task{4e7bcb7 #9 type=standard I=com.maiz.galeria/deckers.thibault.aves.MainActivity}
+01-02 01:24:04.438   794   794 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 01:24:05.282  1444  2940 D MediaGrants: Removed 0 media_grants for 0 user for com.maiz.galeria. Reason: Mode changed: android:read_external_storage
+01-02 01:24:05.294  1444  2940 D MediaGrants: Removed 0 media_grants for 0 user for com.maiz.galeria. Reason: Mode changed: android:read_external_storage
+01-02 01:24:05.331  1444  2940 D MediaGrants: Removed 0 media_grants for 0 user for com.maiz.galeria. Reason: Mode changed: android:read_external_storage
+01-02 01:24:05.496   503   850 I ActivityManager: Force stopping com.maiz.galeria appid=10141 user=0: from pid 3272
+01-02 01:24:05.498   998   998 D CarrierSvcBindHelper: onHandleForceStop: [com.maiz.galeria]
+01-02 01:24:05.498   998   998 D CarrierSvcBindHelper: No carrier app for: 0
+01-02 01:24:05.521   503   850 D CompatibilityChangeReporter: Compat change id reported: 244637991; UID 10144; state: ENABLED
+01-02 01:24:05.524   503   850 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10141; state: ENABLED
+01-02 01:24:05.525   503   850 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.maiz.galeria cmp=com.maiz.galeria/deckers.thibault.aves.MainActivity} with LAUNCH_SINGLE_TOP from uid 10144 (BAL_ALLOW_PERMISSION) result code=0
+01-02 01:24:05.525   503   523 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10141; state: DISABLED
+01-02 01:24:05.525   503   531 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10141; state: ENABLED
+01-02 01:24:05.527   794   838 D SplashScreenView: Build android.window.SplashScreenView{ae48669 V.E...... ......ID 0,0-0,0}
+01-02 01:24:05.527   794   838 D SplashScreenView: Icon: view: null drawable: null size: 0
+01-02 01:24:05.527   794   838 D SplashScreenView: Branding: view: android.view.View{27768ee G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+01-02 01:24:05.530   326   326 D Zygote  : Forked child process 3280
+01-02 01:24:05.530   503   850 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10141; state: DISABLED
+01-02 01:24:05.530   503   850 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10141; state: DISABLED
+01-02 01:24:05.534   794   810 V WindowManagerShell: Transition requested: android.os.BinderProxy@2b62025 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.maiz.galeria cmp=com.maiz.galeria/deckers.thibault.aves.MainActivity } baseActivity=ComponentInfo{com.maiz.galeria/deckers.thibault.aves.MainActivity} topActivity=ComponentInfo{com.maiz.galeria/deckers.thibault.aves.MainActivity} origActivity=null realActivity=ComponentInfo{com.maiz.galeria/deckers.thibault.aves.MainActivity} numActivities=1 lastActiveTime=97016 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6f525fa} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{14f87ab deckers.thibault.aves.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-02 01:24:05.543   503   531 I ActivityManager: Start proc 3280:com.maiz.galeria/u0a141 for next-top-activity {com.maiz.galeria/deckers.thibault.aves.MainActivity}
+01-02 01:24:05.544   503   575 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10141; state: ENABLED
+01-02 01:24:05.575   503  1955 D WindowManager: captureDisplay
+01-02 01:24:05.583   389   389 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+01-02 01:24:05.803     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-02 01:24:05.617   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-02 01:24:05.618  3088  3099 I Gralloc4: mapper 4.x is not supported
+01-02 01:24:05.622  3280  3280 I om.maiz.galeria: Using CollectorTypeCC GC.
+01-02 01:24:05.622  3280  3280 W om.maiz.galeria: Unexpected CPU variant for x86: x86_64.
+01-02 01:24:05.622  3280  3280 W om.maiz.galeria: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-02 01:24:05.628  3280  3280 E om.maiz.galeria: Not starting debugger since process cannot load the jdwp agent.
+01-02 01:24:05.638   794   810 V WindowManagerShell: onTransitionReady android.os.BinderProxy@2b62025: {id=15 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@3eedbd9} m=OPEN f=NONE leash=Surface(name=Task=10)/@0xd9e7a52 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@685e99e} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x32b4123 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 01:24:05.638   794   810 V WindowManagerShell: Playing animation for (#15)android.os.BinderProxy@2b62025@0
+01-02 01:24:05.638   794   810 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@5693bec
+01-02 01:24:05.639   794   810 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@2989bb5
+01-02 01:24:05.640   503   520 V WindowManager: Sent Transition #15 createdAt=01-02 01:24:05.522 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.maiz.galeria cmp=com.maiz.galeria/deckers.thibault.aves.MainActivity } baseActivity=ComponentInfo{com.maiz.galeria/deckers.thibault.aves.MainActivity} topActivity=ComponentInfo{com.maiz.galeria/deckers.thibault.aves.MainActivity} origActivity=null realActivity=ComponentInfo{com.maiz.galeria/deckers.thibault.aves.MainActivity} numActivities=1 lastActiveTime=97016 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{dad6b16 Task{f0098f2 #10 type=standard I=com.maiz.galeria/deckers.thibault.aves.MainActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{27b7c97 deckers.thibault.aves.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-02 01:24:05.641   503   520 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+01-02 01:24:05.641   503   520 V WindowManager:     info={id=15 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{dad6b16 Task{f0098f2 #10 type=standard I=com.maiz.galeria/deckers.thibault.aves.MainActivity}}} m=OPEN f=NONE leash=Surface(name=Task=10)/@0x856544a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{8c510e Task{ed0773c #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xdbc2e53 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 01:24:05.642   794   810 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@d69a24a
+01-02 01:24:05.642   794   810 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@4a8d5bb
+01-02 01:24:05.642   794   810 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+01-02 01:24:05.642   794   810 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@6a42ad8
+01-02 01:24:05.642   794   810 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@4043e31
+01-02 01:24:05.642   794   810 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@ba79916
+01-02 01:24:05.643   794   810 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=15 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@3eedbd9} m=OPEN f=NONE leash=Surface(name=Task=10)/@0xd9e7a52 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@685e99e} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x32b4123 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 01:24:05.643   794   810 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@33952d5, appThread = android.app.IApplicationThread$Stub$Proxy@c635aea, debugName = QuickstepLaunchHome }}
+01-02 01:24:05.643   794   810 V WindowManagerShell:  Delegate animation for #15 to null
+01-02 01:24:05.643   794   810 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@8ad8c6d
+01-02 01:24:05.643   794   810 V WindowManagerShell: start default transition animation, info = {id=15 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@3eedbd9} m=OPEN f=NONE leash=Surface(name=Task=10)/@0xd9e7a52 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@685e99e} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x32b4123 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 01:24:05.643   794   810 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@1e301aa animAttr=0x13 type=OPEN isEntrance=false
+01-02 01:24:05.643   794   810 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@a478e76 animAttr=0x12 type=OPEN isEntrance=true
+01-02 01:24:05.643   794   810 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@8ad8c6d
+01-02 01:24:05.647  3280  3280 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10141; state: ENABLED
+01-02 01:24:05.647  3280  3280 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10141; state: ENABLED
+01-02 01:24:05.648  1053  1465 D EGL_emulation: app_time_stats: avg=913.72ms min=85.32ms max=2370.10ms count=3
+01-02 01:24:05.651   503   517 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10141; state: ENABLED
+01-02 01:24:05.653  3280  3280 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=36, uses_libraries=ALL, library_path=/data/app/~~fYmL-l7XqfHjjrZphGxjCw==/com.maiz.galeria-RYGhdu8lIl5IIPrG8vDEqA==/lib/x86_64:/data/app/~~fYmL-l7XqfHjjrZphGxjCw==/com.maiz.galeria-RYGhdu8lIl5IIPrG8vDEqA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.maiz.galeria
+01-02 01:24:05.653  3280  3280 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+01-02 01:24:05.653  3280  3280 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+01-02 01:24:05.715   794   832 W Looper  : Slow dispatch took 67ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@b5736b9 m=0
+01-02 01:24:05.725  3280  3280 D nativeloader: Configuring clns-7 for other apk /data/app/~~fYmL-l7XqfHjjrZphGxjCw==/com.maiz.galeria-RYGhdu8lIl5IIPrG8vDEqA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~fYmL-l7XqfHjjrZphGxjCw==/com.maiz.galeria-RYGhdu8lIl5IIPrG8vDEqA==/lib/x86_64:/data/app/~~fYmL-l7XqfHjjrZphGxjCw==/com.maiz.galeria-RYGhdu8lIl5IIPrG8vDEqA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.maiz.galeria
+01-02 01:24:05.729  3280  3280 V GraphicsEnvironment: Currently set values for:
+01-02 01:24:05.729  3280  3280 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+01-02 01:24:05.730  3280  3280 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+01-02 01:24:05.730  3280  3280 V GraphicsEnvironment: ANGLE GameManagerService for com.maiz.galeria: false
+01-02 01:24:05.730  3280  3280 V GraphicsEnvironment: com.maiz.galeria is not listed in per-application setting
+01-02 01:24:05.730  3280  3280 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+01-02 01:24:05.736  3280  3280 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10141; state: ENABLED
+01-02 01:24:05.741   794   810 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#15)android.os.BinderProxy@2b62025@0
+01-02 01:24:05.741   503   520 V WindowManager: Finish Transition #15: created at 01-02 01:24:05.522 collect-started=0.013ms request-sent=2.799ms started=18.836ms ready=90.983ms sent=115.059ms finished=219.407ms
+01-02 01:24:05.742   794   810 V WindowManagerShell: Track 0 became idle
+01-02 01:24:05.742   794   810 V WindowManagerShell: All active transition animations finished
+01-02 01:24:05.743  3088  3297 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+01-02 01:24:05.744  3088  3297 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+01-02 01:24:05.745  3088  3297 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+01-02 01:24:05.777  3280  3280 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+01-02 01:24:05.784  3280  3280 D WM-Schedulers: Created SystemJobScheduler and enabled SystemJobService
+01-02 01:24:05.789  3280  3299 D WM-ForceStopRunnable: The default process name was not specified.
+01-02 01:24:05.789  3280  3299 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10141; state: ENABLED
+01-02 01:24:05.790  3280  3299 D WM-ForceStopRunnable: Performing cleanup operations.
+01-02 01:24:05.791   503  3141 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10141. pid: 3280
+01-02 01:24:05.794  3280  3302 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+01-02 01:24:05.795  3280  3302 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+01-02 01:24:05.796  3280  3302 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+01-02 01:24:05.832   325  1743 W resolv  : SSL_connect ssl error =5, mark 0xf0064: Connection refused
+01-02 01:24:05.832   325  1743 W resolv  : TLS Handshake failed
+01-02 01:24:05.832   325  1743 W resolv  : query failed
+01-02 01:24:05.832   325  1743 W resolv  : validateDnsTlsServer returned 0 for 10.0.2.3
+01-02 01:24:05.832   325  1743 W resolv  : netId 100 was erased during private DNS validation
+01-02 01:24:05.838  3280  3280 I d.t.a.MainActivity: onCreate intent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.maiz.galeria cmp=com.maiz.galeria/deckers.thibault.aves.MainActivity }
+01-02 01:24:05.846  3088  3297 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+01-02 01:24:05.846  3280  3280 I d.t.a.MainActivity: onStart
+01-02 01:24:05.867  3280  3280 W om.maiz.galeria: type=1400 audit(0.0:43): avc:  denied  { read } for  name="max_map_count" dev="proc" ino=49615 scontext=u:r:untrusted_app:s0:c141,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.maiz.galeria
+01-02 01:24:05.880  3280  3280 I flutter : [IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.
+01-02 01:24:05.880  3280  3280 I flutter :     The application opted out of Impeller by either using the
+01-02 01:24:05.880  3280  3280 I flutter :     `--no-enable-impeller` flag or the
+01-02 01:24:05.880  3280  3280 I flutter :     `io.flutter.embedding.android.EnableImpeller` `AndroidManifest.xml` entry.
+01-02 01:24:05.880  3280  3280 I flutter :     These options are going to go away in an upcoming Flutter release. Remove
+01-02 01:24:05.880  3280  3280 I flutter :     the explicit opt-out. If you need to opt-out, please report a bug describing
+01-02 01:24:05.880  3280  3280 I flutter :     the issue.
+01-02 01:24:05.880  3280  3280 I flutter : 
+01-02 01:24:05.880  3280  3280 I flutter :     https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+01-02 01:24:05.880  3280  3280 I flutter : 
+01-02 01:24:05.929  3280  3280 D skia    : [SkFontMgr Android Parser] '/product/etc/fonts_customization.xml' could not be opened
+01-02 01:24:05.955  3280  3299 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10141; state: ENABLED
+01-02 01:24:05.957  3280  3299 D WM-ForceStopRunnable: Application was force-stopped, rescheduling.
+01-02 01:24:05.970  3280  3280 I media_kit: package:media_kit_libs_android_video attached.
+01-02 01:24:05.971  3280  3280 D media_kit: Android
+01-02 01:24:05.971  3280  3280 D media_kit: emu64x
+01-02 01:24:05.971  3280  3280 D media_kit: Android/sdk_phone64_x86_64/emu64x:14/UE1A.230829.036.A1/11228894:userdebug/test-keys
+01-02 01:24:05.971  3280  3280 D media_kit: ranchu
+01-02 01:24:05.971  3280  3280 D media_kit: Android SDK built for x86_64
+01-02 01:24:05.971  3280  3280 D media_kit: unknown
+01-02 01:24:05.971  3280  3280 D media_kit: sdk_phone64_x86_64
+01-02 01:24:05.972  3280  3280 I media_kit: Saved application context.
+01-02 01:24:05.976  3280  3280 I d.t.a.c.s.p.MSCSH: start listening to Media Store
+01-02 01:24:05.978  3280  3280 I d.t.a.c.s.p.SCSH: start listening to system settings
+01-02 01:24:05.984  3280  3280 D CompatibilityChangeReporter: Compat change id reported: 193247900; UID 10141; state: ENABLED
+01-02 01:24:05.989  3280  3298 I d.t.a.MainActivity: set shortcuts: videos, search, map
+01-02 01:24:05.998  3280  3280 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10141; state: DISABLED
+01-02 01:24:05.998  3280  3280 W OpenGLRenderer: Unknown dataspace 0
+01-02 01:24:06.003  3280  3280 I flutter : start listening to app lifecycle
+01-02 01:24:06.008   503  2481 D CoreBackPreview: Window{38b9aba u0 com.maiz.galeria/deckers.thibault.aves.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b2b2561, mPriority=-1, mIsAnimationCallback=false}
+01-02 01:24:06.013  3280  3300 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+01-02 01:24:06.025   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-02 01:24:06.026  3280  3300 I Gralloc4: mapper 4.x is not supported
+01-02 01:24:06.224     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-02 01:24:06.063   503   503 W AccessibilityManagerService:  wait for adding window timeout: 29
+01-02 01:24:06.099   503  2481 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+01-02 01:24:06.099   503  2481 D BiometricService/PreAuthInfo: Package: com.maiz.galeria Sensor ID: 4 Modality: 8 Status: 7
+01-02 01:24:06.099   503  2481 D BiometricService/PreAuthInfo: Package: com.maiz.galeria Sensor ID: 0 Modality: 2 Status: 7
+01-02 01:24:06.099   503  2481 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 8 AuthenticatorStatus: 7
+01-02 01:24:06.099   503  2481 D AuthService: canAuthenticate, userId: 0, callingUserId: 0, authenticators: 255, result: 11
+01-02 01:24:06.104  3280  3280 W GooglePlayServicesUtil: com.maiz.galeria requires the Google Play Store, but it is missing.
+01-02 01:24:06.105  3280  3280 I flutter : Device has Google Play Services=false
+01-02 01:24:06.120  3280  3280 I flutter : Report set keys build_mode=release, has_mobile_services=false, is_television=false, locales=en_US, time_zone=UTC (0:00:00.000000)
+01-02 01:24:06.120  3280  3280 I flutter : App setup in 117ms
+01-02 01:24:06.120  3280  3280 I flutter : Report log with message=Launch
+01-02 01:24:06.122   503  2481 E system_server: Invalid resource ID 0x00000000.
+01-02 01:24:06.122   503  2481 W LocaleConfig: The resource file pointed to by the given resource ID isn't found.
+01-02 01:24:06.123   503  2481 D LocaleManagerService: the same override, ignore it
+01-02 01:24:06.123  3280  3280 I flutter : Apply display refresh rate: auto
+01-02 01:24:06.323  3280  3280 I flutter : Reset installed app inventory
+01-02 01:24:06.326   503   520 I ActivityTaskManager: Displayed com.maiz.galeria/deckers.thibault.aves.MainActivity for user 0: +803ms
+01-02 01:24:06.392   503   517 W InputManager-JNI: Input channel object '2fb523e Splash Screen com.maiz.galeria (client)' was disposed without first being removed with the input manager!
+01-02 01:24:06.405  1053  1090 I ImeTracker: com.android.launcher3:8807f9d3: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+01-02 01:24:06.411   503  2481 I ImeTracker: com.android.launcher3:8807f9d3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 01:24:06.496   503   517 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10141; state: ENABLED
+01-02 01:24:06.497   503   517 I ImeTracker: com.maiz.galeria:ecf527a9: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-02 01:24:06.497   503   517 I ImeTracker: com.maiz.galeria:ecf527a9: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 01:24:06.632   503  1855 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+01-02 01:24:06.637   794   794 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 01:24:07.108   503  1777 D WindowManager: captureDisplay
+01-02 01:24:07.264  3088  3097 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+01-02 01:24:07.264  3088  3097 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+01-02 01:24:07.264  3088  3097 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+01-02 01:24:07.264  3088  3097 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+01-02 01:24:07.264  3088  3097 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+01-02 01:24:07.264  3088  3097 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+01-02 01:24:07.264  3088  3097 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+01-02 01:24:07.264  3088  3097 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+01-02 01:24:07.264  3088  3097 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+01-02 01:24:07.264  3088  3097 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+01-02 01:24:07.441   794   794 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 01:24:07.900   503  1777 D WifiNl80211Manager: Scan result ready event
+01-02 01:24:07.900   503  1777 D WifiNative: Scan result ready event
+01-02 01:24:07.957   325   357 I netd    : tetherGetStats() -> {[]} <1.40ms>
+01-02 01:24:07.961   325   357 I netd    : bandwidthSetGlobalAlert(2097152) <0.35ms>
+01-02 01:24:07.965   325   357 I netd    : bandwidthRemoveInterfaceQuota(eth0) <1.29ms>
+01-02 01:24:07.966   325   357 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.86ms>
+01-02 01:24:07.969   325   357 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.92ms>
+01-02 01:24:07.970   325   357 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <1.00ms>
+01-02 01:24:07.974   503   793 D NetworkStatsObservers: Unregistering RequestInfo from pid/uid:503/1000(android) for DataUsageRequest [ requestId=9, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3440905 ] accessLevel:3
+01-02 01:24:07.974   503   717 D NetworkStatsObservers: Registering observer for RequestInfo from pid/uid:503/1000(android) for DataUsageRequest [ requestId=10, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3438395 ] accessLevel:3
+01-02 01:24:07.997   325   357 I netd    : tetherGetStats() -> {[]} <1.11ms>
+01-02 01:24:10.444   794   794 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 01:24:10.903   503  1955 D WindowManager: captureDisplay
+01-02 01:24:11.052   503  1955 D WindowManager: captureDisplay
+01-02 01:24:11.070  3088  3097 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+01-02 01:24:11.070  3088  3097 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+01-02 01:24:11.070  3088  3097 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+01-02 01:24:11.070  3088  3097 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+01-02 01:24:11.070  3088  3097 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+01-02 01:24:11.070  3088  3097 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+01-02 01:24:11.070  3088  3097 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+01-02 01:24:11.070  3088  3097 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+01-02 01:24:11.070  3088  3097 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+01-02 01:24:11.070  3088  3097 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+01-02 01:24:11.356  3280  3335 D ProfileInstaller: Installing profile for com.maiz.galeria
+01-02 01:24:11.360  3101  3128 D Maestro : Requesting view hierarchy
+01-02 01:24:11.362  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:11.362  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:11.437  3101  3128 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8ae4; boundsInParent: Rect(0, 0 - 1080, 126); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: android:id/navigationBarBackground; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+01-02 01:24:11.438  3101  3128 D Maestro : View hierarchy received in 78 ms
+01-02 01:24:11.457  3280  3300 D EGL_emulation: app_time_stats: avg=1709.66ms min=175.34ms max=4675.29ms count=3
+01-02 01:24:11.459  3280  3305 D EGL_emulation: app_time_stats: avg=1232.87ms min=76.10ms max=4193.07ms count=4
+01-02 01:24:11.855   503   779 D OomAdjuster: Not killing cached processes
+01-02 01:24:12.019  3101  3128 D Maestro : Requesting view hierarchy
+01-02 01:24:12.024  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:12.024  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:12.054  3101  3128 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8ae4; boundsInParent: Rect(0, 0 - 1080, 126); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: android:id/navigationBarBackground; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+01-02 01:24:12.054  3101  3128 D Maestro : View hierarchy received in 35 ms
+01-02 01:24:12.084  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:12.085  3101  3128 D UiDevice: Waiting 500ms for window update of package com.maiz.galeria.
+01-02 01:24:12.586  3101  3128 W UiDevice: Timed out waiting 500ms on window update.
+01-02 01:24:12.586  3101  3128 W UiDevice: java.util.concurrent.TimeoutException: Expected event not received within: 500 ms among: []
+01-02 01:24:12.586  3101  3128 W UiDevice: 	at android.app.UiAutomation.executeAndWaitForEvent(UiAutomation.java:1071)
+01-02 01:24:12.586  3101  3128 W UiDevice: 	at androidx.test.uiautomator.UiDevice.waitForWindowUpdate(UiDevice.java:1253)
+01-02 01:24:12.586  3101  3128 W UiDevice: 	at dev.mobile.maestro.Service.isWindowUpdating(MaestroDriverService.kt:368)
+01-02 01:24:12.586  3101  3128 W UiDevice: 	at maestro_android.MaestroDriverGrpc$MethodHandlers.invoke(MaestroDriverGrpc.java:1008)
+01-02 01:24:12.586  3101  3128 W UiDevice: 	at io.grpc.stub.ServerCalls$UnaryServerCallHandler$UnaryServerCallListener.onHalfClose(ServerCalls.java:182)
+01-02 01:24:12.586  3101  3128 W UiDevice: 	at io.grpc.internal.ServerCallImpl$ServerStreamListenerImpl.halfClosed(ServerCallImpl.java:356)
+01-02 01:24:12.586  3101  3128 W UiDevice: 	at io.grpc.internal.ServerImpl$JumpToApplicationThreadServerStreamListener$1HalfClosed.runInContext(ServerImpl.java:879)
+01-02 01:24:12.586  3101  3128 W UiDevice: 	at io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37)
+01-02 01:24:12.586  3101  3128 W UiDevice: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+01-02 01:24:12.586  3101  3128 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 01:24:12.586  3101  3128 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 01:24:12.586  3101  3128 W UiDevice: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 01:24:12.643  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:12.644  3101  3128 D UiDevice: Waiting 500ms for window update of package com.maiz.galeria.
+01-02 01:24:13.145   503   582 D ActivityManager: freezing 1436 com.android.documentsui
+01-02 01:24:13.145  3101  3128 W UiDevice: Timed out waiting 500ms on window update.
+01-02 01:24:13.145  3101  3128 W UiDevice: java.util.concurrent.TimeoutException: Expected event not received within: 500 ms among: []
+01-02 01:24:13.145  3101  3128 W UiDevice: 	at android.app.UiAutomation.executeAndWaitForEvent(UiAutomation.java:1071)
+01-02 01:24:13.145  3101  3128 W UiDevice: 	at androidx.test.uiautomator.UiDevice.waitForWindowUpdate(UiDevice.java:1253)
+01-02 01:24:13.145  3101  3128 W UiDevice: 	at dev.mobile.maestro.Service.isWindowUpdating(MaestroDriverService.kt:368)
+01-02 01:24:13.145  3101  3128 W UiDevice: 	at maestro_android.MaestroDriverGrpc$MethodHandlers.invoke(MaestroDriverGrpc.java:1008)
+01-02 01:24:13.145  3101  3128 W UiDevice: 	at io.grpc.stub.ServerCalls$UnaryServerCallHandler$UnaryServerCallListener.onHalfClose(ServerCalls.java:182)
+01-02 01:24:13.145  3101  3128 W UiDevice: 	at io.grpc.internal.ServerCallImpl$ServerStreamListenerImpl.halfClosed(ServerCallImpl.java:356)
+01-02 01:24:13.145  3101  3128 W UiDevice: 	at io.grpc.internal.ServerImpl$JumpToApplicationThreadServerStreamListener$1HalfClosed.runInContext(ServerImpl.java:879)
+01-02 01:24:13.145  3101  3128 W UiDevice: 	at io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37)
+01-02 01:24:13.145  3101  3128 W UiDevice: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+01-02 01:24:13.145  3101  3128 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 01:24:13.145  3101  3128 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 01:24:13.145  3101  3128 W UiDevice: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 01:24:13.205  3101  3128 D Maestro : Requesting view hierarchy
+01-02 01:24:13.205  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:13.205  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:13.231  3101  3128 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8ae4; boundsInParent: Rect(0, 0 - 1080, 126); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: android:id/navigationBarBackground; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+01-02 01:24:13.231  3101  3128 D Maestro : View hierarchy received in 26 ms
+01-02 01:24:13.325  3280  3305 D EGL_emulation: app_time_stats: avg=463.34ms min=37.24ms max=1721.26ms count=4
+01-02 01:24:13.409   386  3004 D audioserver: FGS Logger Transaction failed
+01-02 01:24:13.409   386  3004 D audioserver: -129
+01-02 01:24:13.512   157  3062 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+01-02 01:24:13.570   386   488 D audioserver: FGS Logger Transaction failed
+01-02 01:24:13.570   386   488 D audioserver: -129
+01-02 01:24:14.046  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:14.047  3101  3128 D Maestro : Requesting view hierarchy
+01-02 01:24:14.047  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:14.048  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:14.071  3101  3128 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8ae4; boundsInParent: Rect(0, 0 - 1080, 126); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: android:id/navigationBarBackground; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+01-02 01:24:14.071  3101  3128 D Maestro : View hierarchy received in 24 ms
+01-02 01:24:14.129  3101  3128 D Maestro : Requesting view hierarchy
+01-02 01:24:14.129  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:14.129  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:14.150  3101  3128 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8ae4; boundsInParent: Rect(0, 0 - 1080, 126); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: android:id/navigationBarBackground; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+01-02 01:24:14.150  3101  3128 D Maestro : View hierarchy received in 21 ms
+01-02 01:24:14.202  3101  3128 D Maestro : Requesting view hierarchy
+01-02 01:24:14.203  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:14.203  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:14.225  3101  3128 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8ae4; boundsInParent: Rect(0, 0 - 1080, 126); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: android:id/navigationBarBackground; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+01-02 01:24:14.226  3101  3128 D Maestro : View hierarchy received in 24 ms
+01-02 01:24:14.272  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:14.273  3101  3128 D UiDevice: Waiting 500ms for window update of package com.maiz.galeria.
+01-02 01:24:14.774  3101  3128 W UiDevice: Timed out waiting 500ms on window update.
+01-02 01:24:14.774  3101  3128 W UiDevice: java.util.concurrent.TimeoutException: Expected event not received within: 500 ms among: []
+01-02 01:24:14.774  3101  3128 W UiDevice: 	at android.app.UiAutomation.executeAndWaitForEvent(UiAutomation.java:1071)
+01-02 01:24:14.774  3101  3128 W UiDevice: 	at androidx.test.uiautomator.UiDevice.waitForWindowUpdate(UiDevice.java:1253)
+01-02 01:24:14.774  3101  3128 W UiDevice: 	at dev.mobile.maestro.Service.isWindowUpdating(MaestroDriverService.kt:368)
+01-02 01:24:14.774  3101  3128 W UiDevice: 	at maestro_android.MaestroDriverGrpc$MethodHandlers.invoke(MaestroDriverGrpc.java:1008)
+01-02 01:24:14.774  3101  3128 W UiDevice: 	at io.grpc.stub.ServerCalls$UnaryServerCallHandler$UnaryServerCallListener.onHalfClose(ServerCalls.java:182)
+01-02 01:24:14.774  3101  3128 W UiDevice: 	at io.grpc.internal.ServerCallImpl$ServerStreamListenerImpl.halfClosed(ServerCallImpl.java:356)
+01-02 01:24:14.774  3101  3128 W UiDevice: 	at io.grpc.internal.ServerImpl$JumpToApplicationThreadServerStreamListener$1HalfClosed.runInContext(ServerImpl.java:879)
+01-02 01:24:14.774  3101  3128 W UiDevice: 	at io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37)
+01-02 01:24:14.774  3101  3128 W UiDevice: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+01-02 01:24:14.774  3101  3128 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 01:24:14.774  3101  3128 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 01:24:14.774  3101  3128 W UiDevice: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 01:24:14.831  3101  3128 W QueryController: Could not detect idle state.
+01-02 01:24:14.832  3101  3128 D UiDevice: Waiting 500ms for window update of package com.maiz.galeria.
+01-02 01:24:15.483     0     0 I logd    : start watching /data/system/packages.list ...
+01-02 01:24:15.484     0     0 I logd    : ReadPackageList, total packages: 151
+01-02 01:24:15.333  3101  3128 W UiDevice: Timed out waiting 500ms on window update.
+01-02 01:24:15.333  3101  3128 W UiDevice: java.util.concurrent.TimeoutException: Expected event not received within: 500 ms among: []
+01-02 01:24:15.333  3101  3128 W UiDevice: 	at android.app.UiAutomation.executeAndWaitForEvent(UiAutomation.java:1071)
+01-02 01:24:15.333  3101  3128 W UiDevice: 	at androidx.test.uiautomator.UiDevice.waitForWindowUpdate(UiDevice.java:1253)
+01-02 01:24:15.333  3101  3128 W UiDevice: 	at dev.mobile.maestro.Service.isWindowUpdating(MaestroDriverService.kt:368)
+01-02 01:24:15.333  3101  3128 W UiDevice: 	at maestro_android.MaestroDriverGrpc$MethodHandlers.invoke(MaestroDriverGrpc.java:1008)
+01-02 01:24:15.333  3101  3128 W UiDevice: 	at io.grpc.stub.ServerCalls$UnaryServerCallHandler$UnaryServerCallListener.onHalfClose(ServerCalls.java:182)
+01-02 01:24:15.333  3101  3128 W UiDevice: 	at io.grpc.internal.ServerCallImpl$ServerStreamListenerImpl.halfClosed(ServerCallImpl.java:356)
+01-02 01:24:15.333  3101  3128 W UiDevice: 	at io.grpc.internal.ServerImpl$JumpToApplicationThreadServerStreamListener$1HalfClosed.runInContext(ServerImpl.java:879)
+01-02 01:24:15.333  3101  3128 W UiDevice: 	at io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37)
+01-02 01:24:15.333  3101  3128 W UiDevice: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+01-02 01:24:15.333  3101  3128 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 01:24:15.333  3101  3128 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 01:24:15.333  3101  3128 W UiDevice: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 01:24:15.393  3101  3344 D Maestro : Requesting view hierarchy
+01-02 01:24:15.394  3101  3344 W QueryController: Could not detect idle state.
+01-02 01:24:15.394  3101  3344 W QueryController: Could not detect idle state.
+01-02 01:24:15.414  3101  3344 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8ae4; boundsInParent: Rect(0, 0 - 1080, 126); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: android:id/navigationBarBackground; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+01-02 01:24:15.414  3101  3344 D Maestro : View hierarchy received in 21 ms
+01-02 01:24:15.507  3280  3305 D EGL_emulation: app_time_stats: avg=308.88ms min=19.81ms max=1893.47ms count=7
+01-02 01:24:15.582  3280  3280 I flutter : Report log with message=Nav replace to /
+01-02 01:24:15.586   386  3004 D audioserver: FGS Logger Transaction failed
+01-02 01:24:15.586   386  3004 D audioserver: -129
+01-02 01:24:15.613   386   488 D AudioFlinger: mixer(0x7c6a41d85930) throttle end: throttle time(35)
+01-02 01:24:15.615  3280  3280 D permissions_handler: No permissions found in manifest for: []15
+01-02 01:24:15.621   503  1777 D ConnectivityService: requestNetwork for uid/pid:10141/3280 activeRequest: null callbackRequest: 55 [NetworkRequest [ REQUEST id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.maiz.galeria UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+01-02 01:24:15.622   503   726 D ConnectivityService: NetReassign [56 : null → 100] [c 0] [a 1] [i 0]
+01-02 01:24:15.622   503   719 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.maiz.galeria UnderlyingNetworks: Null] ]
+01-02 01:24:15.622   503   719 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.maiz.galeria UnderlyingNetworks: Null] ]
+01-02 01:24:15.622   503   719 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.maiz.galeria UnderlyingNetworks: Null] ]
+01-02 01:24:15.622   503   719 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.maiz.galeria UnderlyingNetworks: Null] ]
+01-02 01:24:15.628  3280  3280 I flutter : Device is connected=true
+01-02 01:24:15.629  3280  3280 I flutter : Device is locked=false
+01-02 01:24:15.644  3280  3280 I flutter : Report log with message=Intent data={page: null, filters: null, debug: false, explorerPath: null}
+01-02 01:24:15.644  3280  3280 I flutter : App mode set to AppMode.main
+01-02 01:24:15.645  3280  3280 I flutter : Report set key app_mode=AppMode.main
+01-02 01:24:15.645  3280  3280 I flutter : Report log with message=Initialize source to start app with mode=AppMode.main, loaded scope=null
+01-02 01:24:15.645  3280  3280 I flutter : Report log with message=MediaStoreSource init target scope={}
+01-02 01:24:15.757   503  1777 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10141; state: ENABLED
+01-02 01:24:15.759  3280  3280 I flutter : MediaStoreSource load essentials complete in 113ms
+01-02 01:24:15.760  3280  3298 V MediaStore: Examining volume emulated;0 with name external_primary and state mounted
+01-02 01:24:15.761  3280  3280 I flutter : Report log with message=MediaStoreSource load (known) start
+01-02 01:24:15.761  3280  3280 I flutter : MediaStoreSource load 0:00:00.000022 fetch known entries
+01-02 01:24:15.761  3280  3280 I flutter : Home setup complete in 159ms
+01-02 01:24:15.762  3280  3280 I flutter : Report log with message=Nav push to /collection
+01-02 01:24:15.762  3280  3280 I flutter : Report log with message=Nav remove to unnamed null
+01-02 01:24:15.762  3280  3280 I flutter : Report set key is_large_collection=false
+01-02 01:24:15.762  3280  3280 I flutter : Report log with message=MediaStoreSource found 0 known entries
+01-02 01:24:15.762  3280  3280 I flutter : MediaStoreSource load 0:00:00.000715 check obsolete entries
+01-02 01:24:15.764   503  1777 D CompatibilityChangeReporter: Compat change id reported: 182734110; UID 10141; state: ENABLED
+01-02 01:24:15.777   503   517 D CoreBackPreview: Window{38b9aba u0 com.maiz.galeria/deckers.thibault.aves.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@85a1da0, mPriority=0, mIsAnimationCallback=true}
+01-02 01:24:15.794  3280  3280 I flutter : MediaStoreSource load 0:00:00.032325 add known entries
+01-02 01:24:15.795  3280  3280 I flutter : MediaStoreSource load 0:00:00.033153 load metadata
+01-02 01:24:15.795  3280  3280 I flutter : Report log with message=MediaStoreSource load (known) done in 0s for 0 known, 0 removed
+01-02 01:24:15.795  3280  3280 I flutter : Report log with message=MediaStoreSource load (new) start
+01-02 01:24:15.796  3280  3280 I flutter : MediaStoreSource load 0:00:00.000000 recover untracked entries
+01-02 01:24:15.797  3280  3280 I flutter : MediaStoreSource load 0:00:00.001600 check obsolete paths
+01-02 01:24:15.801  3280  3280 I flutter : MediaStoreSource load 0:00:00.005748 fetch new entries
+01-02 01:24:15.802  3280  3299 D d.t.a.m.p.MSIP: fetching all media store items for 0 known entries, directory=null
+01-02 01:24:15.808  3280  3280 I flutter : MediaStoreSource load 0:00:00.012116 save 9 new entries
+01-02 01:24:15.808  3280  3280 I flutter : SqfliteLocalMediaDb saveEntries inserting slice of [1, 9] entries
+01-02 01:24:15.813  3280  3280 I flutter : SqfliteLocalMediaDb saveEntries complete in 4ms for 9 entries
+01-02 01:24:15.813  3280  3280 I flutter : MediaStoreSource load 0:00:00.017480 analyze
+01-02 01:24:15.813  3280  3280 I flutter : analyze 9 entries, force=false, starting service=false
+01-02 01:24:15.814   386   488 D audioserver: FGS Logger Transaction failed
+01-02 01:24:15.814   386   488 D audioserver: -129
+01-02 01:24:15.819  3280  3280 I om.maiz.galeria: Explicit concurrent copying GC freed 8508(406KB) AllocSpace objects, 4(208KB) LOS objects, 49% free, 3197KB/6394KB, paused 13us,8us total 5.177ms
+01-02 01:24:15.822  1444  2998 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/foto4.jpg. Uid: 10141
+01-02 01:24:15.823  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/foto3.jpg. Uid: 10141
+01-02 01:24:15.826  1444  2629 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Prueba/foto1.jpg. Uid: 10141
+01-02 01:24:15.826  1444  2940 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Prueba/foto2.jpg. Uid: 10141
+01-02 01:24:15.827  1444  2998 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/foto3.jpg. Uid: 10141
+01-02 01:24:15.827  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/foto4.jpg. Uid: 10141
+01-02 01:24:15.831  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Prueba/foto2.jpg. Uid: 10141
+01-02 01:24:15.833  1444  2998 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Prueba/foto2.jpg. Uid: 10141
+01-02 01:24:15.834  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Prueba/foto1.jpg. Uid: 10141
+01-02 01:24:15.837  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Prueba/foto2.jpg. Uid: 10141
+01-02 01:24:15.838  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Prueba/foto1.jpg. Uid: 10141
+01-02 01:24:15.839  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Prueba/foto1.jpg. Uid: 10141
+01-02 01:24:15.840  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/foto3.jpg. Uid: 10141
+01-02 01:24:15.842  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/foto3.jpg. Uid: 10141
+01-02 01:24:15.845  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/foto4.jpg. Uid: 10141
+01-02 01:24:15.846  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/foto4.jpg. Uid: 10141
+01-02 01:24:15.848   503  3141 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 10141; state: ENABLED
+01-02 01:24:15.849   503  3141 D CompatibilityChangeReporter: Compat change id reported: 132649864; UID 10141; state: DISABLED
+01-02 01:24:15.849   503   517 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 10141; state: ENABLED
+01-02 01:24:15.880  1444  2998 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/foto7.jpg. Uid: 10141
+01-02 01:24:15.880  1444  2940 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Screenshot/foto5.jpg. Uid: 10141
+01-02 01:24:15.881  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Screenshot/foto6.jpg. Uid: 10141
+01-02 01:24:15.889  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Screenshot/foto6.jpg. Uid: 10141
+01-02 01:24:15.890  1444  2940 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/foto7.jpg. Uid: 10141
+01-02 01:24:15.891  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/foto8.jpg. Uid: 10141
+01-02 01:24:15.892  1444  2940 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Screenshot/foto5.jpg. Uid: 10141
+01-02 01:24:15.895  1444  2940 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Screenshot/foto6.jpg. Uid: 10141
+01-02 01:24:15.895  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/foto7.jpg. Uid: 10141
+01-02 01:24:15.896  1444  2998 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Screenshot/foto5.jpg. Uid: 10141
+01-02 01:24:15.898  1444  2629 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/foto8.jpg. Uid: 10141
+01-02 01:24:15.899  1444  2629 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/foto8.jpg. Uid: 10141
+01-02 01:24:15.899  1444  2998 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Screenshot/foto5.jpg. Uid: 10141
+01-02 01:24:15.900  1444  2629 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/foto8.jpg. Uid: 10141
+01-02 01:24:15.901  1444  2940 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/foto7.jpg. Uid: 10141
+01-02 01:24:15.901  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Screenshot/foto6.jpg. Uid: 10141
+01-02 01:24:15.923  3280  3356 D media_kit: MediaKitAndroidHelperOpenFileDescriptor: content://media/external/video/media/1000000029
+01-02 01:24:15.923  3280  3356 D media_kit: get_env_result = -1
+01-02 01:24:15.923  3280  3356 D media_kit: JavaVM::AttachCurrentThread Success
+01-02 01:24:15.925  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/muestra-video.mp4. Uid: 10141
+01-02 01:24:15.926  3280  3356 D media_kit: file_descriptor = 148
+01-02 01:24:15.949  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/muestra-video.mp4. Uid: 10141
+01-02 01:24:15.950  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/muestra-video.mp4. Uid: 10141
+01-02 01:24:15.962  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/muestra-video.mp4. Uid: 10141
+01-02 01:24:15.964  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/muestra-video.mp4. Uid: 10141
+01-02 01:24:15.966   448   849 I SampleTable: There are reordered frames present.
+01-02 01:24:15.968  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/muestra-video.mp4. Uid: 10141
+01-02 01:24:16.008  3280  3280 I flutter : SqfliteLocalMediaDb saveCatalogMetadata complete in 2ms for 9 entries
+01-02 01:24:16.009  3280  3280 I flutter : Report log with message=MediaStoreSource load (new) done in 0s for 9 new entries
+01-02 01:24:16.290  3101  3344 W QueryController: Could not detect idle state.
+01-02 01:24:16.290  3101  3344 D Maestro : Requesting view hierarchy
+01-02 01:24:16.291  3101  3344 W QueryController: Could not detect idle state.
+01-02 01:24:16.292  3101  3344 W QueryController: Could not detect idle state.
+01-02 01:24:16.433  3101  3344 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8c77; boundsInParent: Rect(0, 2274 - 1080, 2400); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: ; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_SCROLL_BACKWARD - null]; isTextSelectable: false
+01-02 01:24:16.440  3101  3344 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8ae4; boundsInParent: Rect(0, 0 - 1080, 126); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: android:id/navigationBarBackground; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+01-02 01:24:16.440  3101  3344 D Maestro : View hierarchy received in 150 ms
+01-02 01:24:16.441  3280  3317 D d.t.a.g.AAGM: Glide disk cache size=262 MB, memory cache size=18.54 MB, bitmap pool size=9.27 MB, array pool size=4.19 MB
+01-02 01:24:16.450   503  1777 D ConnectivityService: requestNetwork for uid/pid:10141/3280 activeRequest: null callbackRequest: 57 [NetworkRequest [ REQUEST id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.maiz.galeria UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+01-02 01:24:16.452   503   726 D ConnectivityService: NetReassign [58 : null → 100] [c 0] [a 1] [i 0]
+01-02 01:24:16.452   503   719 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.maiz.galeria UnderlyingNetworks: Null] ]
+01-02 01:24:16.452   503   719 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.maiz.galeria UnderlyingNetworks: Null] ]
+01-02 01:24:16.452   503   719 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.maiz.galeria UnderlyingNetworks: Null] ]
+01-02 01:24:16.452   503   719 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10141 RequestorUid: 10141 RequestorPkg: com.maiz.galeria UnderlyingNetworks: Null] ]
+01-02 01:24:16.461  3280  3288 I om.maiz.galeria: Background young concurrent copying GC freed 41012(1924KB) AllocSpace objects, 22(1932KB) LOS objects, 0% free, 9652KB/9652KB, paused 22us,17us total 143.132ms
+01-02 01:24:16.542  3280  3305 D EGL_emulation: app_time_stats: avg=124.36ms min=11.91ms max=583.95ms count=8
+01-02 01:24:16.548   794   794 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 01:24:16.567  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/muestra-video.mp4. Uid: 10141
+01-02 01:24:16.670  3280  3288 I om.maiz.galeria: Background concurrent copying GC freed 9623(547KB) AllocSpace objects, 43(3140KB) LOS objects, 49% free, 6261KB/12MB, paused 76us,18us total 190.157ms
+01-02 01:24:16.677   448   849 I SampleTable: There are reordered frames present.
+01-02 01:24:16.681   456  2007 E MetadataRetrieverClient: failed to extract an album art
+01-02 01:24:16.681  3280  3318 E MediaMetadataRetrieverJNI: getEmbeddedPicture: Call to getEmbeddedPicture failed.
+01-02 01:24:16.683   794   853 D EGL_emulation: app_time_stats: avg=16638.46ms min=16638.46ms max=16638.46ms count=1
+01-02 01:24:16.683   456  3379 D CCodec  : allocate(c2.android.avc.decoder)
+01-02 01:24:16.684   456  3379 I CCodec  : setting up 'default' as default (vendor) store
+01-02 01:24:16.685   456  3379 I CCodec  : Created component [c2.android.avc.decoder]
+01-02 01:24:16.685   456  3379 D CCodecConfig: read media type: video/avc
+01-02 01:24:16.686   456  3379 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+01-02 01:24:16.687   456  3379 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+01-02 01:24:16.687   456  3379 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+01-02 01:24:16.687   456  3379 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+01-02 01:24:16.687   456  3379 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+01-02 01:24:16.687   456  3379 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+01-02 01:24:16.687   456  3379 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+01-02 01:24:16.688   456  3379 D ReflectedParamUpdater: ignored struct field coded.color-format.locations
+01-02 01:24:16.688   456  3379 D CCodecConfig: ignoring local param raw.size (0xd2001800) as it is already supported
+01-02 01:24:16.688   456  3379 D CCodecConfig: ignoring local param default.color (0x5200180b) as it is already supported
+01-02 01:24:16.688   456  3379 D ReflectedParamUpdater: ignored struct field raw.hdr-static-info.mastering
+01-02 01:24:16.688   456  3379 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+01-02 01:24:16.688   456  3379 D CCodecConfig: c2 config diff is Dict {
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 coded.pl.level = 20496
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 default.color.matrix = 0
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 default.color.primaries = 0
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 default.color.range = 0
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 default.color.transfer = 0
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 2097152
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 input.delay.value = 0
+01-02 01:24:16.688   456  3379 D CCodecConfig:   string input.media-type.value = "video/avc"
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 output.delay.value = 8
+01-02 01:24:16.688   456  3379 D CCodecConfig:   string output.media-type.value = "video/raw"
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 raw.color.range = 2
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 raw.max-size.height = 240
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 raw.max-size.width = 320
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 raw.pixel-format.value = 35
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::i32 raw.rotation.flip = 0
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::i32 raw.rotation.value = 0
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 raw.sar.height = 1
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 raw.sar.width = 1
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 raw.size.height = 240
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2::u32 raw.size.width = 320
+01-02 01:24:16.688   456  3379 D CCodecConfig:   c2:
+01-02 01:24:16.688   456  3379 W ColorUtils: expected specified color aspects (2:0:0:0)
+01-02 01:24:16.689   456  3378 D MediaCodec: flushMediametrics
+01-02 01:24:16.689   456  3379 D CCodec  : [c2.android.avc.decoder] buffers are bound to CCodec for this session
+01-02 01:24:16.689   456  3379 D CCodecConfig: no c2 equivalents for thumbnail-time
+01-02 01:24:16.689   456  3379 D CCodecConfig: no c2 equivalents for durationUs
+01-02 01:24:16.689   456  3379 D CCodecConfig: no c2 equivalents for frame-count
+01-02 01:24:16.689   456  3379 D CCodecConfig: no c2 equivalents for track-id
+01-02 01:24:16.689   456  3379 D CCodecConfig: no c2 equivalents for language
+01-02 01:24:16.689   456  3379 D CCodecConfig: no c2 equivalents for display-width
+01-02 01:24:16.689   456  3379 D CCodecConfig: no c2 equivalents for display-height
+01-02 01:24:16.689   456  3379 D CCodecConfig: no c2 equivalents for csd-1
+01-02 01:24:16.689   456  3379 D CCodecConfig: no c2 equivalents for color-format
+01-02 01:24:16.689   456  3379 D CCodecConfig: no c2 equivalents for android._num-input-buffers
+01-02 01:24:16.689   456  3379 D CCodecConfig: no c2 equivalents for android._num-output-buffers
+01-02 01:24:16.689   456  3379 D CCodecConfig: no c2 equivalents for flags
+01-02 01:24:16.689   456  3379 D CCodecConfig: c2 config diff is   c2::u32 coded.pl.level = 20488
+01-02 01:24:16.689   456  3379 D CCodecConfig:   c2::u32 coded.pl.profile = 20484
+01-02 01:24:16.689   456  3379 D CCodecConfig:   c2::u32 raw.size.height = 360
+01-02 01:24:16.689   456  3379 D CCodecConfig:   c2::u32 raw.size.width = 640
+01-02 01:24:16.689   456  3379 W ColorUtils: expected specified color aspects (2:0:0:0)
+01-02 01:24:16.690   456  3379 W Codec2Client: query -- param skipped: index = 1107298332.
+01-02 01:24:16.690   456  3379 D CCodec  : client requested max input size 3850, which is smaller than what component recommended (2097152); overriding with component recommendation.
+01-02 01:24:16.690   456  3379 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+01-02 01:24:16.690   456  3379 D CCodec  : encoding statistics level = 0
+01-02 01:24:16.690   456  3379 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t height = 360
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t level = 256
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t max-input-size = 2097152
+01-02 01:24:16.690   456  3379 D CCodec  :   string mime = "video/avc"
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t profile = 8
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t width = 640
+01-02 01:24:16.690   456  3379 D CCodec  :   Rect crop(0, 0, 639, 359)
+01-02 01:24:16.690   456  3379 D CCodec  : }
+01-02 01:24:16.690   456  3379 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t android._color-format = 2135033992
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t android._video-scaling = 1
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t rotation-degrees = 0
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t color-standard = 0
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t color-range = 2
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t color-transfer = 0
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t sar-height = 1
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t sar-width = 1
+01-02 01:24:16.690   456  3379 D CCodec  :   Rect crop(0, 0, 639, 359)
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t width = 640
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t height = 360
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t max-height = 240
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t max-width = 320
+01-02 01:24:16.690   456  3379 D CCodec  :   string mime = "video/raw"
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t android._dataspace = 268435456
+01-02 01:24:16.690   456  3379 D CCodec  :   int32_t color-format = 2135033992
+01-02 01:24:16.690   456  3379 D CCodec  : }
+01-02 01:24:16.690   456  3379 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+01-02 01:24:16.690   456  3379 D CCodecConfig: c2 config diff is   c2::u32 raw.max-size.height = 360
+01-02 01:24:16.690   456  3379 D CCodecConfig:   c2::u32 raw.max-size.width = 640
+01-02 01:24:16.690   456  3379 W ColorUtils: expected specified color aspects (2:0:0:0)
+01-02 01:24:16.692   456  3379 W Codec2Client: query -- param skipped: index = 1342179345.
+01-02 01:24:16.692   456  3379 W Codec2Client: query -- param skipped: index = 2415921170.
+01-02 01:24:16.692   456  3379 W Codec2Client: query -- param skipped: index = 1610614798.
+01-02 01:24:16.692   456  3379 D CCodecBufferChannel: [c2.android.avc.decoder#964] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+01-02 01:24:16.694   456  3379 D CCodecBufferChannel: [c2.android.avc.decoder#964] Configured output block pool ids 1 => OK
+01-02 01:24:16.694   456  3378 W ResourceManagerService: Ignoring request to add new resource entry with value <= 0
+01-02 01:24:16.696   456  2948 D BufferPoolAccessor2.0: bufferpool2 0x7043bea6d568 : 0(0 size) total buffers - 0(0 size) used buffers - 0/4 (recycle/alloc) - 3/3 (fetch/transfer)
+01-02 01:24:16.696   456  2948 D BufferPoolAccessor2.0: Destruction - bufferpool2 0x7043bea6d568 cached: 0/0M, 0/0% in use; allocs: 4, 0% recycled; transfers: 3, 0% unfetched
+01-02 01:24:16.696   460  3380 D SimpleC2Component: Using output block pool with poolID 1 => got 1 - 0
+01-02 01:24:16.742  3280  3377 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 10141; state: ENABLED
+01-02 01:24:16.742  3280  3377 D CompatibilityChangeReporter: Compat change id reported: 132649864; UID 10141; state: DISABLED
+01-02 01:24:16.697   456  2948 D CCodecBufferChannel: [c2.android.avc.decoder#964] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+01-02 01:24:16.745   456  3379 D CCodecConfig: c2 config diff is   c2::u32 output.delay.value = 5
+01-02 01:24:16.745   456  3379 W ColorUtils: expected specified color aspects (2:0:0:0)
+01-02 01:24:16.746   456  3379 D Codec2-OutputBufferQueue: set max dequeue count 15 from update
+01-02 01:24:16.764   456  3379 D CCodecConfig: c2 config diff is   c2::u32 raw.crop.height = 360
+01-02 01:24:16.764   456  3379 D CCodecConfig:   c2::u32 raw.crop.left = 0
+01-02 01:24:16.764   456  3379 D CCodecConfig:   c2::u32 raw.crop.top = 0
+01-02 01:24:16.764   456  3379 D CCodecConfig:   c2::u32 raw.crop.width = 640
+01-02 01:24:16.765   456  3379 W ColorUtils: expected specified color aspects (2:0:0:0)
+01-02 01:24:16.765   456  3379 D CCodecBuffers: [c2.android.avc.decoder#964:2D-BB-Output] updating image-data
+01-02 01:24:16.765   456  3379 D CCodecBuffers: [c2.android.avc.decoder#964:2D-BB-Output] updating stride = 640, width: 640, height: 360
+01-02 01:24:16.765   456  3379 D CCodecBuffers: [c2.android.avc.decoder#964:2D-BB-Output] updating vstride = 450
+01-02 01:24:16.766   456  3378 D CCodecBufferChannel: [c2.android.avc.decoder#964] MediaCodec discarded an unknown buffer
+01-02 01:24:16.766   456  3378 D CCodecBufferChannel: [c2.android.avc.decoder#964] MediaCodec discarded an unknown buffer
+01-02 01:24:16.768   456  2007 D MediaCodec: flushMediametrics
+01-02 01:24:16.771   456  3383 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+01-02 01:24:16.771   460   460 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+01-02 01:24:16.771  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/foto7.jpg. Uid: 10141
+01-02 01:24:16.776  1444  2940 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Screenshot/foto5.jpg. Uid: 10141
+01-02 01:24:16.810  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Screenshot/foto6.jpg. Uid: 10141
+01-02 01:24:16.810  1444  2940 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/foto8.jpg. Uid: 10141
+01-02 01:24:16.840  1444  2940 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Prueba/foto1.jpg. Uid: 10141
+01-02 01:24:16.857  1444  2940 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/foto3.jpg. Uid: 10141
+01-02 01:24:16.889  1444  2939 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Prueba/foto2.jpg. Uid: 10141
+01-02 01:24:16.892  1444  2940 I MediaProvider: Open with lower FS for /storage/emulated/0/DCIM/Camera/foto4.jpg. Uid: 10141
+01-02 01:24:17.049  3101  3344 W QueryController: Could not detect idle state.
+01-02 01:24:17.059  3101  3344 D Maestro : Requesting view hierarchy
+01-02 01:24:17.062  3101  3344 W QueryController: Could not detect idle state.
+01-02 01:24:17.062  3101  3344 W QueryController: Could not detect idle state.
+01-02 01:24:17.187  3101  3344 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8c77; boundsInParent: Rect(0, 2274 - 1080, 2400); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: ; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_SCROLL_BACKWARD - null]; isTextSelectable: false
+01-02 01:24:17.188  3101  3344 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8ae4; boundsInParent: Rect(0, 0 - 1080, 126); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: android:id/navigationBarBackground; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+01-02 01:24:17.188  3101  3344 D Maestro : View hierarchy received in 129 ms
+01-02 01:24:17.444  3101  3344 D Maestro : Requesting view hierarchy
+01-02 01:24:17.444  3101  3344 W QueryController: Could not detect idle state.
+01-02 01:24:17.445  3101  3344 W QueryController: Could not detect idle state.
+01-02 01:24:17.465  3101  3344 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8c77; boundsInParent: Rect(0, 2274 - 1080, 2400); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: ; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_SCROLL_BACKWARD - null]; isTextSelectable: false
+01-02 01:24:17.465  3101  3344 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8ae4; boundsInParent: Rect(0, 0 - 1080, 126); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: android:id/navigationBarBackground; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+01-02 01:24:17.465  3101  3344 D Maestro : View hierarchy received in 21 ms
+01-02 01:24:17.512   503  1777 D WindowManager: captureDisplay
+01-02 01:24:17.751   503   583 D OomAdjuster: Not killing cached processes
+01-02 01:24:17.812   503  1955 D WindowManager: captureDisplay
+01-02 01:24:17.829  3088  3097 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+01-02 01:24:17.829  3088  3097 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+01-02 01:24:17.829  3088  3097 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+01-02 01:24:17.829  3088  3097 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+01-02 01:24:17.829  3088  3097 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+01-02 01:24:17.829  3088  3097 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+01-02 01:24:17.829  3088  3097 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+01-02 01:24:17.829  3088  3097 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+01-02 01:24:17.829  3088  3097 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+01-02 01:24:17.829  3088  3097 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+01-02 01:24:18.239   503  1955 D WindowManager: captureDisplay
+01-02 01:24:18.523   503  1955 D WindowManager: captureDisplay
+01-02 01:24:18.542  3088  3097 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+01-02 01:24:18.542  3088  3097 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+01-02 01:24:18.542  3088  3097 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+01-02 01:24:18.542  3088  3097 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+01-02 01:24:18.542  3088  3097 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+01-02 01:24:18.542  3088  3097 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+01-02 01:24:18.542  3088  3097 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+01-02 01:24:18.542  3088  3097 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+01-02 01:24:18.542  3088  3097 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+01-02 01:24:18.542  3088  3097 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+01-02 01:24:18.704   331  2898 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 507008
+01-02 01:24:18.732   325   357 I netd    : tetherGetStats() -> {[]} <0.34ms>
+01-02 01:24:18.733   325   357 I netd    : bandwidthSetGlobalAlert(2097152) <0.07ms>
+01-02 01:24:18.975   503  1777 D WindowManager: captureDisplay
+01-02 01:24:19.268  3101  3344 D Maestro : Requesting view hierarchy
+01-02 01:24:19.268  3101  3344 W QueryController: Could not detect idle state.
+01-02 01:24:19.269  3101  3344 W QueryController: Could not detect idle state.
+01-02 01:24:19.287  3101  3344 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8c77; boundsInParent: Rect(0, 2274 - 1080, 2400); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: ; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: true; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SCROLL_FORWARD - null, AccessibilityAction: ACTION_SCROLL_BACKWARD - null]; isTextSelectable: false
+01-02 01:24:19.288  3101  3344 I Maestro : Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8ae4; boundsInParent: Rect(0, 0 - 1080, 126); boundsInScreen: Rect(0, 2274 - 1080, 2400); boundsInWindow: Rect(0, 2274 - 1080, 2400); packageName: com.maiz.galeria; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: android:id/navigationBarBackground; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+01-02 01:24:19.288  3101  3344 D Maestro : View hierarchy received in 20 ms
+01-02 01:24:19.334   503  1777 D WindowManager: captureDisplay
+01-02 01:24:19.349  3088  3097 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+01-02 01:24:19.349  3088  3097 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+01-02 01:24:19.349  3088  3097 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+01-02 01:24:19.349  3088  3097 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+01-02 01:24:19.349  3088  3097 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+01-02 01:24:19.349  3088  3097 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+01-02 01:24:19.349  3088  3097 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+01-02 01:24:19.349  3088  3097 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+01-02 01:24:19.349  3088  3097 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+01-02 01:24:19.349  3088  3097 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+01-02 01:24:19.810   325   357 I netd    : tetherGetStats() -> {[]} <1.42ms>
+01-02 01:24:19.811   325   357 I netd    : bandwidthSetGlobalAlert(2097152) <0.08ms>
+01-02 01:24:20.183     0     0 I logd    : logdr: UID=2000 GID=2000 PID=3384 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+01-02 01:24:20.204     0     0 I logd    : logdr: UID=2000 GID=2000 PID=3387 n tail=2000 logMask=10 pid=0 start=0ns deadline=0ns
+01-02 01:24:20.214     0     0 I logd    : logdr: UID=2000 GID=2000 PID=3390 n tail=0 logMask=1 pid=0 start=0ns deadline=0ns
+01-02 01:24:20.206   503   530 I ActivityManager: Force stopping dev.mobile.maestro appid=10144 user=-1: deletePackageX
+01-02 01:24:20.206   503   530 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877440/cgroup.freeze
+01-02 01:24:20.206   503   530 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+01-02 01:24:20.207   503   530 I ActivityManager: Killing 3101:dev.mobile.maestro/u0a144 (adj 0): stop dev.mobile.maestro due to deletePackageX
+01-02 01:24:20.207   503   530 W ActivityManager: Crash of app dev.mobile.maestro running instrumentation ComponentInfo{dev.mobile.maestro.test/androidx.test.runner.AndroidJUnitRunner}
+01-02 01:24:20.207   503   530 I ActivityManager: Force stopping dev.mobile.maestro appid=10144 user=0: finished inst
+01-02 01:24:20.208   503   521 D DisplayManagerService: Drop pending events for gone uid 10144
+01-02 01:24:20.209   503   530 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877440/cgroup.freeze
+01-02 01:24:20.209   503   530 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+01-02 01:24:20.210  3088  3100 W Binder  : Caught a RuntimeException from the binder stub implementation.
+01-02 01:24:20.210  3088  3100 W Binder  : java.lang.SecurityException: Calling from not trusted UID!
+01-02 01:24:20.210  3088  3100 W Binder  : 	at android.app.UiAutomationConnection.throwIfCalledByNotTrustedUidLocked(UiAutomationConnection.java:646)
+01-02 01:24:20.210  3088  3100 W Binder  : 	at android.app.UiAutomationConnection.shutdown(UiAutomationConnection.java:547)
+01-02 01:24:20.210  3088  3100 W Binder  : 	at android.app.IUiAutomationConnection$Stub.onTransact(IUiAutomationConnection.java:402)
+01-02 01:24:20.210  3088  3100 W Binder  : 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+01-02 01:24:20.210  3088  3100 W Binder  : 	at android.os.Binder.execTransact(Binder.java:1275)
+01-02 01:24:20.212   503   553 W PermissionManager: Package com.android.adservices.api is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.adservices APEX instead.
+01-02 01:24:20.220   503  2481 V ActivityManager: Got obituary of 3101:dev.mobile.maestro
+01-02 01:24:20.222   326   326 I Zygote  : Process 3101 exited due to signal 9 (Killed)
+01-02 01:24:20.228   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.229   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.230  3088  3088 I app_process: System.exit called, status: 0
+01-02 01:24:20.230  3088  3088 I AndroidRuntime: VM exiting with result code 0.
+01-02 01:24:20.239   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.239   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.239   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.239   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.239   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.239   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.239   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.240   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.240   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.240   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.240   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.243   503   524 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10141; state: ENABLED
+01-02 01:24:20.446     0     0 I init    : Untracked pid 3088 exited with status 0
+01-02 01:24:20.447     0     0 I init    : Untracked pid 3088 did not have an associated service entry and will not be reaped
+01-02 01:24:20.288   503  2080 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-02 01:24:20.289   503  2080 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-02 01:24:20.293   503   553 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+01-02 01:24:20.293   503   553 D PackageManager: Clear ephemeral installer activity
+01-02 01:24:20.488     0     0 I logd    : start watching /data/system/packages.list ...
+01-02 01:24:20.492     0     0 I logd    : ReadPackageList, total packages: 150
+01-02 01:24:20.391   503   503 D BatterySaverPolicy: accessibility changed to false, updating policy.
+01-02 01:24:20.392   503  1855 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+01-02 01:24:20.402  3280  3300 D EGL_emulation: app_time_stats: avg=8943.61ms min=8943.61ms max=8943.61ms count=1
+01-02 01:24:20.446  3280  3305 D EGL_emulation: app_time_stats: avg=428.77ms min=33.05ms max=3301.88ms count=9
+01-02 01:24:20.448   503   503 W Looper  : Slow dispatch took 149ms main h=android.os.Handler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda1@3a1c5b7 m=0
+01-02 01:24:20.456   503   553 I ActivityManager: Force stopping dev.mobile.maestro appid=10144 user=0: pkg removed
+01-02 01:24:20.464   503   719 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro
+01-02 01:24:20.464   503   719 D WifiService: Remove settings for package:dev.mobile.maestro
+01-02 01:24:20.464   503   719 D WifiConfigManager: Remove all networks for app ApplicationInfo{9830653 dev.mobile.maestro}
+01-02 01:24:20.510   503   732 E AppOps  : attributionTag VCN not declared in manifest of android
+01-02 01:24:20.511   503   577 I RollbackManager: broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=dev.mobile.maestro
+01-02 01:24:20.512   503   603 V StorageManagerService: Package dev.mobile.maestro does not have legacy storage
+01-02 01:24:20.513   998   998 D CarrierSvcBindHelper: onPackageRemoved: dev.mobile.maestro
+01-02 01:24:20.513   974   974 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+01-02 01:24:20.514   974   974 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+01-02 01:24:20.516   503   595 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+01-02 01:24:20.530   503   530 D ActivityManager: sync unfroze 1436 com.android.documentsui for 3
+01-02 01:24:20.543   503   529 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-02 01:24:20.549   998   998 D CarrierSvcBindHelper: No carrier app for: 0
+01-02 01:24:20.556   794   852 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+01-02 01:24:20.558   794   852 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+01-02 01:24:20.559   794   852 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+01-02 01:24:20.559   794   852 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+01-02 01:24:20.559   794   852 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+01-02 01:24:20.559   794   852 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+01-02 01:24:20.559   794   852 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+01-02 01:24:20.559   794   852 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+01-02 01:24:20.561   503   583 I RoleService: Granting default roles...
+01-02 01:24:20.562   503   529 I InputMethodManagerService: Input method uninstalled, disabling: ComponentInfo{dev.mobile.maestro/dev.mobile.maestro.input.MaestroInputMethodService}
+01-02 01:24:20.564   794   852 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+01-02 01:24:20.564   794   852 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+01-02 01:24:20.564   794   852 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+01-02 01:24:20.567  1444  1444 W MediaProvider: WorkProfileOwnerApps cache is empty
+01-02 01:24:20.568  1053  1053 D Launcher.Model: package removed received dev.mobile.maestro
+01-02 01:24:20.568  1053  1099 D PackageUpdatedTask: Removing app icondev.mobile.maestro
+01-02 01:24:20.569   794   794 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+01-02 01:24:20.577   503   503 I Telecom : CarModeTracker: Package dev.mobile.maestro is not tracked.: SSH.oR@AJI🔒
+01-02 01:24:20.577   503   503 I Telecom : InCallController: updateCarModeForConnections: car mode apps: : SSH.oR@AJI🔒
+01-02 01:24:20.577   503   503 I Telecom : InCallController: update carmode current:UserHandle{0} parent:null: SSH.oR@AJI🔒
+01-02 01:24:20.580   503   503 I ConditionProviders: Disallowing condition provider dev.mobile.maestro (userSet: true)
+01-02 01:24:20.580   503   719 D WifiConfigStore: Writing to stores completed in 66 ms.
+01-02 01:24:20.580   503   719 I PasspointManager: No app ops listener found for dev.mobile.maestro
+01-02 01:24:20.580   503   719 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro
+01-02 01:24:20.580   503   719 D WifiService: Remove settings for package:dev.mobile.maestro
+01-02 01:24:20.580   503   719 D WifiConfigManager: Remove all networks for app ApplicationInfo{4f77f4e dev.mobile.maestro}
+01-02 01:24:20.581  1053  1099 D ModelWriter: removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[dev.mobile.maestro] removedComponents=[]]
+01-02 01:24:20.582   503   719 D WifiConfigStore: Writing to stores completed in 1 ms.
+01-02 01:24:20.582   503   719 I PasspointManager: No app ops listener found for dev.mobile.maestro
+01-02 01:24:20.584   503   530 D ActivityManager: sync unfroze 1746 android.process.media for 3
+01-02 01:24:20.596  1444  1867 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+01-02 01:24:20.596  1444  1867 D MediaProvider: Deleted 0 Android/media items belonging to dev.mobile.maestro on /data/user/0/com.android.providers.media.module/databases/external.db
+01-02 01:24:20.596   325   357 I netd    : tetherGetStats() -> {[]} <0.28ms>
+01-02 01:24:20.597   503  1955 D SafetySourceDataValidator: No cert check requested for package com.android.permissioncontroller
+01-02 01:24:20.601   503   512 I system_server: Background concurrent copying GC freed 251910(12MB) AllocSpace objects, 63(1596KB) LOS objects, 49% free, 20MB/40MB, paused 45us,58us total 199.575ms
+01-02 01:24:20.609   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.609   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.609  1444  1867 D MediaGrants: Removed 0 media_grants for 0 user for dev.mobile.maestro. Reason: Package orphaned
+01-02 01:24:20.610   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.610   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.610   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.610  1444  1867 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+01-02 01:24:20.610   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.610   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.610   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.610   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.611   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.611   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.611   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.612   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.612   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.612   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.613   503   530 I ActivityManager: Force stopping dev.mobile.maestro.test appid=10145 user=-1: deletePackageX
+01-02 01:24:20.613   503   530 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877441/cgroup.freeze
+01-02 01:24:20.613   503   530 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+01-02 01:24:20.614   503   530 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877441/cgroup.freeze
+01-02 01:24:20.614   503   530 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+01-02 01:24:20.616   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.618   503   553 W PermissionManager: Package com.android.adservices.api is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.adservices APEX instead.
+01-02 01:24:20.622   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.623   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.623   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.623   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.623   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.623   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.623   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.623   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.623   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.623   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.623   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.623   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.623   503   553 W PermissionManager: Package com.android.providers.media.module is an APK in APEX, but has permission allowlist on the system image. Please bundle the allowlist in the com.android.mediaprovider APEX instead.
+01-02 01:24:20.626   814   814 D PersistedStoragePackageUninstalledReceiver: Received android.intent.action.PACKAGE_FULLY_REMOVED for dev.mobile.maestro for u0
+01-02 01:24:20.839     0     0 I logd    : start watching /data/system/packages.list ...
+01-02 01:24:20.840     0     0 I logd    : ReadPackageList, total packages: 149
+01-02 01:24:20.644   503   553 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+01-02 01:24:20.644   503   553 D PackageManager: Clear ephemeral installer activity
+01-02 01:24:20.645   503  1855 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+01-02 01:24:20.646   503   553 I ActivityManager: Force stopping dev.mobile.maestro.test appid=10145 user=0: pkg removed
+01-02 01:24:20.646   503   553 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10145/cgroup.freeze
+01-02 01:24:20.646   503   553 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+01-02 01:24:20.646   503   553 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10145/cgroup.freeze
+01-02 01:24:20.646   503   553 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+01-02 01:24:20.652   998   998 D CarrierSvcBindHelper: onPackageRemoved: dev.mobile.maestro.test
+01-02 01:24:20.652   998   998 D CarrierSvcBindHelper: No carrier app for: 0
+01-02 01:24:20.654   974   974 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+01-02 01:24:20.654   974   974 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+01-02 01:24:20.657   503  3141 D SafetySourceDataValidator: No cert check requested for package com.android.permissioncontroller
+01-02 01:24:20.662   814   814 D PersistedStoragePackageUninstalledReceiver: Received android.intent.action.PACKAGE_FULLY_REMOVED for dev.mobile.maestro.test for u0
+01-02 01:24:20.662  1444  1444 W MediaProvider: WorkProfileOwnerApps cache is empty
+01-02 01:24:20.668  1444  1867 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+01-02 01:24:20.668  1444  1867 D MediaProvider: Deleted 0 Android/media items belonging to dev.mobile.maestro.test on /data/user/0/com.android.providers.media.module/databases/external.db
+01-02 01:24:20.670  1444  1867 D MediaGrants: Removed 0 media_grants for 0 user for dev.mobile.maestro.test. Reason: Package orphaned
+01-02 01:24:20.671  1444  1867 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+01-02 01:24:20.676   794   794 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+01-02 01:24:20.687   503   732 E AppOps  : attributionTag VCN not declared in manifest of android
+01-02 01:24:20.688   503   503 I ConditionProviders: Disallowing condition provider dev.mobile.maestro.test (userSet: true)
+01-02 01:24:20.689   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.689   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.689   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.689   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.689   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.689   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.689   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.689   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.689   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.689   503   719 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro.test
+01-02 01:24:20.689   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.689   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.689   503   719 D WifiService: Remove settings for package:dev.mobile.maestro.test
+01-02 01:24:20.689   503   719 D WifiConfigManager: Remove all networks for app ApplicationInfo{87990ed dev.mobile.maestro.test}
+01-02 01:24:20.689   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.690   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.690   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.690   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.690   386  3004 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+01-02 01:24:20.692   503   719 D WifiConfigStore: Writing to stores completed in 2 ms.
+01-02 01:24:20.692   503   719 I PasspointManager: No app ops listener found for dev.mobile.maestro.test
+01-02 01:24:20.693   503   603 V StorageManagerService: Package dev.mobile.maestro.test does not have legacy storage
+01-02 01:24:20.693   503   503 I Telecom : CarModeTracker: Package dev.mobile.maestro.test is not tracked.: SSH.oR@AJU🔒
+01-02 01:24:20.693   503   503 I Telecom : InCallController: updateCarModeForConnections: car mode apps: : SSH.oR@AJU🔒
+01-02 01:24:20.693   503   503 I Telecom : InCallController: update carmode current:UserHandle{0} parent:null: SSH.oR@AJU🔒
+01-02 01:24:20.694   503   577 I RollbackManager: broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=dev.mobile.maestro.test
+01-02 01:24:20.694   503   595 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+01-02 01:24:20.694   503   719 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro.test
+01-02 01:24:20.695   503   719 D WifiService: Remove settings for package:dev.mobile.maestro.test
+01-02 01:24:20.695   503   719 D WifiConfigManager: Remove all networks for app ApplicationInfo{6c290d2 dev.mobile.maestro.test}
+01-02 01:24:20.698   503   719 D WifiConfigStore: Writing to stores completed in 2 ms.
+01-02 01:24:20.698   503   719 I PasspointManager: No app ops listener found for dev.mobile.maestro.test
+01-02 01:24:20.708   794   852 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+01-02 01:24:20.709   794   852 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+01-02 01:24:20.709   794   852 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+01-02 01:24:20.709   794   852 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+01-02 01:24:20.710   794   852 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+01-02 01:24:20.710   794   852 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+01-02 01:24:20.710   794   852 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+01-02 01:24:20.711   794   852 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+01-02 01:24:20.713   794   852 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+01-02 01:24:20.714   503   529 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-02 01:24:20.716   794   852 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+01-02 01:24:20.719   794   852 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+01-02 01:24:20.724   325   357 I netd    : tetherGetStats() -> {[]} <0.22ms>
+01-02 01:24:20.726  1053  1053 D Launcher.Model: package removed received dev.mobile.maestro.test
+01-02 01:24:20.726  1053  1099 D PackageUpdatedTask: Removing app icondev.mobile.maestro.test
+01-02 01:24:20.728  1053  1099 D ModelWriter: removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[dev.mobile.maestro.test] removedComponents=[]]
+01-02 01:24:20.964  1372  1413 I LatinIME:LogUtils: Dictionary info: dictionary = main:en ; version = 54 ; date = 1414726273
+01-02 01:24:21.046   503  3141 I ActivityTaskManager: Config changes=200 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h818dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.308 fontWeightAdjustment=0}
+01-02 01:24:21.047   503  3141 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h818dp 420dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.308 fontWeightAdjustment=0} unchanged for IME proc com.android.inputmethod.latin
+01-02 01:24:21.048   503  3141 I WindowManager: Override config changes=200 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h818dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.308 fontWeightAdjustment=0} for displayId=0
+01-02 01:24:21.048   794   810 V WindowManagerShell: Transition requested: android.os.BinderProxy@deac167 TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = null }
+01-02 01:24:21.049   794   794 I NoBackGesture: NavbarController: newConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h818dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.346 fontWeightAdjustment=0} mTaskbarDelegate initialized=false willApplyConfigToNavbars=true navBarCount=1
+01-02 01:24:21.049   794   794 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@3d3686e
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: No service published for: ethernet
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1184)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:958)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:205)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:294)
+01-02 01:24:21.054   957  1043 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 01:24:21.072   503  3141 V ActivityTaskManager: Sending to IME proc com.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h818dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.348 fontWeightAdjustment=0}
+01-02 01:24:21.072   503  3141 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10141; state: DISABLED
+01-02 01:24:21.072   503  3141 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10141; state: DISABLED
+01-02 01:24:21.076  1053  1053 D b/254119092: DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h818dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.308 fontWeightAdjustment=0}
+01-02 01:24:21.078   794   810 V WindowManagerShell: Display changed: 0
+01-02 01:24:21.080   503   871 D CoreBackPreview: Window{258ae02 u0 NavigationBar0}: Setting back callback null
+01-02 01:24:21.081   389   389 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+01-02 01:24:21.082  1053  1053 I TouchInteractionService: preloadOverview: forSUWAllSet=false, isHomeAndOverviewSame=true
+01-02 01:24:21.083  1053  1053 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h818dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.308 fontWeightAdjustment=0}
+01-02 01:24:21.083  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.083  1053  1053 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_UI_MODE}
+01-02 01:24:21.083  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.083  1053  1053 D b/254119092: destroyExistingTaskbar: null
+01-02 01:24:21.083  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.083  1053  1053 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+01-02 01:24:21.083  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.086  1053  1053 D b/254119092: clearActivity
+01-02 01:24:21.086  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.086  1053  1053 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@7d84680
+01-02 01:24:21.087   503  1955 D CoreBackPreview: Window{e1d81f1 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}: Setting back callback null
+01-02 01:24:21.087   503   517 W InputManager-JNI: Input channel object '258ae02 NavigationBar0 (client)' was disposed without first being removed with the input manager!
+01-02 01:24:21.090   503   517 I ActivityTaskManager: Config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.351 fontWeightAdjustment=0}
+01-02 01:24:21.090   503   517 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h818dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.351 fontWeightAdjustment=0} unchanged for IME proc com.android.inputmethod.latin
+01-02 01:24:21.091   503   517 I WindowManager: Override config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.351 fontWeightAdjustment=0} for displayId=0
+01-02 01:24:21.091   503   517 V ActivityTaskManager: Sending to IME proc com.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.391 fontWeightAdjustment=0}
+01-02 01:24:21.093   794   853 D EGL_emulation: app_time_stats: avg=9581.53ms min=22.50ms max=38030.57ms count=4
+01-02 01:24:21.094   794   810 V WindowManagerShell: Display changed: 0
+01-02 01:24:21.095   503   523 D DisplayManagerService: Ignore redundant display event 0/2 to 10110/1445
+01-02 01:24:21.100   794   794 D NavigationModeController: getCurrentInteractionMode: mode=0 contextUser=0
+01-02 01:24:21.102   794   794 D NavigationModeController: getCurrentInteractionMode: mode=0 contextUser=0
+01-02 01:24:21.102   503   517 W InputManager-JNI: Input channel object 'e1d81f1 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher (client)' was disposed without first being removed with the input manager!
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: No service published for: ethernet
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1184)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:958)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:205)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:294)
+01-02 01:24:21.108   957  1043 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 01:24:21.112   794   853 D EGL_emulation: app_time_stats: avg=9585.47ms min=69.34ms max=37996.59ms count=4
+01-02 01:24:21.180   794   794 D NavigationModeController: getCurrentUserContext: contextUser=0 currentUser=0
+01-02 01:24:21.189  1053  1053 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+01-02 01:24:21.189  1053  1053 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+01-02 01:24:21.216   503   871 I ActivityTaskManager: Config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h818dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.394 fontWeightAdjustment=0}
+01-02 01:24:21.217   503   871 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.394 fontWeightAdjustment=0} unchanged for IME proc com.android.inputmethod.latin
+01-02 01:24:21.221   503   871 I WindowManager: Override config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h818dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.394 fontWeightAdjustment=0} for displayId=0
+01-02 01:24:21.230   503   871 V ActivityTaskManager: Sending to IME proc com.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h818dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.434 fontWeightAdjustment=0}
+01-02 01:24:21.237   794   810 V WindowManagerShell: Display changed: 0
+01-02 01:24:21.237  3440  3440 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 01:24:21.239   503   523 D DisplayManagerService: Ignore redundant display event 0/2 to 10110/1445
+01-02 01:24:21.249  3440  3440 I AndroidRuntime: Using default boot image
+01-02 01:24:21.251  3440  3440 I AndroidRuntime: Leaving lock profiling enabled
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: No service published for: ethernet
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1184)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:958)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:205)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:294)
+01-02 01:24:21.251   957  1043 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 01:24:21.253  3440  3440 I app_process: Core platform API reporting enabled, enforcing=false
+01-02 01:24:21.257  3440  3440 I app_process: Using CollectorTypeCC GC.
+01-02 01:24:21.330   794   794 D CentralSurfaces: Received new disable state: enaihbcrso.qingr (unchanged)
+01-02 01:24:21.336   794   794 D CentralSurfaces: Received new disable state: enaihbcrso.qingr (unchanged)
+01-02 01:24:21.363   794   794 D Tonal   : Tonal Palette - index: 4. Main color: ff343e65
+01-02 01:24:21.363   794   794 D Tonal   : Colors: ff0b0c16, ff141627, ff1d2138, ff272d4c, ff343e65, ff41477e, ff4e5597, ff8184a4, ff898cc3, ff9e9ecd, ffb7b6d9, ffd9d7eb, ffefeef7
+01-02 01:24:21.368   794   794 D Tonal   : Gradients: 
+01-02 01:24:21.368   794   794 D Tonal   : 	Normal GradientColors(ff343e65, ff343e65)
+01-02 01:24:21.368   794   794 D Tonal   : 	Dark GradientColors(ff272d4c, ff272d4c)
+01-02 01:24:21.368   794   794 D Tonal   : 	Extra dark: GradientColors(ff1d2138, ff1d2138)
+01-02 01:24:21.370   794   794 D Tonal   : Tonal Palette - index: 4. Main color: ff343e65
+01-02 01:24:21.370   794   794 D Tonal   : Colors: ff0b0c16, ff141627, ff1d2138, ff272d4c, ff343e65, ff41477e, ff4e5597, ff8184a4, ff898cc3, ff9e9ecd, ffb7b6d9, ffd9d7eb, ffefeef7
+01-02 01:24:21.371   794   794 D Tonal   : Gradients: 
+01-02 01:24:21.371   794   794 D Tonal   : 	Normal GradientColors(ff343e65, ff343e65)
+01-02 01:24:21.371   794   794 D Tonal   : 	Dark GradientColors(ff272d4c, ff272d4c)
+01-02 01:24:21.371   794   794 D Tonal   : 	Extra dark: GradientColors(ff1d2138, ff1d2138)
+01-02 01:24:21.372  1053  1053 D AutofillManager: Fill dialog is enabled:false, hints=[]
+01-02 01:24:21.381  1053  1053 D b/267448330: provider: ComponentInfo{com.android.quicksearchbox/com.android.quicksearchbox.SearchWidgetProvider}, paddedSizes: [382.09525x131.42857, 382.09525x131.42857, 684.9524x61.333332, 684.9524x61.333332], getMinMaxSizes: Rect(382, 61 - 684, 131)
+01-02 01:24:21.401  3440  3440 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 01:24:21.409   794   794 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+01-02 01:24:21.410  3440  3440 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 01:24:21.410  3440  3440 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+01-02 01:24:21.415  3440  3440 W app_process: Unexpected CPU variant for x86: x86_64.
+01-02 01:24:21.415  3440  3440 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-02 01:24:21.416  3440  3440 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+01-02 01:24:21.417  3440  3440 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+01-02 01:24:21.423   794   794 D NavigationModeController: getCurrentUserContext: contextUser=0 currentUser=0
+01-02 01:24:21.439  3440  3440 W main    : type=1400 audit(0.0:44): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 01:24:21.447  3440  3440 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 01:24:21.450  3280  3305 D EGL_emulation: app_time_stats: avg=164.21ms min=37.35ms max=656.72ms count=6
+01-02 01:24:21.452   503  1955 D CoreBackPreview: Window{4da6cbf u0 NavigationBar0}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@fd0df45, mPriority=0, mIsAnimationCallback=false}
+01-02 01:24:21.443  3440  3440 W main    : type=1400 audit(0.0:45): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 01:24:21.455  3440  3440 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 01:24:21.455  3440  3440 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 01:24:21.480  3440  3440 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 01:24:21.455  3440  3440 W main    : type=1400 audit(0.0:46): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 01:24:21.496  1053  1053 I OverviewComponentObserver: updateOverviewTargets: mIsHomeDisabled=false, isDefaultHomeNull=false, mIsDefaultHome=true
+01-02 01:24:21.510  3440  3440 D UiAutomationConnection: Created on user UserHandle{0}
+01-02 01:24:21.510  3440  3440 I UiAutomation: Initialized for user 0 on display 0
+01-02 01:24:21.510  3440  3440 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+01-02 01:24:21.510   503  1955 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+01-02 01:24:21.511   503  1955 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+01-02 01:24:21.512   503  1955 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-02 01:24:21.513  3440  3459 V UiAutomation: Init UiAutomation@a058ce4[id=4, displayId=0, flags=0]
+01-02 01:24:21.514   503   871 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-02 01:24:21.521  3280  3300 D EGL_emulation: app_time_stats: avg=372.72ms min=127.90ms max=819.93ms count=3
+01-02 01:24:21.529   503   503 D BatterySaverPolicy: accessibility changed to true, updating policy.
+01-02 01:24:21.549   503  1955 D SafetySourceDataValidator: No cert check requested for package com.android.permissioncontroller
+01-02 01:24:21.561   503   583 I RoleService: Granting default roles...
+01-02 01:24:21.672  1053  1053 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.351 fontWeightAdjustment=0}
+01-02 01:24:21.672  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.672  1053  1053 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_SCREEN_SIZE, CONFIG_WINDOW_CONFIGURATION}
+01-02 01:24:21.672  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.672  1053  1053 D b/254119092: destroyExistingTaskbar: null
+01-02 01:24:21.672  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.672  1053  1053 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+01-02 01:24:21.672  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.673  1053  1053 D b/254119092: DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.351 fontWeightAdjustment=0}
+01-02 01:24:21.677  1053  1053 I Choreographer: Skipped 34 frames!  The application may be doing too much work on its main thread.
+01-02 01:24:21.703   456  2945 D BufferPoolAccessor2.0: bufferpool2 0x7043bea6ec88 : 0(0 size) total buffers - 0(0 size) used buffers - 0/4 (recycle/alloc) - 3/3 (fetch/transfer)
+01-02 01:24:21.703   456  2945 D BufferPoolAccessor2.0: evictor expired: 2, evicted: 1
+01-02 01:24:21.713  1053  1090 I ImeTracker: com.android.launcher3:b3a80520: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+01-02 01:24:21.713  1053  1090 I ImeTracker: com.android.launcher3:b3a80520: onFailed at PHASE_CLIENT_VIEW_SERVED
+01-02 01:24:21.717   503   850 D CoreBackPreview: Window{9900116 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@fb52a20, mPriority=0, mIsAnimationCallback=false}
+01-02 01:24:21.746  1053  1053 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h818dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.394 fontWeightAdjustment=0}
+01-02 01:24:21.746  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.746  1053  1053 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_SCREEN_SIZE, CONFIG_WINDOW_CONFIGURATION}
+01-02 01:24:21.746  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.746  1053  1053 D b/254119092: destroyExistingTaskbar: null
+01-02 01:24:21.746  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.746  1053  1053 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+01-02 01:24:21.746  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.747  1053  1053 D b/254119092: DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h818dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.6 s.394 fontWeightAdjustment=0}
+01-02 01:24:21.750  1053  1053 D TISBindHelper: TIS service connected
+01-02 01:24:21.753  1053  1053 D b/254119092: Set mActivity=com.android.launcher3.uioverrides.QuickstepLauncher@195602f
+01-02 01:24:21.753  1053  1053 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+01-02 01:24:21.767   794   853 D EGL_emulation: app_time_stats: avg=5084.67ms min=5084.67ms max=5084.67ms count=1
+01-02 01:24:21.767   794   854 I OpenGLRenderer: Davey! duration=700ms; Flags=1, FrameTimelineVsyncId=7939, IntendedVsync=112555737202, Vsync=112905737188, InputEventId=0, HandleInputStart=112911821461, AnimationStart=112911821752, PerformTraversalsStart=112913510862, DrawStart=113000948272, FrameDeadline=112572403868, FrameInterval=112911747060, FrameStartTime=16666666, SyncQueued=113232587004, SyncStart=113232792491, IssueDrawCommandsStart=113232839100, SwapBuffers=113235915630, FrameCompleted=113256015478, DequeueBufferDuration=3155, QueueBufferDuration=122533, GpuCompleted=113256015478, SwapBuffersCompleted=113239927175, DisplayPresentTime=0, CommandSubmissionCompleted=113235915630, 
+01-02 01:24:21.771   503   520 V WindowManager: Sent Transition #16 createdAt=01-02 01:24:21.048 via request=TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = null }
+01-02 01:24:21.771   503   520 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+01-02 01:24:21.771   503   520 V WindowManager:     info={id=16 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{acff339 Display{#0 state=ON size=1080x2400 ROTATION_0}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0xb06d5f1 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 01:24:21.776   794   810 V WindowManagerShell: onTransitionReady android.os.BinderProxy@deac167: {id=16 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@ac85f3e} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x6e50443 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 snapshot=Surface(name=transition snapshot: Display{#0 state=ON size=1080x2400 ROTATION_0})/@0x5a16ac0}]}
+01-02 01:24:21.776   794   810 V WindowManagerShell: Playing animation for (#16)android.os.BinderProxy@deac167@0
+01-02 01:24:21.776   794   810 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@5693bec
+01-02 01:24:21.776   794   810 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@2989bb5
+01-02 01:24:21.776   794   810 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@d69a24a
+01-02 01:24:21.776   794   810 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@4a8d5bb
+01-02 01:24:21.776   794   810 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+01-02 01:24:21.776   794   810 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@6a42ad8
+01-02 01:24:21.776   794   810 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@4043e31
+01-02 01:24:21.776   794   810 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@ba79916
+01-02 01:24:21.776   794   810 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@8ad8c6d
+01-02 01:24:21.776   794   810 V WindowManagerShell: start default transition animation, info = {id=16 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@ac85f3e} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x6e50443 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 snapshot=Surface(name=transition snapshot: Display{#0 state=ON size=1080x2400 ROTATION_0})/@0x5a16ac0}]}
+01-02 01:24:21.776   794   810 V WindowManagerShell: Display is changing, resolve the animation hint.
+01-02 01:24:21.778   794   810 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@8ad8c6d
+01-02 01:24:21.785   794   852 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+01-02 01:24:21.786   794   810 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#16)android.os.BinderProxy@deac167@0
+01-02 01:24:21.787   503   520 V WindowManager: Finish Transition #16: created at 01-02 01:24:21.048 collect-started=0.021ms request-sent=0.047ms started=28.859ms ready=29.3ms sent=722.294ms finished=738.58ms
+01-02 01:24:21.795   794   852 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+01-02 01:24:21.796   794   852 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+01-02 01:24:21.805   794   810 V WindowManagerShell: Track 0 became idle
+01-02 01:24:21.805   794   810 V WindowManagerShell: All active transition animations finished
+01-02 01:24:21.807  1053  1090 I ImeTracker: com.android.launcher3:9344c400: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+01-02 01:24:21.807  1053  1090 I ImeTracker: com.android.launcher3:9344c400: onFailed at PHASE_CLIENT_VIEW_SERVED
+01-02 01:24:21.812   794   852 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+01-02 01:24:22.375   503   582 D ActivityManager: freezing 1002 com.android.settings
+01-02 01:24:22.376   503   582 D ActivityManager: freezing 2107 com.android.dynsystem:dynsystem
+01-02 01:24:22.376   503   582 D ActivityManager: freezing 2037 com.android.dynsystem
+01-02 01:24:22.376   503   582 D ActivityManager: freezing 1872 com.android.localtransport
+01-02 01:24:22.610  1444  1802 W MediaProvider: isAppCloneUserPair for user 0: false
+01-02 01:24:22.612  3440  3440 W AccessibilityNodeInfoDumper: Fetch time: 3ms
+01-02 01:24:22.614   503  1955 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-02 01:24:22.614   503  1955 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+01-02 01:24:22.614  3440  3440 D AndroidRuntime: Shutting down VM
+01-02 01:24:22.615  3280  3293 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10141; state: ENABLED
+01-02 01:24:22.616   503   503 D BatterySaverPolicy: accessibility changed to false, updating policy.
+01-02 01:24:22.639  3280  3305 D EGL_emulation: app_time_stats: avg=233.32ms min=33.64ms max=913.04ms count=5
+01-02 01:24:22.657  3280  3300 D EGL_emulation: app_time_stats: avg=567.91ms min=34.31ms max=1101.51ms count=2
