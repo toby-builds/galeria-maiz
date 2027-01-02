@@ -392,8 +392,7 @@ class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
                   title: Text(runner.estadoTexto),
                   subtitle: Text(
                     'Se preparan solas, por tandas, con conexión y sin que haya que tocar nada. '
-                    '${runner.totalGaleria > 0 ? 'Van ${engine.total} de ${runner.totalGaleria} fotos de la galería. ' : ''}'
-                    'Hoy van ${engine.doneToday} de ${config.dailyLimit}.',
+                    '${runner.totalGaleria > 0 ? 'Van ${engine.total} de ${runner.totalGaleria} fotos de la galería.' : 'Se preparan solas, por tandas.'}',
                   ),
                   leading: Icon(
                     runner.activo ? AIcons.refresh : AIcons.pause,
@@ -420,6 +419,22 @@ class _IndexViewState extends State<IndexView> with WidgetsBindingObserver {
             );
           },
         ),
+        if (_engine.fallidas.isNotEmpty)
+          ListTile(
+            key: const Key('index-fallidas'),
+            title: Text('${_engine.fallidas.length} fotos no se pueden preparar'),
+            subtitle: Text('Motivo más común: ${_engine.motivoFallos}. Si quiere volver a intentarlo, toque Reintentar.'),
+            leading: const Icon(AIcons.error),
+            trailing: TextButton(
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      await _engine.reintentarFallidas();
+                      if (mounted) setState(() {});
+                    },
+              child: const Text('Reintentar'),
+            ),
+          ),
         _sectionHeader(context, 'Probar la búsqueda'),
         ListTile(
           key: const Key('index-probar'),

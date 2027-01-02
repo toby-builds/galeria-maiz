@@ -198,6 +198,11 @@ class IndexEngine extends ChangeNotifier {
   /// Aviso cuando el índice no se pudo guardar en el teléfono.
   String? saveError;
 
+  /// Fotos que no se pudieron preparar y por qué. Se recuerdan para no
+  /// repetirlas en cada tanda: si no, el indexado se queda atascado en ellas.
+  final Map<String, String> fallidas = {};
+  static const _fallidasKey = 'galeria_maiz_index_fallidas';
+
   int doneToday = 0;
   int failedToday = 0;
 
@@ -230,6 +235,19 @@ class IndexEngine extends ChangeNotifier {
         config = IndexConfig.decode(jsonDecode(rawConfig));
       } catch (e) {
         debugPrint('index: config ilegible: $e');
+      }
+    }
+    final rawFallidas = prefs.getString(_fallidasKey);
+    if (rawFallidas != null) {
+      try {
+        final mapa = jsonDecode(rawFallidas);
+        if (mapa is Map) {
+          for (final e in mapa.entries) {
+            fallidas[e.key as String] = e.value as String? ?? '';
+          }
+        }
+      } catch (e) {
+        debugPrint('index: fallidas ilegibles: $e');
       }
     }
     final rawVectors = prefs.getString(_vectorsKey);
@@ -297,6 +315,22 @@ class IndexEngine extends ChangeNotifier {
       saveError = 'No se pudo guardar el índice en el teléfono ($e).';
       debugPrint('index: $saveError');
     }
+  }
+
+  Future<void> _saveFallidas() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_fallidasKey, jsonEncode(fallidas));
+    } catch (e) {
+      debugPrint('index: no se pudieron guardar las fallidas: $e');
+    }
+  }
+
+  /// Para que él pueda volver a intentarlo con las que fallaron.
+  Future<void> reintentarFallidas() async {
+    fallidas.clear();
+    await _saveFallidas();
+    notifyListeners();
   }
 
   Future<void> _saveCounter() async {
@@ -378,6 +412,7 @@ class IndexEngine extends ChangeNotifier {
           final bytes = await _thumbnailBytes(c.path);
           if (bytes == null) {
             failedToday++;
+            fallidas[c.id] = 'no se pudo leer la foto';
             continue;
           }
           items.add({
@@ -412,14 +447,28 @@ class IndexEngine extends ChangeNotifier {
         }
         progresoHechas = math.min(start + lote.length, todo.length);
         final rechazadas = (res['rechazadas'] as List?) ?? const [];
-        failedToday += rechazadas.length;
+        for (final r in rechazadas) {
+          failedToday++;
+          if (r is Map) {
+            final id = r['sha'] as String?;
+            final motivo = r['motivo'] as String?;
+            if (id != null) fallidas[id] = motivo == null || motivo.isEmpty ? 'el servidor la rechazó' : 'el servidor: $motivo';
+          }
+        }
         await _saveVectors();
         await _saveCounter();
+        await _saveFallidas();
         notifyListeners();
       }
-      lastMessage = added == 0
-          ? 'No se pudo indexar ninguna foto nueva.'
-          : 'Indexadas $added fotos nuevas. Total: ${_photos.length}.';
+      final motivoTop = _motivoMasComun();
+      if (added == 0) {
+        lastMessage = fallidas.isEmpty
+            ? 'No se pudo preparar ninguna foto nueva.'
+            : 'No se pudo preparar ninguna: ${fallidas.length} no se pueden preparar${motivoTop.isEmpty ? '' : ' ($motivoTop)'}.';
+      } else {
+        lastMessage = 'Preparadas $added fotos nuevas. Total: ${_photos.length}.'
+            '${fallidas.isEmpty ? '' : ' Quedan ${fallidas.length} que no se pueden preparar${motivoTop.isEmpty ? '' : ' ($motivoTop)'}.'}';
+      }
     } on IndexFailure catch (e) {
       lastMessage = e.message;
       rethrow;
@@ -429,6 +478,19 @@ class IndexEngine extends ChangeNotifier {
       notifyListeners();
     }
     return added;
+  }
+
+  /// El motivo más repetido entre las que no se pudieron preparar.
+  String get motivoFallos => _motivoMasComun();
+
+  String _motivoMasComun() {
+    if (fallidas.isEmpty) return '';
+    final cuenta = <String, int>{};
+    for (final motivo in fallidas.values) {
+      cuenta[motivo] = (cuenta[motivo] ?? 0) + 1;
+    }
+    final orden = cuenta.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    return orden.first.key;
   }
 
   /// Busca por texto con TODAS las señales a la vez: el texto escrito en la
@@ -507,6 +569,9 @@ class IndexEngine extends ChangeNotifier {
     if (config.isConfigured) {
       try {
         salida.add(await _vectorDeTexto(limpio));
+        // el servidor es el mismo motor que hizo los números de las fotos: si
+        // responde, no se carga el modelo del teléfono y la búsqueda es rápida
+        return salida;
       } catch (e) {
         debugPrint('buscar: el servidor no pudo con la frase: $e');
       }
@@ -546,6 +611,9 @@ class IndexEngine extends ChangeNotifier {
     lineas.add('Buscador del teléfono: ${modelo.isInstalled ? (modelo.isReady ? 'listo' : 'instalado, sin cargar') : 'sin preparar'}.');
     lineas.add('Servidor: ${config.isConfigured ? config.serverUrl : 'sin configurar'}.');
     if (saveError != null) lineas.add(saveError!);
+    if (fallidas.isNotEmpty) {
+      lineas.add('No se pueden preparar ${fallidas.length}: ${_motivoMasComun()}.');
+    }
     if (texto.trim().isEmpty) return lineas.join('\n');
     final encontradas = await search(texto);
     lineas.add('«$texto» → ${encontradas.length} fotos.');

@@ -183,8 +183,8 @@ class IndexRunner extends ChangeNotifier {
             await engine.indexNow(candidatos);
             final hechas = engine.total - antes;
             _medir(hechas, desde);
-            if (hechas == 0) {
-              // si una tanda no deja ninguna foto lista, no se insiste en bucle
+            if (hechas == 0 && engine.fallidas.isEmpty) {
+              // si no avanza nada y no hay fotos marcadas como imposibles, se para
               _pausa(engine.lastMessage ?? 'no se pudo preparar ninguna foto nueva');
               break;
             }
@@ -224,6 +224,8 @@ class IndexRunner extends ChangeNotifier {
       if (path == null || !entry.isImage) continue;
       final id = IndexEngine.idFor(path, entry.dateModifiedMillis ?? 0, entry.sizeBytes ?? 0);
       if (yaEstan.contains(id)) continue;
+      // las que ya se sabe que no se pueden preparar no se repiten en cada tanda
+      if (engine.fallidas.containsKey(id)) continue;
       salida.add(
         IndexCandidate(
           id: id,
